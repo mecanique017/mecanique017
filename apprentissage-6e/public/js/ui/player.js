@@ -180,8 +180,8 @@ function dicteeWidget(ex, onChange) {
   const tts = canSpeak() && getState().settings.tts !== false;
   let peekUsed = 0;
   const controls = tts
-    ? h('div.row', h('button.btn.secondary', { type: 'button', onclick: () => speak(ex.text, 0.9) }, '🔊 Écouter'),
-      h('button.btn.ghost', { type: 'button', onclick: () => speak(ex.text, 0.6) }, '🐢 Plus lentement'))
+    ? h('div.row', h('button.btn.secondary', { type: 'button', onclick: () => speak(ex.text, 0.9, ex.lang) }, '🔊 Écouter'),
+      h('button.btn.ghost', { type: 'button', onclick: () => speak(ex.text, 0.6, ex.lang) }, '🐢 Plus lentement'))
     : h('div.row', h('button.btn.secondary', {
       type: 'button',
       onclick: (e) => {
@@ -193,7 +193,7 @@ function dicteeWidget(ex, onChange) {
       },
     }, '👀 Voir la phrase 4 s (2 fois max)'));
   const diffBox = h('div.diff');
-  if (tts) setTimeout(() => speak(ex.text, 0.9), 400);
+  if (tts) setTimeout(() => speak(ex.text, 0.9, ex.lang), 400);
   return {
     el: h('div', controls, area, diffBox),
     response: () => area.value,
@@ -216,6 +216,16 @@ function dicteeWidget(ex, onChange) {
   };
 }
 
+/** Boutons d'écoute pour les exercices avec audio (anglais…). Lecture automatique à l'affichage. */
+function audioRow(ex) {
+  if (!ex.audio) return null;
+  if (!canSpeak()) return h('p.muted.small', '🔇 La lecture audio n’est pas disponible sur cet appareil.');
+  setTimeout(() => speak(ex.audio.text, 0.85, ex.audio.lang), 350);
+  return h('div.row.audio-row',
+    h('button.btn.secondary', { type: 'button', onclick: () => speak(ex.audio.text, 0.85, ex.audio.lang) }, '🔊 Écouter'),
+    h('button.btn.ghost', { type: 'button', onclick: () => speak(ex.audio.text, 0.5, ex.audio.lang) }, '🐢 Plus lentement'));
+}
+
 const WIDGETS = { qcm: qcmWidget, trous: trousWidget, ordre: ordreWidget, identification: identificationWidget, vraifaux: vraiFauxWidget, dictee: dicteeWidget };
 
 // --- Série ------------------------------------------------------------------------
@@ -225,7 +235,11 @@ const WIDGETS = { qcm: qcmWidget, trous: trousWidget, ordre: ordreWidget, identi
  * @param {{chapter, exercises, title, onExit, onReplay, sourceLabel}} opts
  */
 export function runSeries(root, opts) {
-  const { chapter, exercises } = opts;
+  const { chapter } = opts;
+  // Défi chronométré : exercices fabriqués au fur et à mesure, un seul essai, chrono en pause pendant la correction.
+  const timed = opts.timed || null;
+  const exercises = timed ? [timed.next()].filter(Boolean) : opts.exercises;
+  let remaining = timed ? timed.seconds : 0, running = false, ended = false, ticker = null;
   let index = 0, combo = 0, xpTotal = 0;
   const results = [];
   const allEvents = [];
@@ -233,16 +247,32 @@ export function runSeries(root, opts) {
   const progress = h('div.progress', h('div.bar'));
   const xpChip = h('span.chip-xp', '+0 XP');
   const comboChip = h('span.combo', { hidden: true });
+  const timerChip = h('span.timer', { hidden: !timed });
   const stage = h('div.stage');
   mount(root, 
     h('div.player-head',
-      h('button.btn.ghost.icon', { type: 'button', title: 'Quitter', 'aria-label': 'Quitter la série', onclick: () => { if (confirm('Quitter la série ? Tes réponses déjà données sont enregistrées.')) opts.onExit(); } }, '✕'),
-      progress, comboChip, xpChip),
+      h('button.btn.ghost.icon', { type: 'button', title: 'Quitter', 'aria-label': 'Quitter la série', onclick: () => { const was = running; running = false; if (confirm('Quitter la série ? Tes réponses déjà données sont enregistrées.')) { ended = true; clearInterval(ticker); opts.onExit(); } else running = was; } }, '✕'),
+      timerChip, progress, comboChip, xpChip),
     stage,
   );
 
+  if (timed) {
+    ticker = setInterval(() => {
+      // L'élève a quitté la page (menu, retour…) : on arrête le chrono sans rien enregistrer.
+      if (!stage.isConnected) { clearInterval(ticker); ended = true; return; }
+      if (!running || ended) return;
+      remaining = Math.max(0, remaining - 0.25);
+      updateHead();
+      if (remaining <= 0) { running = false; showEnd(); }
+    }, 250);
+  }
+
   function updateHead() {
-    progress.firstChild.style.width = `${(index / exercises.length) * 100}%`;
+    if (timed) {
+      progress.firstChild.style.width = `${(remaining / timed.seconds) * 100}%`;
+      progress.classList.toggle('urgent', remaining <= Math.min(10, timed.seconds * 0.25));
+      timerChip.textContent = `⏱️ ${Math.ceil(remaining)} s`;
+    } else progress.firstChild.style.width = `${(index / exercises.length) * 100}%`;
     xpChip.textContent = `+${xpTotal} XP`;
     comboChip.hidden = combo < 2;
     comboChip.textContent = `🔥 ${combo} d’affilée`;
@@ -266,16 +296,18 @@ export function runSeries(root, opts) {
 
     mount(stage, h('article.card.exercise', { 'data-type': ex.type },
       h('div.ex-meta', h('span.tag', TYPE_LABELS[ex.type]), ex.notion && ex.notion !== TYPE_LABELS[ex.type] ? h('span.tag.soft', ex.notion) : null, ex._review ? h('span.tag.review', '🔁 À revoir') : null,
-        h('span.count', `${index + 1} / ${exercises.length}`)),
+        h('span.count', timed ? `n° ${index + 1}` : `${index + 1} / ${exercises.length}`)),
       passage,
       h('h2.question', md(ex.question || '')),
       ex.figure ? renderFigure(ex.figure) : null,
+      audioRow(ex),
       widget.el,
       hintBox,
       actions,
       feedback,
     ));
     widget.focus?.();
+    if (timed) { running = true; hintBtn.hidden = true; }
 
     function submit() {
       if (validate.disabled) return;
@@ -283,8 +315,9 @@ export function runSeries(root, opts) {
       widget.lock(true);
       validate.hidden = true;
       hintBtn.hidden = true;
+      if (timed) running = false;
       if (res.correct) return conclude(true, res);
-      if (attempt === 1) {
+      if (attempt === 1 && !timed) {
         attempt = 2;
         widget.mark?.(res);
         const accent = res.accentOnly ? h('p', '✏️ Tu as presque tout bon : vérifie juste les ', h('strong', 'accents'), ' !') : null;
@@ -317,9 +350,22 @@ export function runSeries(root, opts) {
       results.push({ correct, attempt, usedHint });
       widget.reveal?.(res);
       clear(feedback).className = `feedback ${correct ? 'ok' : 'learn'}`;
-      const last = index === exercises.length - 1;
-      const next = h('button.btn.primary.big', { type: 'button', onclick: () => { index++; last ? showEnd() : showExercise(); } },
-        last ? 'Voir mon résultat 🎉' : correct ? 'Continuer →' : 'J’ai compris, on continue →');
+      const last = timed ? false : index === exercises.length - 1;
+      const goNext = () => {
+        if (ended) return;
+        index++;
+        if (timed) {
+          const nx = remaining > 0 ? timed.next() : null;
+          if (!nx) return showEnd();
+          exercises.push(nx);
+          return showExercise();
+        }
+        last ? showEnd() : showExercise();
+      };
+      const next = h('button.btn.primary.big', { type: 'button', onclick: goNext },
+        last ? 'Voir mon résultat 🎉' : timed ? 'Suivant ⚡' : correct ? 'Continuer →' : 'J’ai compris, on continue →');
+      // En défi, une bonne réponse enchaîne automatiquement.
+      if (timed && correct) setTimeout(() => { if (next.isConnected) goNext(); }, 650);
       if (correct) {
         add(feedback, 
           h('h3', '🎉 ', phrase.praise(), h('span.xp-gain', ` +${xp} XP`)),
@@ -331,7 +377,7 @@ export function runSeries(root, opts) {
           h('h3', '🌱 ', phrase.learn()),
           ex.type !== 'dictee' ? h('p.answer', 'La bonne réponse : ', h('strong', describeAnswer(ex))) : null,
           ex.explanation ? h('p', h('strong', 'Pourquoi ? '), md(ex.explanation)) : null,
-          h('p.muted', '📌 Cet exercice est ajouté à « À revoir » pour t’entraîner encore.'),
+          timed ? h('p.muted', '⏸️ Le chrono est en pause pendant que tu lis la correction.') : h('p.muted', '📌 Cet exercice est ajouté à « À revoir » pour t’entraîner encore.'),
         );
       }
       add(feedback, h('div.actions', next));
@@ -341,11 +387,31 @@ export function runSeries(root, opts) {
   }
 
   function showEnd() {
+    if (ended) return;
+    ended = true;
+    running = false;
+    clearInterval(ticker);
     updateHead();
-    progress.firstChild.style.width = '100%';
+    if (!timed) progress.firstChild.style.width = '100%';
     const good = results.filter((r) => r.correct).length;
     const firstTry = results.filter((r) => r.correct && r.attempt === 1).length;
-    const { bonus, events, badges } = finishSeries({ chapterId: chapter.id, score: firstTry, total: results.length });
+    const { bonus, events, badges, isRecord, best } = finishSeries({ chapterId: chapter.id, score: timed ? good : firstTry, total: results.length, timed: !!timed });
+    if (timed) {
+      if (isRecord) confetti();
+      mount(stage, h('article.card.end',
+        h('div.hero-emoji', isRecord ? '🏆' : '⚡'),
+        h('h2', isRecord ? 'Nouveau record personnel !' : good ? 'Bien joué !' : 'Le chrono, ça s’apprivoise !'),
+        h('p.big-score', `${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} en ${timed.seconds} s`),
+        h('p', `Ton record sur ce chapitre : ${best}`),
+        h('p.xp-total', `+${xpTotal} XP gagnés`),
+        ...allEvents.map((e) => e.type === 'level-up' ? h('div.banner.level', `⬆️ Niveau ${e.level} atteint !`) : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null),
+        badges.length ? h('div.new-badges', h('h3', 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', h('span.emoji', b.emoji), h('strong', b.name), h('small', b.desc)))) : null,
+        h('div.actions.center',
+          h('button.btn.primary.big', { type: 'button', onclick: opts.onReplay }, '⚡ Rejouer le défi'),
+          h('button.btn.secondary', { type: 'button', onclick: opts.onLesson }, '📘 Revoir la leçon'),
+          h('button.btn.ghost', { type: 'button', onclick: opts.onExit }, '🏠 Accueil'))));
+      return;
+    }
     xpTotal += bonus;
     allEvents.push(...events);
     updateHead();
@@ -376,5 +442,6 @@ export function runSeries(root, opts) {
     if (btn) { e.preventDefault(); btn.click(); }
   };
 
+  if (!exercises.length) { mount(stage, h('p', 'Aucun exercice disponible.')); return; }
   showExercise();
 }

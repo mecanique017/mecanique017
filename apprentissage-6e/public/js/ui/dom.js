@@ -77,13 +77,14 @@ export function confetti(n = 60) {
 }
 
 /** Lecture à voix haute (synthèse vocale du navigateur, voix française si disponible). */
-export function speak(text, rate = 0.85) {
+export function speak(text, rate = 0.85, lang = 'fr-FR') {
   if (!('speechSynthesis' in window)) return false;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'fr-FR';
+  u.lang = lang;
   u.rate = rate;
-  const voice = speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith('fr'));
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find((v) => v.lang?.replace('_', '-') === lang) || voices.find((v) => v.lang?.toLowerCase().startsWith(lang.slice(0, 2)));
   if (voice) u.voice = voice;
   speechSynthesis.speak(u);
   return true;

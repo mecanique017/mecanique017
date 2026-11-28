@@ -61,6 +61,25 @@ export function buildSeries(chapter, { count = 8, level } = {}) {
   return list;
 }
 
+/** Défi chronométré : renvoie une fonction qui fabrique l'exercice suivant (types rapides uniquement). */
+export function timedProvider(chapter, level) {
+  level = level || adaptiveLevel(chapter.id);
+  const FAST = ['qcm', 'trous', 'vraifaux', 'identification'];
+  return function next() {
+    for (let k = 0; k < 40; k++) {
+      const gen = chapter.generators[Math.floor(rng() * chapter.generators.length)];
+      const ex = validateExercise(gen(rng, level));
+      if (!ex || !FAST.includes(ex.type) || ex.passage) continue;
+      const sig = signature(ex);
+      if (recent.includes(sig) && k < 30) continue;
+      remember(sig);
+      return ex;
+    }
+    return null;
+  };
+}
+export const canChallenge = (chapter) => !!chapter?.generators?.length && !chapter.series && chapter.id !== 'dictees';
+
 export function buildReviewSeries(chapterId, count = 8) {
   return reviewItems(chapterId).slice(0, count).map((r) => ({ ...r.exercise, _review: true, _chapterId: r.chapterId }));
 }

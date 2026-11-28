@@ -2,13 +2,13 @@
 import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
 import { runSeries } from './ui/player.js';
 import {
-  getState, onChange, setProfile, setSetting, notion, currentStreak, reviewItems, addCustomChapter,
+  getState, onChange, setProfile, setSetting, notion, record, currentStreak, reviewItems, addCustomChapter,
   removeCustomChapter, checkBadges, exportData, importData, resetAll, poolCount, poolGet,
 } from './core/state.js';
 import { levelInfo, masteryLabel, BADGES, DAILY_GOAL, levelFromMastery } from './core/gamification.js';
 import {
   allChapters, getChapter, buildSeries, buildReviewSeries, suggestChapter, aiStatus, aiSeries, aiModule, weaknesses,
-  getDeviceAi, setDeviceAi, testDeviceKey, DEVICE_MODELS, DEFAULT_DEVICE_MODEL,
+  getDeviceAi, setDeviceAi, testDeviceKey, DEVICE_MODELS, DEFAULT_DEVICE_MODEL, timedProvider, canChallenge,
 } from './core/generator.js';
 import { DOMAIN_ORDER, AI_SUBJECTS, SUBJECTS } from './content/index.js';
 import { todayKey } from './core/utils.js';
@@ -221,6 +221,8 @@ function viewChapter(id) {
       h('p.muted', `Difficulté adaptée à ta maîtrise : ${LEVEL_NAMES[level]}. ${ch.custom ? `Module personnalisé (${ch.exercises.length + poolGet(ch.id).length} exercices en réserve).` : 'Exercices générés à l’infini, jamais deux séries identiques !'}`),
       h('div.actions',
         h('button.btn.primary.big', { type: 'button', onclick: () => go(`#/jouer/${ch.id}`) }, '▶️ Lancer une série'),
+        canChallenge(ch) ? h('button.btn.challenge', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=defi`) },
+          '⚡ Défi 60 s', record(ch.id) ? h('small', ` · record ${record(ch.id)}`) : null) : null,
         rev ? h('button.btn.secondary', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=review`) }, `🔁 Revoir mes erreurs (${rev})`) : null,
         h('span.levels', [1, 2, 3].map((lv) => h('button.btn.ghost.small', { type: 'button', title: `Forcer le niveau ${LEVEL_NAMES[lv]}`, onclick: () => go(`#/jouer/${ch.id}?niveau=${lv}`) }, '★'.repeat(lv))))),
       aiZone,
@@ -236,6 +238,15 @@ async function viewPlay(id, params) {
   const level = Number(params.get('niveau')) || undefined;
   let exercises;
 
+  if (src === 'defi' && canChallenge(ch)) {
+    return runSeries(app, {
+      chapter: ch,
+      timed: { seconds: Math.min(120, Math.max(10, Number(params.get('duree')) || 60)), next: timedProvider(ch, level) },
+      onExit: () => go(`#/chapitre/${ch.id}`),
+      onLesson: () => go(`#/chapitre/${ch.id}`),
+      onReplay: () => go(`#/jouer/${ch.id}?src=defi`, true),
+    });
+  }
   if (src === 'review' || isAllReview) {
     exercises = buildReviewSeries(isAllReview ? null : ch.id, 10);
     if (!exercises.length) { toast('Rien à revoir : bravo ! 🎉', 'ok'); return go(isAllReview ? '#/' : `#/chapitre/${ch.id}`); }
@@ -390,6 +401,14 @@ function viewParent() {
       const c = getChapter(r.chapterId);
       return h('li', h('span', `${r.date} · ${c ? c.emoji + ' ' + c.title : 'À revoir'}`), h('span.pill', `${r.score}/${r.total} du 1er coup`));
     }))) : null,
+    h('section.card.share',
+      h('h2', '📲 Partager / installer l’application'),
+      h('div.share-row',
+        h('img.qr', { src: 'icons/qr-code.png', alt: 'QR code vers Mission 6e', width: 180, height: 180 }),
+        h('div',
+          h('p', 'Scanne ce QR code avec l’appareil photo d’un iPhone, d’un iPad ou d’un téléphone Android pour ouvrir Mission 6e.'),
+          h('p', h('strong', 'garage-mecanique17.fr/apprentissage-6e')),
+          h('p.small.muted', 'Sur iPhone : dans Safari, Partager ⬆︎ → « Sur l’écran d’accueil » → Ajouter.')))),
     h('section.card',
       h('h2', 'Génération illimitée (IA)'), aiBox),
     h('section.card',

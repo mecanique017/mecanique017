@@ -28,6 +28,7 @@ function defaults() {
     customChapters: [], // modules générés par l'IA
     stats: { answered: 0, correct: 0, secondTry: 0, perfectSeries: 0, series: 0, reviewFixed: 0, perfectDictees: 0, dailyGoals: 0 },
     history: [], // { date, chapterId, score, total, xp }
+    records: {}, // chapterId -> meilleur score au défi chronométré
     settings: { tts: true, aiDefault: false },
   };
 }
@@ -39,7 +40,7 @@ function load() {
     const raw = JSON.parse(store.get(KEY));
     if (raw && raw.version === 1) {
       const d = defaults();
-      return { ...d, ...raw, stats: { ...d.stats, ...raw.stats }, settings: { ...d.settings, ...raw.settings }, profile: { ...d.profile, ...raw.profile } };
+      return { ...d, ...raw, records: { ...(raw.records || {}) }, stats: { ...d.stats, ...raw.stats }, settings: { ...d.settings, ...raw.settings }, profile: { ...d.profile, ...raw.profile } };
     }
   } catch { /* données corrompues : on repart de zéro */ }
   return defaults();
@@ -76,6 +77,8 @@ export function currentStreak() {
   if (!s.last) return 0;
   return daysBetween(s.last, todayKey()) <= 1 ? s.count : 0;
 }
+
+export const record = (chapterId) => (state.records || {})[chapterId] || 0;
 
 export function notion(chapterId) {
   return state.notions[chapterId] || { attempts: 0, correct: 0, mastery: 0, lastSeen: null, errors: {} };
@@ -142,10 +145,16 @@ export function recordAnswer({ chapterId, exercise, attempt, correct, score, com
 }
 
 /** Fin de série : bonus, historique, badges. */
-export function finishSeries({ chapterId, score, total }) {
+export function finishSeries({ chapterId, score, total, timed = false }) {
   state.stats.series++;
   let bonus = 0;
-  if (total > 0 && score === total) { state.stats.perfectSeries++; bonus = XP.perfectSeries; }
+  let isRecord = false;
+  if (timed) {
+    state.records = state.records || {};
+    const prev = state.records[chapterId] || 0;
+    if (score > prev) { state.records[chapterId] = score; isRecord = prev > 0 || score > 0; }
+    state.stats.bestChallenge = Math.max(state.stats.bestChallenge || 0, score);
+  } else if (total > 0 && score === total) { state.stats.perfectSeries++; bonus = XP.perfectSeries; }
   const events = bonus ? addXp(bonus) : [];
   state.history.unshift({ date: todayKey(), chapterId, score, total, xp: bonus });
   state.history = state.history.slice(0, 200);
@@ -153,7 +162,7 @@ export function finishSeries({ chapterId, score, total }) {
   state.badges.push(...badges.map((b) => b.id));
   save();
   emit({ type: 'series' });
-  return { bonus, events, badges };
+  return { bonus, events, badges, isRecord, best: (state.records || {})[chapterId] || 0 };
 }
 
 /** Vérifie les badges hors série (ex. création de module). */

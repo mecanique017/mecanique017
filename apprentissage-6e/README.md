@@ -1,6 +1,6 @@
-# 📚 Mission 6e : français, maths et sciences en s'amusant
+# 📚 Mission 6e : toutes les matières de 6e en s'amusant
 
-Application web d'apprentissage pour un élève de **6e** (programmes officiels du cycle 3) : **français**, **mathématiques**, **sciences et technologie**. Elle propose des leçons courtes et visuelles, des exercices variés **générés à l'infini**, de la progression façon jeu (XP, niveaux, badges, série de jours) et un retour toujours bienveillant.
+Application web d'apprentissage pour un élève de **6e** (programmes officiels du cycle 3) : **français**, **mathématiques**, **sciences et technologie**, **histoire-géographie** et **anglais**. Elle propose des leçons courtes et visuelles, des exercices variés **générés à l'infini**, de la progression façon jeu (XP, niveaux, badges, série de jours) et un retour toujours bienveillant.
 
 ## 🚀 Lancer l'application en local
 
@@ -19,6 +19,8 @@ Sans clé API, tout fonctionne déjà avec le **moteur hors ligne**, qui génèr
 Dans `.env`, mettez `HOST=0.0.0.0`, relancez, puis ouvrez `http://<IP-de-l-ordinateur>:3000` sur la tablette.
 
 ## 📱 Installer sur iPhone / iPad
+
+📷 **QR code** : `qr-code-mission6e.png` (affiche à imprimer) — il est aussi affiché dans l'espace Parents de l'application.
 
 L'application est une **PWA** (application web installable) : elle s'installe depuis Safari, s'ouvre en plein écran et fonctionne **hors ligne**.
 
@@ -49,7 +51,7 @@ L'espace **Parents** de l'application indique si l'IA est active.
 
 ## 🧠 Fonctionnalités
 
-**Programme couvert (23 chapitres, 3 matières)**
+**Programme couvert (31 chapitres, 5 matières)**
 
 *Français (12 chapitres)*
 
@@ -71,6 +73,10 @@ L'espace **Parents** de l'application indique si l'IA est active.
 
 *Sciences et technologie (5 chapitres)* : la matière et ses états · les sources d'énergie · le vivant et sa diversité · la Terre dans l'Univers · objets techniques et électricité.
 
+*Histoire-géographie (5 chapitres)* : les débuts de l'humanité (Préhistoire, Néolithique) · Grecs, Romains et Hébreux (cités, démocratie, récits fondateurs, monothéisme) · l'Empire romain · mes repères dans le monde (continents, océans, France) · habiter le monde (métropoles, faible densité, littoraux).
+
+*Anglais (3 chapitres, avec écoute grâce à la voix anglaise du navigateur)* : vocabulaire (couleurs, animaux, famille, école, nourriture, corps) · nombres, jours, mois et heure · grammaire (be, have got, présent simple, don't/doesn't, there is/are, questions, pluriels).
+
 **Six types d'exercices**, avec des **figures** (angles, fractions, rectangles, triangles, cercles) et le **pavé numérique** pour les réponses en nombres (virgule ou point acceptés) : QCM, texte à trous (saisie libre avec clavier d'accents, ou liste de mots), remise en ordre, identification (clic sur les mots), vrai/faux avec justification, dictée lue par la synthèse vocale du navigateur.
 
 **Pédagogie bienveillante**
@@ -79,7 +85,7 @@ L'espace **Parents** de l'application indique si l'IA est active.
 - On gagne toujours des XP, même en se trompant (XP d'effort).
 - La difficulté s'adapte toute seule : niveau facile, moyen ou difficile selon la maîtrise de chaque notion.
 
-**Jeu** : XP, 8 niveaux à titre, 16 badges, série de jours 🔥, objectif quotidien 🎯, bonus de combo et de série parfaite, confettis.
+**Jeu** : XP, 8 niveaux à titre, 20 badges, série de jours 🔥, objectif quotidien 🎯, bonus de combo et de série parfaite, confettis, et **⚡ défis de 60 secondes** (record personnel par chapitre ; le chrono se met en pause pendant la lecture des corrections).
 
 **Génération illimitée**
 1. **Moteur local paramétrable** (hors ligne) : il combine un moteur de conjugaison complet (1er et 2e groupes, -ger/-cer, 10 verbes irréguliers × 4 temps), des lexiques et des corpus de phrases annotées. Il produit plusieurs milliers d'exercices distincts.
@@ -125,6 +131,8 @@ apprentissage-6e/
 │           ├── bank.js        # transforme des banques de questions en exercices variés
 │           ├── francais/      # 1 fichier par chapitre : leçon + générateurs paramétrables
 │           ├── maths/         # générateurs numériques (infinis) + figures
+│           ├── histoire-geo/  # banques de questions (histoire, géographie)
+│           ├── anglais/       # lexique, grammaire, nombres (avec écoute)
 │           └── sciences/      # banques de questions vérifiées
 └── tests/
     ├── content.test.js        # 10 800 exercices générés et vérifiés (npm test)
@@ -149,7 +157,7 @@ Pour une **autre matière** (histoire-géo, anglais…), créez un dossier `cont
 ## ✅ Tests
 
 ```bash
-npm test                         # génère et corrige 20 700 exercices (23 chapitres, 3 niveaux)
+npm test                         # génère et corrige 27 900 exercices (31 chapitres, 3 niveaux)
 node tests/mock-claude.js &      # faux serveur API sur le port 3999
 ANTHROPIC_API_KEY=test ANTHROPIC_BASE_URL=http://127.0.0.1:3999 npm start   # chaîne IA complète, sans coût
 ```
@@ -158,4 +166,3 @@ ANTHROPIC_API_KEY=test ANTHROPIC_BASE_URL=http://127.0.0.1:3999 npm start   # ch
 - Mode « défi chronométré » et duel entre frères et sœurs.
 - Comptes multiples (plusieurs enfants) et synchronisation dans le cloud (Supabase ou Firebase).
 - Rapport hebdomadaire envoyé aux parents par e-mail.
-- Histoire-géographie et anglais en local (pour l'instant via l'Atelier IA).
