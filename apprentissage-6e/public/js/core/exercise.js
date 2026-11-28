@@ -2,6 +2,8 @@
 // Partagé entre le navigateur, le serveur (validation des sorties IA) et les tests.
 import { normalizeAnswer, stripAccents, parseNumber } from './utils.js';
 
+export const LANGS = ['fr-FR', 'en-GB', 'en-US'];
+
 export const TYPES = ['qcm', 'trous', 'ordre', 'identification', 'vraifaux', 'dictee'];
 
 export const TYPE_LABELS = {
@@ -31,6 +33,9 @@ export function validateExercise(raw) {
   if (isStr(raw.passage, 5000)) ex.passage = raw.passage.trim();
   if (isStr(raw.passageTitle, 200)) ex.passageTitle = raw.passageTitle.trim();
   if (isStr(raw.notion, 120)) ex.notion = raw.notion.trim();
+  // Audio (synthèse vocale) : texte court et langue autorisée.
+  if (raw.audio && isStr(raw.audio.text, 200) && LANGS.includes(raw.audio.lang)) ex.audio = { text: raw.audio.text.trim(), lang: raw.audio.lang };
+  if (LANGS.includes(raw.lang)) ex.lang = raw.lang;
   const fig = validateFigure(raw.figure);
   if (fig) ex.figure = fig;
 

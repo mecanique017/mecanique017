@@ -22,6 +22,14 @@ import sVivant from './sciences/vivant.js';
 import sEnergie from './sciences/energie.js';
 import sTerre from './sciences/terre.js';
 import sTechno from './sciences/technologie.js';
+import hPrehistoire from './histoire-geo/prehistoire.js';
+import hAntiquite from './histoire-geo/antiquite.js';
+import hEmpire from './histoire-geo/empire-romain.js';
+import gHabiter from './histoire-geo/habiter.js';
+import gReperes from './histoire-geo/reperes.js';
+import aVocab from './anglais/vocabulaire.js';
+import aGrammaire from './anglais/grammaire.js';
+import aNombres from './anglais/nombres-dates.js';
 
 export const SUBJECTS = [
   {
@@ -47,6 +55,22 @@ export const SUBJECTS = [
     color: '#00b894',
     domains: ['Matière et énergie', 'Le vivant', 'La planète Terre', 'Technologie'],
     chapters: [sMatiere, sEnergie, sVivant, sTerre, sTechno],
+  },
+  {
+    id: 'histoire-geo',
+    name: 'Histoire-Géo',
+    emoji: '🏛️',
+    color: '#b9770e',
+    domains: ['Histoire', 'Géographie'],
+    chapters: [hPrehistoire, hAntiquite, hEmpire, gReperes, gHabiter],
+  },
+  {
+    id: 'anglais',
+    name: 'Anglais',
+    emoji: '🇬🇧',
+    color: '#e74c3c',
+    domains: ['Vocabulaire', 'Grammaire'],
+    chapters: [aVocab, aNombres, aGrammaire],
   },
 ];
 

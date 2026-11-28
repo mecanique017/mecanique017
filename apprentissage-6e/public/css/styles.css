@@ -355,3 +355,20 @@ label.check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
   .subject-tab .emoji { font-size: 1.1rem; }
   .figure { max-width: 260px; }
 }
+
+/* ---- Défi chronométré ---- */
+.btn.challenge { background: linear-gradient(135deg, #fdcb6e, #e17055); color: #fff; }
+.btn.challenge small { font-weight: 700; opacity: .9; }
+.timer { font-weight: 900; font-variant-numeric: tabular-nums; color: var(--warn); white-space: nowrap; }
+.progress.urgent .bar { background: linear-gradient(135deg, #e17055, #d64545); animation: pulse .8s infinite alternate; }
+@keyframes pulse { to { opacity: .55; } }
+.audio-row { margin: -4px 0 14px; }
+
+/* ---- Partage / QR code ---- */
+.share-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.share-row .qr { width: 180px; height: 180px; border-radius: 16px; border: 6px solid #fff; box-shadow: var(--shadow); background: #fff; }
+.share-row > div { flex: 1; min-width: 200px; }
+@media (max-width: 600px) {
+  .subject-tabs { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+  .subject-tab { padding: 9px 4px; font-size: .85rem; white-space: normal; line-height: 1.15; text-align: center; }
+}
