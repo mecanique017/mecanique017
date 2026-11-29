@@ -11,6 +11,7 @@ Usage :  <python du venv> voix_perso/generer_voix_clone.py tiktok_xxx/montage_xx
 Référence par défaut : voix_perso/ref/ref_ma_voix.wav (NON versionnée : le dépôt est public).
 Installation (une fois par session) : voir voix_perso/README.md.
 Compter environ 5 à 6 s de calcul par seconde de voix générée."""
+import subprocess
 import importlib.util, json, os, re, sys, time
 import numpy as np, torch, torchaudio as ta, wave
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
@@ -31,8 +32,10 @@ projet = os.path.dirname(montage)
 os.makedirs(os.path.join(projet, "build", "clone"), exist_ok=True)
 
 SR = 24000
-CHARS_PAR_S = 14.0            # débit moyen mesuré sur ta voix clonée
-PAUSE_PHRASE = 0.22           # respiration entre deux phrases d'une même séquence (s)
+CHARS_PAR_S = 15.0            # débit du clone avant accélération (réglages ci-dessous, voix du 29/11/2026)
+PAUSE_PHRASE = 0.16           # respiration entre deux phrases d'une même séquence (s)
+TEMPO = float(os.environ.get("VOIX_TEMPO", "1.2"))   # accélération finale sans changer la hauteur (ta voix réelle : ~18 car/s)
+EXAGGERATION, CFG_WEIGHT = 0.6, 0.65                  # cfg plus haut = débit plus soutenu (11 -> 15 car/s)
 tts = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
 
 # Débruiteur DeepFilterNet3 (expert 5, licence MIT/Apache), facultatif : installé dans voix_perso/df/ (hors dépôt).
@@ -88,13 +91,22 @@ def couper_traine(x):
     return y
 
 
+def accelerer(x):
+    """Accélère sans changer la hauteur de la voix (ffmpeg atempo, algorithme WSOLA)."""
+    if abs(TEMPO - 1.0) < 0.01:
+        return x
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                        "-af", f"atempo={TEMPO}", "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), capture_output=True)
+    return np.frombuffer(r.stdout, np.float32).copy() if r.returncode == 0 and r.stdout else x
+
+
 def generer_phrase(txt, graine):
     """Génère une phrase avec contrôle de durée ; garde le meilleur des essais."""
     attendu = max(1.2, len(txt) / CHARS_PAR_S)
     meilleur, ecart_min = None, 1e9
     for essai in range(3):
         torch.manual_seed(graine + 101 * essai)
-        wav = tts.generate(txt, language_id="fr", audio_prompt_path=ref, exaggeration=0.55, cfg_weight=0.45)
+        wav = tts.generate(txt, language_id="fr", audio_prompt_path=ref, exaggeration=EXAGGERATION, cfg_weight=CFG_WEIGHT)
         x = couper_traine(debruiter(wav[0].numpy().astype(np.float32)))
         ratio = (len(x) / SR) / attendu
         ecart = abs(np.log(ratio))
@@ -103,7 +115,7 @@ def generer_phrase(txt, graine):
         if 0.65 <= ratio <= 1.45:                # durée plausible : ni coupée, ni marmonnement
             break
         print(f"     essai {essai + 1} rejeté (durée x{ratio:.2f}) : « {txt[:40]}… »", flush=True)
-    return meilleur
+    return accelerer(meilleur)
 
 
 parts, t0 = [], time.time()

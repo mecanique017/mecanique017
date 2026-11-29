@@ -49,6 +49,8 @@ ffmpeg -i extrait_df.wav -af "highpass=f=80,lowpass=f=11000,loudnorm=I=-20:TP=-3
 `ref_ma_voix_clean.wav` est une copie de ce fichier : il est déjà propre, inutile de le refiltrer.
 Contrôle à l'essai : similarité d'empreinte vocale de 0,93 entre le clone et la voix de l'utilisateur (contre 0,65 avec l'ancienne référence) ; transcription exacte.
 
+**Débit (29/11/2026, « la voix est lente »)** : la voix réelle de l'utilisateur est à environ 18 caractères par seconde, le clone à environ 13. Le générateur utilise donc `exaggeration=0.6`, `cfg_weight=0.65` (débit plus soutenu), une respiration de 0,16 s entre les phrases, et une accélération finale `atempo` de 1,2 qui garde la hauteur de la voix. Pour ajuster sans toucher au code : `VOIX_TEMPO=1.1` (plus lent) ou `VOIX_TEMPO=1.3` (plus rapide) devant la commande.
+
 ## Utilisation
 ```
 /tmp/voixclone/bin/python voix_perso/generer_voix_clone.py tiktok_xxx/montage_xxx.py
