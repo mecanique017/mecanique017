@@ -5,23 +5,24 @@ import {
   getState, onChange, setProfile, setSetting, notion, record, currentStreak, reviewItems, addCustomChapter,
   removeCustomChapter, checkBadges, exportData, importData, resetAll, poolCount, poolGet,
 } from './core/state.js';
-import { levelInfo, masteryLabel, BADGES, DAILY_GOAL, levelFromMastery } from './core/gamification.js';
+import { masteryLabel, DAILY_GOAL, levelFromMastery } from './core/gamification.js';
 import {
   allChapters, getChapter, buildSeries, buildReviewSeries, suggestChapter, aiStatus, aiSeries, aiModule, weaknesses,
   getDeviceAi, setDeviceAi, testDeviceKey, DEVICE_MODELS, DEFAULT_DEVICE_MODEL, timedProvider, canChallenge,
 } from './core/generator.js';
 import { DOMAIN_ORDER, AI_SUBJECTS, SUBJECTS } from './content/index.js';
 import { todayKey } from './core/utils.js';
+import { isFoot, levelView, unit, buts, badgesView, applyTheme } from './core/theme.js';
 
 const app = document.getElementById('app');
 const header = document.getElementById('topbar');
-const AVATARS = ['🦊', '🐼', '🦉', '🐯', '🐬', '🦄', '🐢', '🐙', '🦁', '🐧', '🚀', '⚽'];
+const AVATARS = ['🦊', '🐼', '🦉', '🐯', '🐬', '🦄', '🐢', '🐙', '🦁', '🐧', '🚀', '⚽', '🥅', '🏆', '👟', '🧤', '🦅', '🐺'];
 const LEVEL_NAMES = { 1: 'Facile', 2: 'Moyen', 3: 'Difficile' };
 
 // --- En-tête -----------------------------------------------------------------------
 function renderHeader() {
   const s = getState();
-  const lv = levelInfo(s.xp);
+  const lv = levelView(s.xp);
   const streak = currentStreak();
   const dailyPct = Math.min(100, Math.round((s.daily.date === todayKey() ? s.daily.xp : 0) / DAILY_GOAL * 100));
   mount(header, 
@@ -35,8 +36,8 @@ function renderHeader() {
     h('div.stats',
       h('span.stat', { title: `Série : ${streak} jour(s) d’affilée` }, streak ? '🔥' : '🌑', h('b', String(streak))),
       h('span.stat.goal', { title: `Objectif du jour : ${DAILY_GOAL} XP`, style: { '--pct': dailyPct + '%' } }, '🎯', h('b', dailyPct + '%')),
-      h('a.stat.level', { href: '#/succes', title: `${lv.title} – encore ${lv.toNext} XP pour le niveau suivant` },
-        h('span.avatar', s.profile.avatar), h('span.lvl', `Niv. ${lv.level}`),
+      h('a.stat.level', { href: '#/succes', title: `${lv.title} – encore ${unit(lv.toNext)} pour ${isFoot() ? 'la division suivante' : 'le niveau suivant'}` },
+        h('span.avatar', s.profile.avatar), h('span.lvl', lv.chip),
         h('span.xpbar', h('i', { style: { width: Math.round(lv.progress * 100) + '%' } })))),
   );
 }
@@ -81,10 +82,12 @@ function viewOnboarding() {
     type: 'button', class: a === avatar ? 'selected' : '',
     onclick: (e) => { avatar = a; grid.querySelectorAll('button').forEach((b) => b.classList.remove('selected')); e.currentTarget.classList.add('selected'); },
   }, a)));
+  const footBox = h('input', { type: 'checkbox' });
   const go = () => {
     const name = input.value.trim();
     if (!name) { input.focus(); toast('Écris ton prénom pour commencer 🙂'); return; }
     setProfile({ name, avatar });
+    if (footBox.checked) setSetting('theme', 'foot');
     toast(`Bienvenue ${name} ! C’est parti 🚀`, 'ok');
     route();
   };
@@ -92,9 +95,10 @@ function viewOnboarding() {
   mount(app, h('section.card.onboarding',
     h('div.hero-emoji', '🚀'),
     h('h1', 'Bienvenue dans Mission 6e !'),
-    h('p', 'Ici, tu apprends le français de 6e en jouant : des leçons courtes, des exercices variés, des points d’expérience, des badges… et le droit de se tromper ! Chaque erreur t’aide à progresser.'),
+    h('p', 'Ici, tu apprends les matières de 6e en jouant : des leçons courtes, des exercices variés, des points, des badges… et le droit de se tromper ! Chaque erreur t’aide à progresser.'),
     h('label', 'Comment t’appelles-tu ?'), input,
     h('label', 'Choisis ton avatar :'), grid,
+    h('label.check.foot-choice', footBox, ' ⚽ Je suis fan de foot ! (active le mode foot : buts, divisions, tirs au but…)'),
     h('button.btn.primary.big', { type: 'button', onclick: go }, 'Commencer l’aventure')));
   input.focus();
 }
@@ -102,7 +106,9 @@ function viewOnboarding() {
 /** Onglets de matières de l'accueil (+ « Mes modules » s'il y en a). */
 function homeTabs() {
   const custom = getState().customChapters;
-  const tabs = SUBJECTS.map((x) => ({ id: x.id, name: x.name, emoji: x.emoji, color: x.color, domains: x.domains }));
+  const foot = isFoot();
+  const tabs = SUBJECTS.filter((x) => !x.onlyFoot || foot).map((x) => ({ id: x.id, name: x.name, emoji: x.emoji, color: x.color, domains: x.domains }));
+  if (foot) tabs.sort((a, b) => (b.id === 'foot') - (a.id === 'foot')); // l'onglet Foot en premier
   if (custom.length) tabs.push({ id: 'perso', name: 'Mes modules', emoji: '✨', color: '#f39c12', domains: ['Mes modules'] });
   return tabs;
 }
@@ -116,7 +122,7 @@ function subjectStats(subjectId) {
 
 function viewHome() {
   const s = getState();
-  const lv = levelInfo(s.xp);
+  const lv = levelView(s.xp);
   const tabs = homeTabs();
   const current = tabs.find((t) => t.id === s.settings.subject) || tabs[0];
   const sug = suggestChapter(current.id === 'perso' ? null : current.id);
@@ -132,7 +138,9 @@ function viewHome() {
     h('section.hero',
       h('div',
         h('h1', `${hello} ${s.profile.name} ${s.profile.avatar}`),
-        h('p', `${lv.title} · niveau ${lv.level} · ${s.xp} XP`),
+        h('p', `${lv.label} · ${unit(s.xp)}`),
+        h('button.foot-toggle', { type: 'button', 'aria-pressed': String(isFoot()), onclick: () => { setSetting('theme', isFoot() ? 'default' : 'foot'); if (isFoot()) setSetting('subject', 'foot'); route(); toast(isFoot() ? '⚽ Mode foot activé : à toi de marquer !' : 'Mode foot désactivé.', 'ok'); } },
+          isFoot() ? '⚽ Mode foot : activé' : '⚽ Activer le mode foot'),
         h('p.muted', streak ? `🔥 ${streak} jour${streak > 1 ? 's' : ''} d’affilée, continue ta série !` : 'Commence une série aujourd’hui pour allumer ta flamme 🔥')),
       sug.chapter ? h('a.card.suggest', { href: `#/chapitre/${sug.chapter.id}`, style: { '--c': sug.chapter.color } },
         h('small', `✨ Suggestion ${current.name === 'Mes modules' ? '' : 'en ' + current.name} · ${sug.reason}`),
@@ -221,7 +229,10 @@ function viewChapter(id) {
       h('p.muted', `Difficulté adaptée à ta maîtrise : ${LEVEL_NAMES[level]}. ${ch.custom ? `Module personnalisé (${ch.exercises.length + poolGet(ch.id).length} exercices en réserve).` : 'Exercices générés à l’infini, jamais deux séries identiques !'}`),
       h('div.actions',
         h('button.btn.primary.big', { type: 'button', onclick: () => go(`#/jouer/${ch.id}`) }, '▶️ Lancer une série'),
-        canChallenge(ch) ? h('button.btn.challenge', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=defi`) },
+        canChallenge(ch) && isFoot() ? h('button.btn.challenge.foot', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=tab`) }, '🥅 Tirs au but') : null,
+        canChallenge(ch) && isFoot() ? h('button.btn.challenge.foot', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=match`) },
+          '🏟️ Match 90 s', record(`${ch.id}:match`) ? h('small', ` · record ${buts(record(`${ch.id}:match`))}`) : null) : null,
+        canChallenge(ch) && !isFoot() ? h('button.btn.challenge', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=defi`) },
           '⚡ Défi 60 s', record(ch.id) ? h('small', ` · record ${record(ch.id)}`) : null) : null,
         rev ? h('button.btn.secondary', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=review`) }, `🔁 Revoir mes erreurs (${rev})`) : null,
         h('span.levels', [1, 2, 3].map((lv) => h('button.btn.ghost.small', { type: 'button', title: `Forcer le niveau ${LEVEL_NAMES[lv]}`, onclick: () => go(`#/jouer/${ch.id}?niveau=${lv}`) }, '★'.repeat(lv))))),
@@ -238,6 +249,24 @@ async function viewPlay(id, params) {
   const level = Number(params.get('niveau')) || undefined;
   let exercises;
 
+  if (src === 'tab' && canChallenge(ch)) {
+    return runSeries(app, {
+      chapter: ch,
+      penalty: { shots: 5, next: timedProvider(ch, level) },
+      onExit: () => go(`#/chapitre/${ch.id}`),
+      onLesson: () => go(`#/chapitre/${ch.id}`),
+      onReplay: () => go(`#/jouer/${ch.id}?src=tab`, true),
+    });
+  }
+  if (src === 'match' && canChallenge(ch)) {
+    return runSeries(app, {
+      chapter: ch,
+      timed: { seconds: Math.min(120, Math.max(10, Number(params.get('duree')) || 90)), next: timedProvider(ch, level), match: true },
+      onExit: () => go(`#/chapitre/${ch.id}`),
+      onLesson: () => go(`#/chapitre/${ch.id}`),
+      onReplay: () => go(`#/jouer/${ch.id}?src=match`, true),
+    });
+  }
   if (src === 'defi' && canChallenge(ch)) {
     return runSeries(app, {
       chapter: ch,
@@ -298,17 +327,18 @@ function viewReview() {
 
 function viewBadges() {
   const s = getState();
-  const lv = levelInfo(s.xp);
+  const lv = levelView(s.xp);
+  const BV = badgesView();
   mount(app, 
     h('section.card.level-card',
       h('span.avatar.big', s.profile.avatar),
       h('div', h('h1', `${s.profile.name} · ${lv.title}`),
-        h('p', `Niveau ${lv.level} · ${s.xp} XP · encore ${lv.toNext} XP pour le niveau ${lv.level + 1}`),
+        h('p', isFoot() ? `${lv.label} · ${unit(s.xp)} · encore ${unit(lv.toNext)} pour monter de division` : `Niveau ${lv.level} · ${s.xp} XP · encore ${lv.toNext} XP pour le niveau ${lv.level + 1}`),
         h('div.xpbar.big', h('i', { style: { width: Math.round(lv.progress * 100) + '%' } })),
         h('p.muted', `🔥 Record de série : ${s.streak.best} jour(s) · ${s.stats.answered} exercices · ${s.stats.perfectSeries} série(s) parfaite(s)`))),
     h('section.card',
-      h('h2', `🏆 Badges (${s.badges.length} / ${BADGES.length})`),
-      h('div.badges', BADGES.map((b) => {
+      h('h2', `🏆 ${isFoot() ? 'Trophées' : 'Badges'} (${s.badges.length} / ${BV.length})`),
+      h('div.badges', BV.map((b) => {
         const got = s.badges.includes(b.id);
         return h('div.badge', { class: got ? 'unlocked' : 'locked' }, h('span.emoji', got ? b.emoji : '🔒'), h('strong', b.name), h('small', b.desc));
       }))),
@@ -322,7 +352,7 @@ function viewAtelier() {
   const level = h('select.text', [1, 2, 3].map((l) => h('option', { value: l, selected: l === 2 }, LEVEL_NAMES[l])));
   const status = h('div');
   const btn = h('button.btn.ai.big', { type: 'button', onclick: create }, '✨ Créer mon module');
-  const suggestions = ['les homophones c’est / s’est / sait', 'le complément du nom', 'les types de phrases', 'le passé composé', 'les mots invariables', 'la fable et sa morale'];
+  const suggestions = [...(isFoot() ? ['les fractions avec le football', 'le passé composé en racontant un match', 'les records du sport et les grands nombres'] : []), 'les homophones c’est / s’est / sait', 'le complément du nom', 'les types de phrases', 'le passé composé', 'les mots invariables', 'la fable et sa morale'];
 
   async function create() {
     if (request.value.trim().length < 3) { request.focus(); toast('Décris ce que tu veux apprendre 🙂'); return; }
@@ -350,7 +380,7 @@ function viewAtelier() {
     h('div.ai-status'),
     h('label', 'Matière'), subject,
     h('label', 'Qu’aimerais-tu apprendre ou revoir ?'), request,
-    h('div.suggestions', suggestions.map((t) => h('button.chip', { type: 'button', onclick: () => { request.value = t; subject.value = /fraction/.test(t) ? 'Mathématiques' : 'Français'; } }, t))),
+    h('div.suggestions', suggestions.map((t) => h('button.chip', { type: 'button', onclick: () => { request.value = t; subject.value = /fraction|nombres/.test(t) ? 'Mathématiques' : 'Français'; } }, t))),
     h('label', 'Difficulté'), level,
     h('div.actions', btn),
     status),
@@ -415,6 +445,7 @@ function viewParent() {
       h('h2', 'Réglages'),
       h('label', 'Prénom de l’élève'), h('div.row', name, h('button.btn.secondary', { type: 'button', onclick: () => { if (name.value.trim()) { setProfile({ name: name.value.trim() }); toast('Enregistré ✅', 'ok'); renderHeader(); } } }, 'Enregistrer')),
       h('label.check', h('input', { type: 'checkbox', checked: s.settings.tts !== false, onchange: (e) => setSetting('tts', e.target.checked) }), ' Lecture à voix haute des dictées (synthèse vocale)'),
+      h('label.check', h('input', { type: 'checkbox', checked: isFoot(), onchange: (e) => { setSetting('theme', e.target.checked ? 'foot' : 'default'); applyTheme(); renderHeader(); } }), ' ⚽ Mode foot (buts, divisions, trophées, tirs au but, matchs et exercices sur le football)'),
       h('div.actions',
         h('button.btn.secondary', { type: 'button', onclick: download }, '💾 Exporter la progression'),
         h('button.btn.secondary', { type: 'button', onclick: () => fileInput.click() }, '📂 Importer'), fileInput,
@@ -482,6 +513,7 @@ function go(hash, force = false) {
 }
 
 function route() {
+  applyTheme();
   renderHeader();
   window.scrollTo(0, 0);
   window.speechSynthesis?.cancel();

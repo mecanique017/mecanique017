@@ -78,6 +78,9 @@ export function currentStreak() {
   return daysBetween(s.last, todayKey()) <= 1 ? s.count : 0;
 }
 
+/** Incrémente un compteur de statistiques (tirs au but parfaits, matchs gagnés…). */
+export function bumpStat(k) { state.stats[k] = (state.stats[k] || 0) + 1; save(); }
+
 export const record = (chapterId) => (state.records || {})[chapterId] || 0;
 
 export function notion(chapterId) {
@@ -145,14 +148,15 @@ export function recordAnswer({ chapterId, exercise, attempt, correct, score, com
 }
 
 /** Fin de série : bonus, historique, badges. */
-export function finishSeries({ chapterId, score, total, timed = false }) {
+export function finishSeries({ chapterId, score, total, timed = false, recordKey }) {
+  const rk = recordKey || chapterId;
   state.stats.series++;
   let bonus = 0;
   let isRecord = false;
   if (timed) {
     state.records = state.records || {};
-    const prev = state.records[chapterId] || 0;
-    if (score > prev) { state.records[chapterId] = score; isRecord = prev > 0 || score > 0; }
+    const prev = state.records[rk] || 0;
+    if (score > prev) { state.records[rk] = score; isRecord = prev > 0 || score > 0; }
     state.stats.bestChallenge = Math.max(state.stats.bestChallenge || 0, score);
   } else if (total > 0 && score === total) { state.stats.perfectSeries++; bonus = XP.perfectSeries; }
   const events = bonus ? addXp(bonus) : [];
@@ -162,7 +166,7 @@ export function finishSeries({ chapterId, score, total, timed = false }) {
   state.badges.push(...badges.map((b) => b.id));
   save();
   emit({ type: 'series' });
-  return { bonus, events, badges, isRecord, best: (state.records || {})[chapterId] || 0 };
+  return { bonus, events, badges, isRecord, best: (state.records || {})[rk] || 0 };
 }
 
 /** Vérifie les badges hors série (ex. création de module). */

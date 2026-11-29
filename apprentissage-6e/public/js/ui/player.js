@@ -1,10 +1,17 @@
 // Lecteur de séries d'exercices : affichage, 2 essais avec indice, retour bienveillant, XP, écran de fin.
 import { h, md, clear, add, mount, confetti, speak, canSpeak } from './dom.js';
 import { checkAnswer, describeAnswer, TYPE_LABELS } from '../core/exercise.js';
-import { recordAnswer, finishSeries, getState } from '../core/state.js';
+import { recordAnswer, finishSeries, getState, bumpStat } from '../core/state.js';
 import { phrase, endMessage } from '../core/gamification.js';
 import { shuffle, makeRng, isNumericAnswer } from '../core/utils.js';
 import { renderFigure } from './figure.js';
+import { isFoot, unit, buts, footPhrase, badgeView } from '../core/theme.js';
+
+/** Petite scène de foot : le ballon file au fond des filets… ou le gardien l'arrête. */
+function goalScene(scored) {
+  return h('div.goal-scene', { class: scored ? 'scored' : 'saved', 'aria-hidden': 'true' },
+    h('div.goal-frame', h('span.keeper', '🧤')), h('span.ball', '⚽'));
+}
 
 const rng = makeRng(Date.now() ^ 0x5eed);
 
@@ -238,21 +245,28 @@ export function runSeries(root, opts) {
   const { chapter } = opts;
   // Défi chronométré : exercices fabriqués au fur et à mesure, un seul essai, chrono en pause pendant la correction.
   const timed = opts.timed || null;
-  const exercises = timed ? [timed.next()].filter(Boolean) : opts.exercises;
+  const penalty = opts.penalty || null; // séance de tirs au but : { shots, next }
+  const provider = timed?.next || penalty?.next || null;
+  const oneShot = !!provider; // un seul essai par question dans les mini-jeux
+  const P = isFoot() || penalty || timed?.match ? footPhrase : phrase;
+  let opponent = 0; // score de l'adversaire en mode match
+  const exercises = provider ? [provider()].filter(Boolean) : opts.exercises;
   let remaining = timed ? timed.seconds : 0, running = false, ended = false, ticker = null;
   let index = 0, combo = 0, xpTotal = 0;
   const results = [];
   const allEvents = [];
 
   const progress = h('div.progress', h('div.bar'));
-  const xpChip = h('span.chip-xp', '+0 XP');
+  const xpChip = h('span.chip-xp', '+' + unit(0));
+  const shotsBar = penalty ? h('span.shots', Array.from({ length: penalty.shots }, () => h('i', '○'))) : null;
+  const scoreboard = timed?.match ? h('span.scoreboard', h('b', '0'), ' – ', h('b', '0')) : null;
   const comboChip = h('span.combo', { hidden: true });
   const timerChip = h('span.timer', { hidden: !timed });
   const stage = h('div.stage');
   mount(root, 
     h('div.player-head',
       h('button.btn.ghost.icon', { type: 'button', title: 'Quitter', 'aria-label': 'Quitter la série', onclick: () => { const was = running; running = false; if (confirm('Quitter la série ? Tes réponses déjà données sont enregistrées.')) { ended = true; clearInterval(ticker); opts.onExit(); } else running = was; } }, '✕'),
-      timerChip, progress, comboChip, xpChip),
+      timerChip, scoreboard, progress, shotsBar, comboChip, xpChip),
     stage,
   );
 
@@ -272,8 +286,11 @@ export function runSeries(root, opts) {
       progress.firstChild.style.width = `${(remaining / timed.seconds) * 100}%`;
       progress.classList.toggle('urgent', remaining <= Math.min(10, timed.seconds * 0.25));
       timerChip.textContent = `⏱️ ${Math.ceil(remaining)} s`;
-    } else progress.firstChild.style.width = `${(index / exercises.length) * 100}%`;
-    xpChip.textContent = `+${xpTotal} XP`;
+    } else if (penalty) progress.firstChild.style.width = `${(results.length / penalty.shots) * 100}%`;
+    else progress.firstChild.style.width = `${(index / exercises.length) * 100}%`;
+    xpChip.textContent = '+' + unit(xpTotal);
+    if (shotsBar) results.forEach((r, i) => { const el = shotsBar.children[i]; if (el) { el.textContent = r.correct ? '⚽' : '✖'; el.className = r.correct ? 'in' : 'out'; } });
+    if (scoreboard) { scoreboard.children[0].textContent = String(results.filter((r) => r.correct).length); scoreboard.children[1].textContent = String(opponent); }
     comboChip.hidden = combo < 2;
     comboChip.textContent = `🔥 ${combo} d’affilée`;
   }
@@ -296,7 +313,7 @@ export function runSeries(root, opts) {
 
     mount(stage, h('article.card.exercise', { 'data-type': ex.type },
       h('div.ex-meta', h('span.tag', TYPE_LABELS[ex.type]), ex.notion && ex.notion !== TYPE_LABELS[ex.type] ? h('span.tag.soft', ex.notion) : null, ex._review ? h('span.tag.review', '🔁 À revoir') : null,
-        h('span.count', timed ? `n° ${index + 1}` : `${index + 1} / ${exercises.length}`)),
+        h('span.count', penalty ? `Tir ${index + 1} / ${penalty.shots}` : timed ? `n° ${index + 1}` : `${index + 1} / ${exercises.length}`)),
       passage,
       h('h2.question', md(ex.question || '')),
       ex.figure ? renderFigure(ex.figure) : null,
@@ -307,7 +324,8 @@ export function runSeries(root, opts) {
       feedback,
     ));
     widget.focus?.();
-    if (timed) { running = true; hintBtn.hidden = true; }
+    if (timed) running = true;
+    if (oneShot) hintBtn.hidden = true;
 
     function submit() {
       if (validate.disabled) return;
@@ -317,13 +335,13 @@ export function runSeries(root, opts) {
       hintBtn.hidden = true;
       if (timed) running = false;
       if (res.correct) return conclude(true, res);
-      if (attempt === 1 && !timed) {
+      if (attempt === 1 && !oneShot) {
         attempt = 2;
         widget.mark?.(res);
         const accent = res.accentOnly ? h('p', '✏️ Tu as presque tout bon : vérifie juste les ', h('strong', 'accents'), ' !') : null;
         clear(feedback).className = 'feedback retry';
         add(feedback, 
-          h('h3', '🤔 ', phrase.retry()),
+          h('h3', '🤔 ', P.retry()),
           accent,
           h('p', h('strong', '💡 Indice : '), md(ex.hint)),
           h('div.actions', h('button.btn.primary', { type: 'button', onclick: retry }, 'Je réessaie')),
@@ -350,12 +368,14 @@ export function runSeries(root, opts) {
       results.push({ correct, attempt, usedHint });
       widget.reveal?.(res);
       clear(feedback).className = `feedback ${correct ? 'ok' : 'learn'}`;
-      const last = timed ? false : index === exercises.length - 1;
+      if (!correct && timed?.match) opponent++;
+      const last = penalty ? results.length >= penalty.shots : timed ? false : index === exercises.length - 1;
       const goNext = () => {
         if (ended) return;
         index++;
-        if (timed) {
-          const nx = remaining > 0 ? timed.next() : null;
+        if (last) return showEnd();
+        if (provider) {
+          const nx = !timed || remaining > 0 ? provider() : null;
           if (!nx) return showEnd();
           exercises.push(nx);
           return showExercise();
@@ -363,21 +383,22 @@ export function runSeries(root, opts) {
         last ? showEnd() : showExercise();
       };
       const next = h('button.btn.primary.big', { type: 'button', onclick: goNext },
-        last ? 'Voir mon résultat 🎉' : timed ? 'Suivant ⚡' : correct ? 'Continuer →' : 'J’ai compris, on continue →');
+        last ? 'Voir mon résultat 🎉' : penalty ? 'Tir suivant ⚽' : timed ? 'Suivant ⚡' : correct ? 'Continuer →' : 'J’ai compris, on continue →');
       // En défi, une bonne réponse enchaîne automatiquement.
       if (timed && correct) setTimeout(() => { if (next.isConnected) goNext(); }, 650);
+      if (penalty || timed?.match) feedback.prepend(goalScene(correct));
       if (correct) {
         add(feedback, 
-          h('h3', '🎉 ', phrase.praise(), h('span.xp-gain', ` +${xp} XP`)),
+          h('h3', '🎉 ', P.praise(), h('span.xp-gain', ` +${unit(xp)}`)),
           attempt === 2 ? h('p', 'Bien rattrapé ! Tu as su utiliser l’indice.') : null,
           ex.explanation ? h('p', md(ex.explanation)) : null,
         );
       } else {
         add(feedback, 
-          h('h3', '🌱 ', phrase.learn()),
+          h('h3', '🌱 ', P.learn()),
           ex.type !== 'dictee' ? h('p.answer', 'La bonne réponse : ', h('strong', describeAnswer(ex))) : null,
           ex.explanation ? h('p', h('strong', 'Pourquoi ? '), md(ex.explanation)) : null,
-          timed ? h('p.muted', '⏸️ Le chrono est en pause pendant que tu lis la correction.') : h('p.muted', '📌 Cet exercice est ajouté à « À revoir » pour t’entraîner encore.'),
+          timed ? h('p.muted', '⏸️ Le chrono est en pause pendant que tu lis la correction.') : penalty ? null : h('p.muted', '📌 Cet exercice est ajouté à « À revoir » pour t’entraîner encore.'),
         );
       }
       add(feedback, h('div.actions', next));
@@ -395,7 +416,44 @@ export function runSeries(root, opts) {
     if (!timed) progress.firstChild.style.width = '100%';
     const good = results.filter((r) => r.correct).length;
     const firstTry = results.filter((r) => r.correct && r.attempt === 1).length;
-    const { bonus, events, badges, isRecord, best } = finishSeries({ chapterId: chapter.id, score: timed ? good : firstTry, total: results.length, timed: !!timed });
+    if (penalty && good === penalty.shots) bumpStat('penaltyPerfect');
+    if (timed?.match && good > opponent) bumpStat('matchesWon');
+    const { bonus, events, badges: rawBadges, isRecord, best } = finishSeries({ chapterId: chapter.id, score: timed ? good : firstTry, total: results.length, timed: !!timed, recordKey: timed?.match ? `${chapter.id}:match` : undefined });
+    const badges = rawBadges.map(badgeView);
+    const banners = () => allEvents.map((e) => e.type === 'level-up' ? h('div.banner.level', `⬆️ ${isFoot() ? 'Promotion dans la division supérieure !' : `Niveau ${e.level} atteint !`}`) : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null);
+    const badgeBox = () => (badges.length ? h('div.new-badges', h('h3', isFoot() ? 'Nouveaux trophées' : 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', h('span.emoji', b.emoji), h('strong', b.name), h('small', b.desc)))) : null);
+    if (penalty) {
+      if (good >= 4) confetti();
+      mount(stage, h('article.card.end',
+        h('div.hero-emoji', good === penalty.shots ? '🏆' : good >= 3 ? '⚽' : '🧤'),
+        h('h2', good === penalty.shots ? 'Sans faute ! Quel sang-froid !' : good >= 3 ? 'Belle séance de tirs au but !' : 'Le gardien était en forme… revanche ?'),
+        h('div.shots.big', results.map((r) => h('i', { class: r.correct ? 'in' : 'out' }, r.correct ? '⚽' : '✖'))),
+        h('p.big-score', `${good} tir${good > 1 ? 's' : ''} au but marqué${good > 1 ? 's' : ''} sur ${penalty.shots}`),
+        h('p.xp-total', `+${unit(xpTotal)} gagnés`),
+        ...banners(), badgeBox(),
+        h('div.actions.center',
+          h('button.btn.primary.big', { type: 'button', onclick: opts.onReplay }, '🥅 Nouvelle séance'),
+          h('button.btn.secondary', { type: 'button', onclick: opts.onLesson }, '📘 Revoir la leçon'),
+          h('button.btn.ghost', { type: 'button', onclick: opts.onExit }, '🏠 Accueil'))));
+      return;
+    }
+    if (timed?.match) {
+      const win = good > opponent, draw = good === opponent;
+      if (win) confetti();
+      mount(stage, h('article.card.end',
+        h('div.hero-emoji', win ? '🏆' : draw ? '🤝' : '💪'),
+        h('h2', win ? 'Victoire !' : draw ? 'Match nul, bien accroché !' : 'Défaite… mais on prépare la revanche !'),
+        h('p.final-score', h('span', 'Toi'), h('b', `${good} – ${opponent}`), h('span', 'Adversaire')),
+        h('p.muted', 'Chaque bonne réponse est un but pour toi, chaque erreur un but pour l’adversaire.'),
+        isRecord ? h('div.banner.goal', `🏅 Nouveau record : ${buts(best)} !`) : h('p', `Ton record : ${buts(best)}`),
+        h('p.xp-total', `+${unit(xpTotal)} gagnés`),
+        ...banners(), badgeBox(),
+        h('div.actions.center',
+          h('button.btn.primary.big', { type: 'button', onclick: opts.onReplay }, '🏟️ Rejouer un match'),
+          h('button.btn.secondary', { type: 'button', onclick: opts.onLesson }, '📘 Revoir la leçon'),
+          h('button.btn.ghost', { type: 'button', onclick: opts.onExit }, '🏠 Accueil'))));
+      return;
+    }
     if (timed) {
       if (isRecord) confetti();
       mount(stage, h('article.card.end',
@@ -403,8 +461,8 @@ export function runSeries(root, opts) {
         h('h2', isRecord ? 'Nouveau record personnel !' : good ? 'Bien joué !' : 'Le chrono, ça s’apprivoise !'),
         h('p.big-score', `${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} en ${timed.seconds} s`),
         h('p', `Ton record sur ce chapitre : ${best}`),
-        h('p.xp-total', `+${xpTotal} XP gagnés`),
-        ...allEvents.map((e) => e.type === 'level-up' ? h('div.banner.level', `⬆️ Niveau ${e.level} atteint !`) : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null),
+        h('p.xp-total', `+${unit(xpTotal)} gagnés`),
+        ...banners(),
         badges.length ? h('div.new-badges', h('h3', 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', h('span.emoji', b.emoji), h('strong', b.name), h('small', b.desc)))) : null,
         h('div.actions.center',
           h('button.btn.primary.big', { type: 'button', onclick: opts.onReplay }, '⚡ Rejouer le défi'),
@@ -423,9 +481,9 @@ export function runSeries(root, opts) {
       h('div.stars', [1, 2, 3].map((s) => h('span', { class: s <= stars ? 'on' : '' }, '★'))),
       h('h2', endMessage(firstTry === results.length ? 1 : ratio)),
       h('p.big-score', `${good} / ${results.length} réussis`, h('small', ` (dont ${firstTry} du premier coup)`)),
-      h('p.xp-total', `+${xpTotal} XP gagnés`, bonus ? h('small', ` (dont ${bonus} XP de bonus série parfaite)`) : null),
+      h('p.xp-total', `+${unit(xpTotal)} gagnés`, bonus ? h('small', ` (dont ${unit(bonus)} de bonus série parfaite)`) : null),
       ...allEvents.map((e) => e.type === 'level-up'
-        ? h('div.banner.level', `⬆️ Niveau ${e.level} atteint ! Bravo !`)
+        ? h('div.banner.level', isFoot() ? '⬆️ Promotion dans la division supérieure !' : `⬆️ Niveau ${e.level} atteint ! Bravo !`)
         : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null),
       badges.length ? h('div.new-badges', h('h3', 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', h('span.emoji', b.emoji), h('strong', b.name), h('small', b.desc)))) : null,
       h('div.actions.center',
