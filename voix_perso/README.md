@@ -40,6 +40,15 @@ $V/bin/python -c "from safetensors.torch import load_file;import torch;torch.sav
 4. Côté moteur de montage : chaîne voix douce (débruitage léger, porte, de-esser, loudnorm en deux passes), musique et effets baissés sous la voix, plus de grésillement aux extraits, master -14 LUFS / -2 dBTP en 48 kHz, AAC 256 kb/s.
 5. Le mieux reste un **nouvel enregistrement de référence** : 20 à 30 s, mémo vocal (pas une vidéo), pièce calme, téléphone à 15-20 cm.
 
+## Changement de voix (29/11/2026)
+Jusqu'au 28/11/2026, la référence était la voix du fils de l'utilisateur (archivée dans `voix_perso/ref/fils/`, hors dépôt).
+Depuis le 29/11/2026, la référence est **la voix de l'utilisateur** : 26,7 s extraites de sa vidéo du 29/11 (0,1 s → 26,76 s), débruitées par DeepFilterNet3 (atténuation 15 dB), puis :
+```
+ffmpeg -i extrait_df.wav -af "highpass=f=80,lowpass=f=11000,loudnorm=I=-20:TP=-3:LRA=11" -ar 24000 -ac 1 -sample_fmt s16 voix_perso/ref/ref_ma_voix.wav
+```
+`ref_ma_voix_clean.wav` est une copie de ce fichier : il est déjà propre, inutile de le refiltrer.
+Contrôle à l'essai : similarité d'empreinte vocale de 0,93 entre le clone et la voix de l'utilisateur (contre 0,65 avec l'ancienne référence) ; transcription exacte.
+
 ## Utilisation
 ```
 /tmp/voixclone/bin/python voix_perso/generer_voix_clone.py tiktok_xxx/montage_xxx.py
