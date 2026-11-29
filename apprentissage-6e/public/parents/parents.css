@@ -36,3 +36,6 @@ details.redac summary { cursor: pointer; font-weight: 700; }
 .muted-card { background: var(--surface-2); box-shadow: none; }
 textarea.text { width: 100%; }
 #messages .actions { margin-bottom: 18px; }
+.login-form .text { width: 100%; margin-bottom: 8px; }
+.btn.wide { width: 100%; justify-content: center; }
+details summary { cursor: pointer; font-weight: 700; }

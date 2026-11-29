@@ -134,6 +134,18 @@ export async function createLink() {
   return code;
 }
 
+/**
+ * Compte parent (identifiant + mot de passe) : rattache cet appareil au compte, pour que le parent se connecte
+ * sur son téléphone sans code ni QR code. Crée le lien famille s'il n'existe pas encore.
+ * Renvoie { ok } ou { error, canReset }.
+ */
+export async function accountLink(login, password, reset = false) {
+  if (!isLinked()) await createLink();
+  const res = await rpc('m6_account_link', { p_login: login, p_password: password, p_code: read().code, p_reset: reset });
+  if (res?.ok) { const f = read(); f.account = String(login).trim().toLowerCase(); write(f); }
+  return res || { error: 'Réponse vide du serveur' };
+}
+
 export async function unlink() {
   const f = read();
   if (f.code) await rpc('m6_unlink', { p_code: f.code }).catch(() => {});
