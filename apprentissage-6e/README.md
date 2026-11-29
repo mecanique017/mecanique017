@@ -51,7 +51,7 @@ L'espace **Parents** de l'application indique si l'IA est active.
 
 ## 🧠 Fonctionnalités
 
-**Programme couvert (31 chapitres, 5 matières)**
+**Programme couvert (31 chapitres, 5 matières + 5 chapitres bonus « foot »)**
 
 *Français (12 chapitres)*
 
@@ -76,6 +76,15 @@ L'espace **Parents** de l'application indique si l'IA est active.
 *Histoire-géographie (5 chapitres)* : les débuts de l'humanité (Préhistoire, Néolithique) · Grecs, Romains et Hébreux (cités, démocratie, récits fondateurs, monothéisme) · l'Empire romain · mes repères dans le monde (continents, océans, France) · habiter le monde (métropoles, faible densité, littoraux).
 
 *Anglais (3 chapitres, avec écoute grâce à la voix anglaise du navigateur)* : vocabulaire (couleurs, animaux, famille, école, nourriture, corps) · nombres, jours, mois et heure · grammaire (be, have got, présent simple, don't/doesn't, there is/are, questions, pluriels).
+
+### ⚽ Mode foot (pour les fans de football)
+
+Activable à l'inscription, depuis l'accueil (bouton « Mode foot ») ou dans l'espace Parents. Même programme, même pédagogie, habillage football :
+- **habillage** : couleurs de pelouse, XP → **points**, niveaux → **divisions** (District → … → Ligue des champions → Ballon d'or), badges → **trophées**, messages de match (« En pleine lucarne ! », « Sur le poteau ! ») ;
+- **mini-jeux** sur chaque chapitre : **🥅 Tirs au but** (5 questions, bonne réponse = but, sinon le gardien arrête) et **🏟️ Match de 90 s** (bonne réponse = but pour toi, erreur = but pour l'adversaire, record par chapitre) ;
+- **onglet ⚽ Foot** avec 5 chapitres sur le thème : les maths du foot (classement, terrain, durée d'un match, pourcentages de tirs, maillots, distances, division euclidienne…), le français du foot (accords, récit de match, homophones, champ lexical, compréhension d'un récit de match), *Football in English* (vocabulaire, écoute, scores « two-nil »), le corps du footballeur (muscles, effort, alimentation), le foot autour du monde (continents, histoire du football) ;
+- joueurs et clubs **inventés** (les exercices restent justes quand les vrais joueurs changent de club) ;
+- 2 trophées dédiés : « Sang-froid » (5 tirs au but sur 5) et « Victoire ! » (gagner un match).
 
 **Six types d'exercices**, avec des **figures** (angles, fractions, rectangles, triangles, cercles) et le **pavé numérique** pour les réponses en nombres (virgule ou point acceptés) : QCM, texte à trous (saisie libre avec clavier d'accents, ou liste de mots), remise en ordre, identification (clic sur les mots), vrai/faux avec justification, dictée lue par la synthèse vocale du navigateur.
 
