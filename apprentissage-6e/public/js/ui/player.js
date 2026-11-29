@@ -1,7 +1,7 @@
 // Lecteur de séries d'exercices : affichage, 2 essais avec indice, retour bienveillant, XP, écran de fin.
 import { h, md, clear, add, mount, confetti, speak, canSpeak } from './dom.js';
 import { checkAnswer, describeAnswer, TYPE_LABELS } from '../core/exercise.js';
-import { recordAnswer, finishSeries, getState, bumpStat } from '../core/state.js';
+import { recordAnswer, finishSeries, getState, bumpStat, updateSrs, trackMission, addDiploma } from '../core/state.js';
 import { phrase, endMessage } from '../core/gamification.js';
 import { shuffle, makeRng, isNumericAnswer } from '../core/utils.js';
 import { renderFigure } from './figure.js';
@@ -233,6 +233,17 @@ function audioRow(ex) {
     h('button.btn.ghost', { type: 'button', onclick: () => speak(ex.audio.text, 0.5, ex.audio.lang) }, '🐢 Plus lentement'));
 }
 
+/** Texte lu à voix haute pour un exercice (consigne, phrase, propositions). */
+export function exerciseSpeech(ex) {
+  const clean = (t) => String(t || '').replace(/\*\*/g, '').replace(/___/g, ', blanc, ').replace(/\p{Extended_Pictographic}/gu, '');
+  const parts = [clean(ex.question)];
+  if (ex.type === 'trous') parts.push(clean(ex.text));
+  if (ex.type === 'vraifaux') parts.push(clean(ex.statement));
+  if (ex.type === 'qcm') parts.push('Propositions : ' + ex.choices.map((c, i) => `${'ABCDEF'[i]}, ${clean(c)}`).join('. '));
+  if (ex.type === 'identification') parts.push(ex.tokens.map(clean).join(' '));
+  return parts.filter(Boolean).join('. ');
+}
+
 const WIDGETS = { qcm: qcmWidget, trous: trousWidget, ordre: ordreWidget, identification: identificationWidget, vraifaux: vraiFauxWidget, dictee: dicteeWidget };
 
 // --- Série ------------------------------------------------------------------------
@@ -246,7 +257,10 @@ export function runSeries(root, opts) {
   // Défi chronométré : exercices fabriqués au fur et à mesure, un seul essai, chrono en pause pendant la correction.
   const timed = opts.timed || null;
   const penalty = opts.penalty || null; // séance de tirs au but : { shots, next }
-  const provider = timed?.next || penalty?.next || null;
+  const exam = opts.exam || null; // brevet : { total, next } — 10 questions, un essai, sans indice
+  const provider = timed?.next || penalty?.next || exam?.next || null;
+  const subjectOf = (id) => (opts.subjectOf ? opts.subjectOf(id) : chapter.subject) || '';
+  let shownAt = Date.now();
   const oneShot = !!provider; // un seul essai par question dans les mini-jeux
   const P = isFoot() || penalty || timed?.match ? footPhrase : phrase;
   let opponent = 0; // score de l'adversaire en mode match
@@ -266,7 +280,7 @@ export function runSeries(root, opts) {
   mount(root, 
     h('div.player-head',
       h('button.btn.ghost.icon', { type: 'button', title: 'Quitter', 'aria-label': 'Quitter la série', onclick: () => { const was = running; running = false; if (confirm('Quitter la série ? Tes réponses déjà données sont enregistrées.')) { ended = true; clearInterval(ticker); opts.onExit(); } else running = was; } }, '✕'),
-      timerChip, scoreboard, progress, shotsBar, comboChip, xpChip),
+      timerChip, scoreboard, progress, shotsBar, opts.friend ? h('span.friend-chip', { title: 'Score à battre' }, `🎯 ${opts.friend.name} : ${opts.friend.score}`) : null, comboChip, xpChip),
     stage,
   );
 
@@ -300,6 +314,7 @@ export function runSeries(root, opts) {
     const ex = exercises[index];
     const chapterId = ex._chapterId || chapter.id;
     let attempt = 1, usedHint = false;
+    shownAt = Date.now();
     const feedback = h('div.feedback', { 'aria-live': 'polite' });
     const validate = h('button.btn.primary.big', { type: 'button', disabled: true, onclick: submit }, 'Valider');
     const hintBtn = h('button.btn.ghost', { type: 'button', onclick: () => { usedHint = true; hintBox.hidden = false; hintBtn.hidden = true; } }, '💡 Un indice ?');
@@ -313,7 +328,8 @@ export function runSeries(root, opts) {
 
     mount(stage, h('article.card.exercise', { 'data-type': ex.type },
       h('div.ex-meta', h('span.tag', TYPE_LABELS[ex.type]), ex.notion && ex.notion !== TYPE_LABELS[ex.type] ? h('span.tag.soft', ex.notion) : null, ex._review ? h('span.tag.review', '🔁 À revoir') : null,
-        h('span.count', penalty ? `Tir ${index + 1} / ${penalty.shots}` : timed ? `n° ${index + 1}` : `${index + 1} / ${exercises.length}`)),
+        h('button.read-btn', { type: 'button', title: 'Lire à voix haute', 'aria-label': 'Lire la consigne à voix haute', onclick: () => speak(exerciseSpeech(ex), 0.9) }, '🔊'),
+        h('span.count', exam ? `Question ${index + 1} / ${exam.total}` : penalty ? `Tir ${index + 1} / ${penalty.shots}` : timed ? `n° ${index + 1}` : `${index + 1} / ${exercises.length}`)),
       passage,
       h('h2.question', md(ex.question || '')),
       ex.figure ? renderFigure(ex.figure) : null,
@@ -324,6 +340,8 @@ export function runSeries(root, opts) {
       feedback,
     ));
     widget.focus?.();
+    // Lecture automatique des consignes (réglage parents), sauf pour les exercices d'écoute.
+    if (getState().settings.readAloud && canSpeak() && !ex.audio && ex.type !== 'dictee') setTimeout(() => speak(exerciseSpeech(ex), 0.9), 300);
     if (timed) running = true;
     if (oneShot) hintBtn.hidden = true;
 
@@ -361,15 +379,15 @@ export function runSeries(root, opts) {
     }
 
     function conclude(correct, res) {
-      const { xp, events } = recordAnswer({ chapterId, exercise: ex, attempt, correct, score: res.score, combo: correct ? combo + 1 : 0, fromReview: !!ex._review });
+      const { xp, events } = recordAnswer({ chapterId, exercise: ex, attempt, correct, score: res.score, combo: correct ? combo + 1 : 0, fromReview: !!ex._review, ms: Date.now() - shownAt, subject: subjectOf(chapterId) });
       combo = correct ? combo + 1 : 0;
       xpTotal += xp;
       allEvents.push(...events);
-      results.push({ correct, attempt, usedHint });
+      results.push({ correct, attempt, usedHint, chapterId });
       widget.reveal?.(res);
       clear(feedback).className = `feedback ${correct ? 'ok' : 'learn'}`;
       if (!correct && timed?.match) opponent++;
-      const last = penalty ? results.length >= penalty.shots : timed ? false : index === exercises.length - 1;
+      const last = exam ? results.length >= exam.total : penalty ? results.length >= penalty.shots : timed ? false : index === exercises.length - 1;
       const goNext = () => {
         if (ended) return;
         index++;
@@ -383,7 +401,7 @@ export function runSeries(root, opts) {
         last ? showEnd() : showExercise();
       };
       const next = h('button.btn.primary.big', { type: 'button', onclick: goNext },
-        last ? 'Voir mon résultat 🎉' : penalty ? 'Tir suivant ⚽' : timed ? 'Suivant ⚡' : correct ? 'Continuer →' : 'J’ai compris, on continue →');
+        last ? 'Voir mon résultat 🎉' : exam ? 'Question suivante →' : penalty ? 'Tir suivant ⚽' : timed ? 'Suivant ⚡' : correct ? 'Continuer →' : 'J’ai compris, on continue →');
       // En défi, une bonne réponse enchaîne automatiquement.
       if (timed && correct) setTimeout(() => { if (next.isConnected) goNext(); }, 650);
       if (penalty || timed?.match) feedback.prepend(goalScene(correct));
@@ -398,7 +416,7 @@ export function runSeries(root, opts) {
           h('h3', '🌱 ', P.learn()),
           ex.type !== 'dictee' ? h('p.answer', 'La bonne réponse : ', h('strong', describeAnswer(ex))) : null,
           ex.explanation ? h('p', h('strong', 'Pourquoi ? '), md(ex.explanation)) : null,
-          timed ? h('p.muted', '⏸️ Le chrono est en pause pendant que tu lis la correction.') : penalty ? null : h('p.muted', '📌 Cet exercice est ajouté à « À revoir » pour t’entraîner encore.'),
+          timed ? h('p.muted', '⏸️ Le chrono est en pause pendant que tu lis la correction.') : penalty || exam ? null : h('p.muted', '📌 Cet exercice est ajouté à « À revoir » pour t’entraîner encore.'),
         );
       }
       add(feedback, h('div.actions', next));
@@ -418,10 +436,40 @@ export function runSeries(root, opts) {
     const firstTry = results.filter((r) => r.correct && r.attempt === 1).length;
     if (penalty && good === penalty.shots) bumpStat('penaltyPerfect');
     if (timed?.match && good > opponent) bumpStat('matchesWon');
-    const { bonus, events, badges: rawBadges, isRecord, best } = finishSeries({ chapterId: chapter.id, score: timed ? good : firstTry, total: results.length, timed: !!timed, recordKey: timed?.match ? `${chapter.id}:match` : undefined });
+    if ((timed?.match && good > opponent) || (timed && !timed.match && good >= 8)) trackMission({ kind: 'challenge-win' });
+    // Révisions espacées : chaque chapitre travaillé est replanifié selon la réussite.
+    if (!timed && !penalty && results.length) {
+      const by = {};
+      results.forEach((r) => { if (!r.chapterId || r.chapterId.startsWith('__')) return; (by[r.chapterId] ||= []).push(r.correct && r.attempt === 1 ? 1 : r.correct ? 0.6 : 0); });
+      Object.entries(by).forEach(([id, v]) => updateSrs(id, v.reduce((a, b) => a + b, 0) / v.length));
+    }
+    let diploma = null;
+    if (exam && good >= exam.pass) {
+      diploma = { chapterId: chapter.id, title: chapter.title, subject: chapter.subjectName || '', score: good, total: exam.total, mention: good === exam.total ? 'Très bien' : good >= exam.total - 1 ? 'Bien' : 'Assez bien' };
+      addDiploma(diploma);
+    }
+    const { bonus, events, badges: rawBadges, isRecord, best } = finishSeries({ chapterId: chapter.id, subject: chapter.subject, mode: opts.mode || (exam ? 'brevet' : 'series'), score: timed ? good : firstTry, total: results.length, timed: !!timed, recordKey: timed?.match ? `${chapter.id}:match` : undefined });
     const badges = rawBadges.map(badgeView);
     const banners = () => allEvents.map((e) => e.type === 'level-up' ? h('div.banner.level', `⬆️ ${isFoot() ? 'Promotion dans la division supérieure !' : `Niveau ${e.level} atteint !`}`) : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null);
     const badgeBox = () => (badges.length ? h('div.new-badges', h('h3', isFoot() ? 'Nouveaux trophées' : 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', h('span.emoji', b.emoji), h('strong', b.name), h('small', b.desc)))) : null);
+    // Défi entre amis : comparaison et bouton de partage.
+    const friendBox = () => (opts.friend ? h('div.banner.friend', good > opts.friend.score ? `🏆 Tu as battu ${opts.friend.name} (${opts.friend.score}) !` : good === opts.friend.score ? `🤝 Égalité avec ${opts.friend.name} (${opts.friend.score}) !` : `💪 ${opts.friend.name} a fait ${opts.friend.score}. Encore un essai pour le battre ?`) : null);
+    const shareBtn = () => (opts.onShare ? h('button.btn.secondary', { type: 'button', onclick: () => opts.onShare(good) }, '📤 Défier un ami') : null);
+    if (exam) {
+      if (diploma) confetti();
+      mount(stage, h('article.card.end',
+        h('div.hero-emoji', diploma ? '🎓' : '📚'),
+        h('h2', diploma ? `Brevet obtenu, mention ${diploma.mention} !` : good >= exam.pass - 2 ? 'Pas encore… mais tu y es presque !' : 'Pas encore… continue à t’entraîner, tu vas y arriver !'),
+        h('p.big-score', `${good} / ${exam.total}`),
+        h('p', diploma ? 'Ton diplôme est prêt : tu peux l’imprimer ou l’enregistrer en PDF.' : `Il faut ${exam.pass} bonnes réponses sur ${exam.total}. Relis la leçon, entraîne-toi et retente ta chance !`),
+        h('p.xp-total', `+${unit(xpTotal)} gagnés`),
+        ...banners(), badgeBox(),
+        h('div.actions.center',
+          diploma ? h('button.btn.primary.big', { type: 'button', onclick: () => opts.onDiploma?.() }, '🎓 Voir mon diplôme') : h('button.btn.primary.big', { type: 'button', onclick: opts.onReplay }, '🔄 Retenter le brevet'),
+          h('button.btn.secondary', { type: 'button', onclick: opts.onLesson }, '📘 Revoir la leçon'),
+          h('button.btn.ghost', { type: 'button', onclick: opts.onExit }, '🏠 Accueil'))));
+      return;
+    }
     if (penalty) {
       if (good >= 4) confetti();
       mount(stage, h('article.card.end',
@@ -446,10 +494,12 @@ export function runSeries(root, opts) {
         h('p.final-score', h('span', 'Toi'), h('b', `${good} – ${opponent}`), h('span', 'Adversaire')),
         h('p.muted', 'Chaque bonne réponse est un but pour toi, chaque erreur un but pour l’adversaire.'),
         isRecord ? h('div.banner.goal', `🏅 Nouveau record : ${buts(best)} !`) : h('p', `Ton record : ${buts(best)}`),
+        friendBox(),
         h('p.xp-total', `+${unit(xpTotal)} gagnés`),
         ...banners(), badgeBox(),
         h('div.actions.center',
           h('button.btn.primary.big', { type: 'button', onclick: opts.onReplay }, '🏟️ Rejouer un match'),
+          shareBtn(),
           h('button.btn.secondary', { type: 'button', onclick: opts.onLesson }, '📘 Revoir la leçon'),
           h('button.btn.ghost', { type: 'button', onclick: opts.onExit }, '🏠 Accueil'))));
       return;
@@ -461,11 +511,12 @@ export function runSeries(root, opts) {
         h('h2', isRecord ? 'Nouveau record personnel !' : good ? 'Bien joué !' : 'Le chrono, ça s’apprivoise !'),
         h('p.big-score', `${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} en ${timed.seconds} s`),
         h('p', `Ton record sur ce chapitre : ${best}`),
+        friendBox(),
         h('p.xp-total', `+${unit(xpTotal)} gagnés`),
-        ...banners(),
-        badges.length ? h('div.new-badges', h('h3', 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', h('span.emoji', b.emoji), h('strong', b.name), h('small', b.desc)))) : null,
+        ...banners(), badgeBox(),
         h('div.actions.center',
           h('button.btn.primary.big', { type: 'button', onclick: opts.onReplay }, '⚡ Rejouer le défi'),
+          shareBtn(),
           h('button.btn.secondary', { type: 'button', onclick: opts.onLesson }, '📘 Revoir la leçon'),
           h('button.btn.ghost', { type: 'button', onclick: opts.onExit }, '🏠 Accueil'))));
       return;

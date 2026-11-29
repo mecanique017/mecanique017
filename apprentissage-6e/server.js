@@ -137,9 +137,10 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = sanitizeBody(await readJson(req));
       if (body.mode === 'module' && body.request.trim().length < 3) return send(res, 400, { error: 'Décris le sujet du module.' });
+      if (body.mode === 'redaction' && body.text.trim().split(/\s+/).length < 10) return send(res, 400, { error: 'Écris au moins quelques phrases avant de demander une correction.' });
       const t0 = Date.now();
       const result = await generate(body);
-      console.log(`[IA] ${body.mode} « ${body.chapter?.title || body.request} » → ${(result.exercises || result.module?.exercises || []).length} exercices en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+      console.log(`[IA] ${body.mode} « ${body.chapter?.title || body.request || body.topic} » → ${(result.exercises || result.module?.exercises || []).length} exercices en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
       return send(res, 200, result);
     } catch (e) {
       const [status, message] = friendlyError(e);

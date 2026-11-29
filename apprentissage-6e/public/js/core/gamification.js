@@ -56,6 +56,9 @@ export const BADGES = [
   { id: 'eclair', emoji: '⚡', name: 'Éclair', desc: 'Réussir 10 exercices dans un défi de 60 secondes.', test: (s) => (s.stats.bestChallenge || 0) >= 10 },
   { id: 'sang-froid', emoji: '🥅', name: 'Sang-froid', desc: 'Marquer 5 tirs au but sur 5.', test: (s) => (s.stats.penaltyPerfect || 0) >= 1 },
   { id: 'victoire', emoji: '🏟️', name: 'Victoire !', desc: 'Gagner un match de 90 secondes.', test: (s) => (s.stats.matchesWon || 0) >= 1 },
+  { id: 'mission', emoji: '🗓️', name: 'Mission accomplie', desc: 'Réussir une mission de la semaine.', test: (s) => (s.stats.missionsDone || 0) >= 1 },
+  { id: 'diplome', emoji: '🎓', name: 'Diplômé', desc: 'Obtenir un brevet de chapitre.', test: (s) => (s.diplomas || []).length >= 1 },
+  { id: 'ecrivain', emoji: '✍️', name: 'Écrivain', desc: 'Écrire une rédaction.', test: (s) => (s.stats.redactions || 0) >= 1 },
   { id: 'centurion', emoji: '🏛️', name: 'Centurion', desc: 'Répondre à 100 exercices.', test: (s) => s.stats.answered >= 100 },
 ];
 

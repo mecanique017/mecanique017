@@ -258,6 +258,13 @@ export async function aiSeries(chapter, { count = 6, level, kind = 'exercises' }
   return list;
 }
 
+/** Fait corriger une rédaction par l'IA (retour bienveillant). */
+export async function aiRedaction({ topic, text }) {
+  const data = await callApi({ mode: 'redaction', topic, text }, 120000);
+  if (!data.feedback || !data.feedback.encouragement) throw new Error('La correction n’a pas pu être générée. Réessaie.');
+  return data.feedback;
+}
+
 /** Crée un module complet (leçon + exercices) sur un sujet demandé. */
 export async function aiModule({ subject, request, level = 2 }) {
   const data = await callApi({ mode: 'module', subject, request, level, count: 8 }, 240000);

@@ -13,6 +13,10 @@ import {
 import { DOMAIN_ORDER, AI_SUBJECTS, SUBJECTS } from './content/index.js';
 import { todayKey } from './core/utils.js';
 import { isFoot, levelView, unit, buts, badgesView, applyTheme } from './core/theme.js';
+import {
+  avatarEl, reviewTodayCard, missionCard, buildTodaySeries, lockerSection, shareChallenge, viewFriendChallenge,
+  lessonSpeech, readButton, viewRedaction, viewDiploma, diplomasSection, parentUnlocked, viewPinGate, pinSettings, reportSection,
+} from './ui/extras.js';
 
 const app = document.getElementById('app');
 const header = document.getElementById('topbar');
@@ -37,7 +41,7 @@ function renderHeader() {
       h('span.stat', { title: `Série : ${streak} jour(s) d’affilée` }, streak ? '🔥' : '🌑', h('b', String(streak))),
       h('span.stat.goal', { title: `Objectif du jour : ${DAILY_GOAL} XP`, style: { '--pct': dailyPct + '%' } }, '🎯', h('b', dailyPct + '%')),
       h('a.stat.level', { href: '#/succes', title: `${lv.title} – encore ${unit(lv.toNext)} pour ${isFoot() ? 'la division suivante' : 'le niveau suivant'}` },
-        h('span.avatar', s.profile.avatar), h('span.lvl', lv.chip),
+        avatarEl(), h('span.lvl', lv.chip),
         h('span.xpbar', h('i', { style: { width: Math.round(lv.progress * 100) + '%' } })))),
   );
 }
@@ -146,6 +150,8 @@ function viewHome() {
         h('small', `✨ Suggestion ${current.name === 'Mes modules' ? '' : 'en ' + current.name} · ${sug.reason}`),
         h('strong', `${sug.chapter.emoji} ${sug.chapter.title}`),
         h('span.btn.primary', 'C’est parti →')) : null),
+    reviewTodayCard(),
+    missionCard(),
     installCard(),
     s.review.length ? h('a.card.review-cta', { href: '#/revoir' },
       h('span.emoji', '🔁'),
@@ -163,6 +169,9 @@ function viewHome() {
     ...domains.map(([d, list]) => h('section.domain',
       h('h2', d),
       h('div.grid', list.map(chapterCard)))),
+    h('a.card.atelier-cta', { href: '#/redaction' },
+      h('span.emoji', isFoot() ? '🎙️' : '✍️'),
+      h('div', h('strong', isFoot() ? 'Atelier du commentateur' : 'Atelier d’écriture'), h('p.muted', 'Écris 5 lignes (raconter un match, une histoire…) et reçois des conseils pour progresser.'))),
     h('a.card.atelier-cta', { href: '#/atelier' },
       h('span.emoji', '✨'),
       h('div', h('strong', 'Crée ton propre module avec l’IA'), h('p.muted', 'Une notion qui te pose problème ? Histoire, anglais… ? Demande une leçon et des exercices sur mesure.'))),
@@ -217,6 +226,7 @@ function viewChapter(id) {
       h('header.lesson-head',
         h('span.emoji.big', ch.emoji || '📘'),
         h('div', h('small', ch.domain + (ch.subjectName && ch.subjectName !== 'Français' ? ` · ${ch.subjectName}` : '')), h('h1', ch.title), masteryBar(ch.id))),
+      h('div.row', readButton(() => lessonSpeech(ch))),
       l.intro ? h('p.intro', md(l.intro)) : null,
       h('div.rules', (l.rules || []).map((r, i) => h('div.rule',
         h('h3', h('span.num', String(i + 1)), r.title),
@@ -229,6 +239,7 @@ function viewChapter(id) {
       h('p.muted', `Difficulté adaptée à ta maîtrise : ${LEVEL_NAMES[level]}. ${ch.custom ? `Module personnalisé (${ch.exercises.length + poolGet(ch.id).length} exercices en réserve).` : 'Exercices générés à l’infini, jamais deux séries identiques !'}`),
       h('div.actions',
         h('button.btn.primary.big', { type: 'button', onclick: () => go(`#/jouer/${ch.id}`) }, '▶️ Lancer une série'),
+        canChallenge(ch) ? h('button.btn.brevet', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=brevet`) }, '🎓 Brevet', getState().diplomas.some((d) => d.chapterId === ch.id) ? h('small', ' · obtenu ✅') : null) : null,
         canChallenge(ch) && isFoot() ? h('button.btn.challenge.foot', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=tab`) }, '🥅 Tirs au but') : null,
         canChallenge(ch) && isFoot() ? h('button.btn.challenge.foot', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=match`) },
           '🏟️ Match 90 s', record(`${ch.id}:match`) ? h('small', ` · record ${buts(record(`${ch.id}:match`))}`) : null) : null,
@@ -243,11 +254,32 @@ function viewChapter(id) {
 
 async function viewPlay(id, params) {
   const isAllReview = id === '__revoir';
-  const ch = isAllReview ? { id: '__revoir', title: 'À revoir', emoji: '🔁' } : getChapter(id);
+  const isToday = id === '__jour';
+  const ch = isAllReview ? { id: '__revoir', title: 'À revoir', emoji: '🔁' } : isToday ? { id: '__jour', title: 'Révision du jour', emoji: '📅' } : getChapter(id);
   if (!ch) return notFound();
   const src = params.get('src') || 'local';
   const level = Number(params.get('niveau')) || undefined;
+  const subjectOf = (cid) => getChapter(cid)?.subject || '';
+  // Défi lancé par un ami (lien partagé) : score à battre.
+  const friend = params.get('ami') ? { name: params.get('ami').slice(0, 20), score: Math.max(0, Number(params.get('score')) || 0) } : null;
   let exercises;
+
+  if (isToday) {
+    exercises = buildTodaySeries(buildSeries);
+    if (!exercises.length) { toast('Rien à réviser aujourd’hui : bravo ! 🎉', 'ok'); return go('#/'); }
+    return runSeries(app, { chapter: ch, exercises, subjectOf, mode: 'jour', onExit: () => go('#/'), onLesson: () => go('#/'), onReplay: () => go('#/') });
+  }
+  if (src === 'brevet' && canChallenge(ch)) {
+    return runSeries(app, {
+      chapter: ch,
+      exam: { total: 10, pass: 8, next: timedProvider(ch, Math.max(2, level || 2)) },
+      mode: 'brevet',
+      onExit: () => go(`#/chapitre/${ch.id}`),
+      onLesson: () => go(`#/chapitre/${ch.id}`),
+      onReplay: () => go(`#/jouer/${ch.id}?src=brevet`, true),
+      onDiploma: () => go('#/diplome/0'),
+    });
+  }
 
   if (src === 'tab' && canChallenge(ch)) {
     return runSeries(app, {
@@ -262,6 +294,8 @@ async function viewPlay(id, params) {
     return runSeries(app, {
       chapter: ch,
       timed: { seconds: Math.min(120, Math.max(10, Number(params.get('duree')) || 90)), next: timedProvider(ch, level), match: true },
+      friend,
+      onShare: (score) => shareChallenge({ chapter: ch, mode: 'match', score }),
       onExit: () => go(`#/chapitre/${ch.id}`),
       onLesson: () => go(`#/chapitre/${ch.id}`),
       onReplay: () => go(`#/jouer/${ch.id}?src=match`, true),
@@ -271,6 +305,8 @@ async function viewPlay(id, params) {
     return runSeries(app, {
       chapter: ch,
       timed: { seconds: Math.min(120, Math.max(10, Number(params.get('duree')) || 60)), next: timedProvider(ch, level) },
+      friend,
+      onShare: (score) => shareChallenge({ chapter: ch, mode: 'defi', score }),
       onExit: () => go(`#/chapitre/${ch.id}`),
       onLesson: () => go(`#/chapitre/${ch.id}`),
       onReplay: () => go(`#/jouer/${ch.id}?src=defi`, true),
@@ -298,6 +334,8 @@ async function viewPlay(id, params) {
   runSeries(app, {
     chapter: ch,
     exercises,
+    subjectOf,
+    mode: isAllReview || src === 'review' ? 'review' : 'series',
     onExit: () => go(isAllReview ? '#/' : `#/chapitre/${ch.id}`),
     onLesson: () => go(isAllReview ? '#/' : `#/chapitre/${ch.id}`),
     onReplay: () => (isAllReview ? go('#/revoir', true) : go(`#/jouer/${ch.id}${src === 'review' ? '?src=review' : src === 'local' ? '' : '?src=' + src}`, true)),
@@ -331,8 +369,9 @@ function viewBadges() {
   const BV = badgesView();
   mount(app, 
     h('section.card.level-card',
-      h('span.avatar.big', s.profile.avatar),
+      avatarEl(true),
       h('div', h('h1', `${s.profile.name} · ${lv.title}`),
+        s.profile.club ? h('p', h('strong', `${isFoot() ? '⚽ Club' : '🏳️ Équipe'} : ${s.profile.club}`)) : null,
         h('p', isFoot() ? `${lv.label} · ${unit(s.xp)} · encore ${unit(lv.toNext)} pour monter de division` : `Niveau ${lv.level} · ${s.xp} XP · encore ${lv.toNext} XP pour le niveau ${lv.level + 1}`),
         h('div.xpbar.big', h('i', { style: { width: Math.round(lv.progress * 100) + '%' } })),
         h('p.muted', `🔥 Record de série : ${s.streak.best} jour(s) · ${s.stats.answered} exercices · ${s.stats.perfectSeries} série(s) parfaite(s)`))),
@@ -342,6 +381,8 @@ function viewBadges() {
         const got = s.badges.includes(b.id);
         return h('div.badge', { class: got ? 'unlocked' : 'locked' }, h('span.emoji', got ? b.emoji : '🔒'), h('strong', b.name), h('small', b.desc));
       }))),
+    diplomasSection(),
+    lockerSection(() => { renderHeader(); viewBadges(); }),
   );
 }
 
@@ -376,6 +417,7 @@ function viewAtelier() {
 
   mount(app, h('section.card.atelier',
     h('h1', '✨ Atelier IA'),
+    h('a.card.atelier-cta.inline', { href: '#/redaction' }, h('span.emoji', isFoot() ? '🎙️' : '✍️'), h('div', h('strong', isFoot() ? 'Atelier du commentateur' : 'Atelier d’écriture'), h('p.muted', 'Écris un court texte et reçois un retour bienveillant.'))),
     h('p', 'Demande un module sur mesure : l’IA écrit une fiche de leçon et des exercices adaptés à la 6e. Le module est enregistré et tu peux en redemander à l’infini.'),
     h('div.ai-status'),
     h('label', 'Matière'), subject,
@@ -397,6 +439,7 @@ function viewAtelier() {
 }
 
 function viewParent() {
+  if (!parentUnlocked()) return viewPinGate(app, () => viewParent());
   const s = getState();
   const chapters = allChapters();
   const name = h('input.text', { type: 'text', value: s.profile.name, maxlength: 20 });
@@ -431,6 +474,7 @@ function viewParent() {
       const c = getChapter(r.chapterId);
       return h('li', h('span', `${r.date} · ${c ? c.emoji + ' ' + c.title : 'À revoir'}`), h('span.pill', `${r.score}/${r.total} du 1er coup`));
     }))) : null,
+    reportSection(),
     h('section.card.share',
       h('h2', '📲 Partager / installer l’application'),
       h('div.share-row',
@@ -445,11 +489,13 @@ function viewParent() {
       h('h2', 'Réglages'),
       h('label', 'Prénom de l’élève'), h('div.row', name, h('button.btn.secondary', { type: 'button', onclick: () => { if (name.value.trim()) { setProfile({ name: name.value.trim() }); toast('Enregistré ✅', 'ok'); renderHeader(); } } }, 'Enregistrer')),
       h('label.check', h('input', { type: 'checkbox', checked: s.settings.tts !== false, onchange: (e) => setSetting('tts', e.target.checked) }), ' Lecture à voix haute des dictées (synthèse vocale)'),
+      h('label.check', h('input', { type: 'checkbox', checked: !!s.settings.readAloud, onchange: (e) => setSetting('readAloud', e.target.checked) }), ' 🎙️ Lire automatiquement les consignes à voix haute (le bouton 🔊 reste toujours disponible)'),
       h('label.check', h('input', { type: 'checkbox', checked: isFoot(), onchange: (e) => { setSetting('theme', e.target.checked ? 'foot' : 'default'); applyTheme(); renderHeader(); } }), ' ⚽ Mode foot (buts, divisions, trophées, tirs au but, matchs et exercices sur le football)'),
       h('div.actions',
         h('button.btn.secondary', { type: 'button', onclick: download }, '💾 Exporter la progression'),
         h('button.btn.secondary', { type: 'button', onclick: () => fileInput.click() }, '📂 Importer'), fileInput,
-        h('button.btn.ghost.danger', { type: 'button', onclick: () => { if (confirm('Effacer toute la progression ? Cette action est définitive.')) { resetAll(); go('#/', true); } } }, '🗑️ Tout réinitialiser'))),
+        h('button.btn.ghost.danger', { type: 'button', onclick: () => { if (confirm('Effacer toute la progression ? Cette action est définitive.')) { resetAll(); go('#/', true); } } }, '🗑️ Tout réinitialiser')),
+      pinSettings()),
   );
 }
 /** Bloc « Génération IA » de l'espace parents : état + clé enregistrée sur l'appareil. */
@@ -530,6 +576,9 @@ function route() {
     case 'succes': return viewBadges();
     case 'atelier': return viewAtelier();
     case 'parent': return viewParent();
+    case 'redaction': return viewRedaction(app);
+    case 'diplome': return viewDiploma(app, parts[1]);
+    case 'defi-ami': return viewFriendChallenge(app, params, go);
     default: return notFound();
   }
 }
@@ -539,5 +588,8 @@ window.addEventListener('hashchange', route);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => { /* l'app fonctionne aussi sans */ });
 }
-onChange((_, ev) => { if (ev.type !== 'profile') renderHeader(); });
+onChange((_, ev) => {
+  if (ev.type !== 'profile') renderHeader();
+  if (ev.type === 'mission-done') { confetti(); toast(`🗓️ ${isFoot() ? 'Objectif du coach' : 'Mission de la semaine'} accomplie : bravo !`, 'ok', 5000); }
+});
 route();

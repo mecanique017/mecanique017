@@ -27,7 +27,7 @@ const FOOT_BADGES = {
   'xp-100': ['🥉', '100 points'], 'xp-500': ['🥈', '500 points'], 'xp-1500': ['🥇', '1 500 points'], maitrise: ['©️', 'Capitaine'],
   explorateur: ['🧭', 'Joue à tous les postes'], revision: ['📺', 'Vérifié par la VAR'], dictee: ['📣', 'Oreille de l’arbitre'],
   createur: ['📋', 'Entraîneur'], objectif: ['🎯', 'Objectif atteint'], matheux: ['🧠', 'Stratège'], scientifique: ['🏃', 'Préparateur physique'],
-  polyvalent: ['🌍', 'Joueur complet'], 'sang-froid': ['🥅', 'Sang-froid'], victoire: ['🏟️', 'Victoire !'], eclair: ['⚡', 'Contre-attaque éclair'], centurion: ['💯', '100 sélections'],
+  polyvalent: ['🌍', 'Joueur complet'], 'sang-froid': ['🥅', 'Sang-froid'], victoire: ['🏟️', 'Victoire !'], mission: ['🗓️', 'Objectif du coach atteint'], diplome: ['🎓', 'Diplôme d’entraîneur'], ecrivain: ['🎙️', 'Commentateur'], eclair: ['⚡', 'Contre-attaque éclair'], centurion: ['💯', '100 sélections'],
 };
 export function badgeView(b) {
   if (!isFoot() || !FOOT_BADGES[b.id]) return b;

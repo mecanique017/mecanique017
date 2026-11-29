@@ -77,6 +77,21 @@ L'espace **Parents** de l'application indique si l'IA est active.
 
 *Anglais (3 chapitres, avec écoute grâce à la voix anglaise du navigateur)* : vocabulaire (couleurs, animaux, famille, école, nourriture, corps) · nombres, jours, mois et heure · grammaire (be, have got, présent simple, don't/doesn't, there is/are, questions, pluriels).
 
+### 🚀 Pour progresser et rester motivé
+
+- **📅 Révisions espacées** : après chaque série, le chapitre est replanifié (1, 3, 7, 14, 30, 60 jours selon la réussite). La carte « Ta révision du jour » propose une courte série mêlant les chapitres à revoir.
+- **🗓️ Mission de la semaine** : une mission différente chaque lundi (ex. « Termine 3 séries de maths »), +60 points et un badge.
+- **🧑‍🤝‍🧑 Défis entre amis** : après un défi de 60 s ou un match de 90 s, bouton « Défier un ami » (partage d'un lien) ; l'ami voit le score à battre.
+- **🎨 Vestiaire** (page Succès) : avatars spéciaux et maillots/couleurs débloqués avec les points, nom du club.
+- **🎙️ Lecture à voix haute** : bouton 🔊 sur chaque exercice et « Écouter la leçon » ; lecture automatique activable dans l'espace parents.
+- **✍️ Atelier d'écriture** : sujets de rédaction (dont des sujets foot) ; retour bienveillant de l'IA (points forts, 2 pistes, corrections expliquées), ou relecture automatique sans IA.
+- **🎓 Brevets** : 10 questions par chapitre, 8/10 pour obtenir un **diplôme** imprimable ou enregistrable en PDF (mention Assez bien / Bien / Très bien).
+
+### 👪 Espace parents
+
+- **🔒 Protégé par un code** (modifiable dans l'espace parents ; seule son empreinte SHA-256 est stockée, jamais le code). C'est un verrou « anti-petites mains », pas une sécurité forte.
+- **📊 Bilan de la semaine** : jours actifs, exercices, réussite, temps estimé, activité jour par jour et par matière, points forts, notions à retravailler, conseils ; impression/PDF et envoi par e-mail.
+
 ### ⚽ Mode foot (pour les fans de football)
 
 Activable à l'inscription, depuis l'accueil (bouton « Mode foot ») ou dans l'espace Parents. Même programme, même pédagogie, habillage football :

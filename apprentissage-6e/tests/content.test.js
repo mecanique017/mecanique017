@@ -95,5 +95,18 @@ for (const mode of ['exercises', 'reading', 'dictee', 'module']) {
 const pp = postProcess('reading', { passage: 'Texte', passageTitle: 'Titre', exercises: [{ type: 'qcm', question: 'Q', choices: ['a', 'b'], answer: 1 }, { type: 'qcm', question: 'Q', choices: ['a'], answer: 3 }] });
 if (pp.exercises.length !== 1 || pp.exercises[0].passage !== 'Texte') fail('IA : post-traitement incorrect');
 
+// 6) Missions, code parent, rédaction.
+const { MISSIONS, missionOfWeek } = await import('../public/js/core/missions.js');
+const { sha256 } = await import('../public/js/core/utils.js');
+const { DEFAULT_PIN_HASH } = await import('../public/js/core/state.js');
+const weeks = new Set(Array.from({ length: 30 }, (_, i) => missionOfWeek(`2026-W${String(i + 1).padStart(2, '0')}`).id));
+if (weeks.size < 5) fail('missions : pas assez de variété d’une semaine à l’autre');
+if (!MISSIONS.every((m) => m.target > 0 && typeof m.match === 'function')) fail('missions mal définies');
+if (sha256('') !== 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855') fail('sha256 incorrect');
+if (!/^[0-9a-f]{64}$/.test(DEFAULT_PIN_HASH)) fail('empreinte du code parent invalide');
+const red = postProcess('redaction', { encouragement: 'Bravo', points_forts: ['a', 'b'], a_ameliorer: ['c'], corrections: [{ extrait: 'il mange', correction: 'ils mangent', regle: 'accord' }, { extrait: '' }], conseil: 'x' });
+if (red.feedback.corrections.length !== 1 || red.feedback.encouragement !== 'Bravo') fail('post-traitement rédaction incorrect');
+if (!buildPrompt({ ...sanitizeBody({ mode: 'redaction', topic: 'Un match', text: 'Le match était génial.' }), mode: 'redaction' }).includes('<texte>')) fail('consigne rédaction incorrecte');
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);
