@@ -21,7 +21,9 @@ http.createServer((req, res) => {
     console.log('[mock] %s model=%s effort=%s schema=%s fallbacks=%s beta=%s', req.url, b.model, b.output_config?.effort,
       Object.keys(props).join(','), JSON.stringify(b.fallbacks), req.headers['anthropic-beta']);
     let payload;
-    if (props.lesson) {
+    if (props.encouragement) {
+      payload = { encouragement: 'Quel beau récit de match, on s’y croirait !', points_forts: ['Tu utilises des mots du football.', 'Ton récit a un début et une fin.'], a_ameliorer: ['Ajoute un mot de liaison entre les deux premières phrases.'], corrections: [{ extrait: 'les joueur', correction: 'les joueurs', regle: 'Après « les », le nom prend un -s.' }], conseil: 'Relis-toi à voix haute.' };
+    } else if (props.lesson) {
       payload = { title: 'Les fractions', emoji: '🍕', summary: 'Comprendre les fractions simples.', lesson: { intro: 'Une **fraction** partage un tout.', rules: [{ title: 'Numérateur', text: 'Le nombre du haut.', examples: ['3/4 : 3 parts'] }], pitfalls: ['Le dénominateur ne vaut jamais 0.'], tip: 'Pense à une pizza !' }, exercises: ex };
     } else if (props.passage) {
       payload = { passageTitle: 'Le petit dragon', passage: 'Il était une fois un petit dragon.\nIl crachait des bulles.', exercises: ex };
