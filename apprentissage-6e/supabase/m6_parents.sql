@@ -1,0 +1,84 @@
+-- Mission 6e : lien enfant -> application parents (déjà appliqué sur le projet Supabase « endurance-saas »).
+-- Le code famille n'est jamais stocké en clair (seulement son SHA-256). Table fermée (RLS sans règle) :
+-- tout passe par les fonctions m6_push / m6_pull / m6_message / m6_unlink, qui exigent le code secret.
+create table if not exists public.m6_family (
+  code_hash text primary key,
+  snapshot jsonb not null default '{}'::jsonb,
+  messages jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.m6_family enable row level security;
+revoke all on public.m6_family from anon, authenticated;
+
+create or replace function public.m6_hash(p_code text) returns text
+language sql immutable set search_path = '' as $$
+  select encode(sha256(convert_to('m6family:' || upper(regexp_replace(coalesce(p_code,''), '[^A-Za-z0-9]', '', 'g')), 'UTF8')), 'hex')
+$$;
+
+create or replace function public.m6_check(p_code text) returns void
+language plpgsql immutable set search_path = '' as $$
+begin
+  if length(regexp_replace(coalesce(p_code,''), '[^A-Za-z0-9]', '', 'g')) < 16 then
+    raise exception 'code invalide';
+  end if;
+end $$;
+
+-- L'appli enfant envoie son résumé ; renvoie les messages des parents.
+create or replace function public.m6_push(p_code text, p_snapshot jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_msgs jsonb;
+begin
+  perform public.m6_check(p_code);
+  if p_snapshot is null or jsonb_typeof(p_snapshot) <> 'object' or length(p_snapshot::text) > 100000 then
+    raise exception 'résumé invalide';
+  end if;
+  insert into public.m6_family(code_hash, snapshot, updated_at)
+  values (public.m6_hash(p_code), p_snapshot, now())
+  on conflict (code_hash) do update set snapshot = excluded.snapshot, updated_at = now()
+  returning messages into v_msgs;
+  return coalesce(v_msgs, '[]'::jsonb);
+end $$;
+
+-- L'appli parents lit le résumé.
+create or replace function public.m6_pull(p_code text) returns jsonb
+language plpgsql security definer stable set search_path = '' as $$
+declare r public.m6_family;
+begin
+  perform public.m6_check(p_code);
+  select * into r from public.m6_family where code_hash = public.m6_hash(p_code);
+  if not found then return null; end if;
+  return jsonb_build_object('snapshot', r.snapshot, 'messages', r.messages, 'updated_at', r.updated_at);
+end $$;
+
+-- Un parent envoie un mot d'encouragement (20 derniers conservés).
+create or replace function public.m6_message(p_code text, p_text text, p_from text default 'Papa/Maman') returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_msgs jsonb;
+begin
+  perform public.m6_check(p_code);
+  if p_text is null or length(trim(p_text)) = 0 or length(p_text) > 280 then
+    raise exception 'message invalide';
+  end if;
+  update public.m6_family
+     set messages = (
+       select coalesce(jsonb_agg(m order by (m->>'at')), '[]'::jsonb) from (
+         select m from jsonb_array_elements(messages || jsonb_build_array(jsonb_build_object(
+           'id', gen_random_uuid(), 'text', trim(p_text), 'from', left(coalesce(nullif(trim(p_from),''),'Papa/Maman'), 30), 'at', now()))) m
+         order by (m->>'at') desc limit 20) t)
+   where code_hash = public.m6_hash(p_code)
+  returning messages into v_msgs;
+  if v_msgs is null then raise exception 'famille inconnue'; end if;
+  return v_msgs;
+end $$;
+
+-- Déliaison (efface toutes les données de ce code).
+create or replace function public.m6_unlink(p_code text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.m6_check(p_code);
+  delete from public.m6_family where code_hash = public.m6_hash(p_code);
+end $$;
+
+revoke all on function public.m6_hash(text), public.m6_check(text), public.m6_push(text, jsonb), public.m6_pull(text), public.m6_message(text, text, text), public.m6_unlink(text) from public;
+grant execute on function public.m6_push(text, jsonb), public.m6_pull(text), public.m6_message(text, text, text), public.m6_unlink(text) to anon, authenticated;

@@ -82,7 +82,7 @@ const swSrc = fs.readFileSync(pub + 'sw.js', 'utf8');
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 for (const f of walk(pub)) {
   const rel = './' + path.relative(pub, f);
-  if (rel === './sw.js') continue;
+  if (rel === './sw.js' || rel.startsWith('./parents/')) continue;
   if (!swSrc.includes(`'${rel}'`)) fail(`sw.js : fichier absent du cache hors ligne : ${rel}`);
 }
 for (const m of swSrc.matchAll(/'\.\/([^']+)'/g)) if (!fs.existsSync(pub + m[1])) fail(`sw.js : fichier inexistant ${m[1]}`);
@@ -125,6 +125,22 @@ for (let k = 0; k < 100; k++) {
 }
 for (const c of ['Afrique', 'Amérique', 'Asie', 'Europe', 'Océanie', 'Antarctique']) if (!CARTES.world.continents[c]) fail(`carte : continent manquant ${c}`);
 if (Object.keys(CARTES.france.rivers).length !== 4) fail('carte : fleuves manquants');
+
+// 8) Application parents : code famille, résumé envoyé, cache hors ligne de l'appli parents.
+const fam = await import('../public/js/core/family.js');
+const api = await import('../public/js/core/family-api.js');
+const code = fam.newCode();
+if (!/^[A-HJ-NP-Z2-9]{20}$/.test(code)) fail('code famille invalide : ' + code);
+if (api.cleanCode(api.prettyCode(code)) !== code || !api.isValidCode(api.prettyCode(code))) fail('mise en forme du code famille incorrecte');
+if (!api.linkUrl(code).includes('#lier=')) fail('lien de liaison incorrect');
+const snap = fam.buildSnapshot();
+const snapTxt = JSON.stringify(snap);
+if (!snap.profile || !Array.isArray(snap.chapters) || snap.chapters.length < 30 || !snap.mission || !snap.daily) fail('résumé parents incomplet');
+if (snapTxt.length > 100000) fail('résumé parents trop volumineux : ' + snapTxt.length);
+if (/pinHash|apiKey|sk-ant/.test(snapTxt)) fail('le résumé parents contient un secret');
+const psw = fs.readFileSync(pub + 'parents/sw.js', 'utf8');
+for (const m of psw.matchAll(/'(\.{1,2}\/[^']*)'/g)) if (m[1] !== './' && !fs.existsSync(path.join(pub, 'parents', m[1]))) fail(`parents/sw.js : fichier inexistant ${m[1]}`);
+for (const f of walk(pub + 'parents')) { const rel = './' + path.relative(pub + 'parents', f); if (rel !== './sw.js' && !psw.includes(`'${rel}'`)) fail(`parents/sw.js : fichier absent du cache : ${rel}`); }
 
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);

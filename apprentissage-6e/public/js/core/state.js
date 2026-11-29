@@ -57,7 +57,13 @@ function load() {
   return defaults();
 }
 
-export function save() { store.set(KEY, JSON.stringify(state)); }
+const saveHooks = new Set();
+/** Appelé après chaque sauvegarde (synchronisation avec l'application parents). */
+export function onSave(fn) { saveHooks.add(fn); return () => saveHooks.delete(fn); }
+export function save() {
+  store.set(KEY, JSON.stringify(state));
+  saveHooks.forEach((fn) => { try { fn(state); } catch { /* la synchro ne doit jamais bloquer l'appli */ } });
+}
 export const getState = () => state;
 
 const listeners = new Set();

@@ -10,6 +10,8 @@ import { SUBJECTS } from '../content/index.js';
 import { todayKey, addDays, sha256 } from '../core/utils.js';
 import { isFoot, unit, badgeView } from '../core/theme.js';
 import { masteryLabel } from '../core/gamification.js';
+import { familyLink, createLink, pushNow, unlink, linkUrl, prettyCode, unreadMessages, markRead } from '../core/family.js';
+import qrcode from '../vendor/qrcode.js';
 
 // ---------------------------------------------------------------------------------------------
 // Avatar avec maillot (cercle coloré)
@@ -357,5 +359,68 @@ export function reportSection() {
       h('a.btn.secondary', { href: `mailto:?subject=${encodeURIComponent('Bilan Mission 6e de ' + s.profile.name)}&body=${encodeURIComponent(text)}` }, '✉️ Envoyer par e-mail')));
 }
 function kpi(label, value) { return h('div.kpi', h('b', String(value)), h('span', label)); }
+
+
+// ---------------------------------------------------------------------------------------------
+// 📡 Application parents : liaison (QR code) + messages d'encouragement reçus
+export function familySection() {
+  const box = h('section.card.family');
+  const render = () => {
+    const f = familyLink();
+    if (!f.code) {
+      mount(box,
+        h('h2', '📡 Application parents'),
+        h('p', 'Suivez les progrès de votre enfant depuis votre propre téléphone, sans prendre le sien : activité du jour, temps de travail, réussite, points forts et faibles, diplômes, rédactions… et envoyez-lui des messages d’encouragement.'),
+        h('ul.small.muted',
+          h('li', 'Aucun compte ni e-mail : un code famille secret relie les deux applications.'),
+          h('li', 'Seul un résumé de la progression est envoyé (jamais la clé IA ni le code parent).'),
+          h('li', 'Vous pouvez délier à tout moment : les données en ligne sont alors effacées.')),
+        h('button.btn.primary', { type: 'button', onclick: async (e) => {
+          e.target.disabled = true; e.target.textContent = 'Connexion…';
+          try { await createLink(); toast('Application parents liée ✅', 'ok'); render(); } catch (err) { toast('Liaison impossible (connexion Internet ?) : ' + err.message, 'warn', 5000); render(); }
+        } }, '🔗 Lier l’application parents'));
+      return;
+    }
+    const url = linkUrl(f.code);
+    const qr = qrcode(0, 'M');
+    qr.addData(url); qr.make();
+    const qrBox = h('div.qr.family-qr');
+    qrBox.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true, alt: 'QR code de liaison' });
+    const sync = f.lastSync ? `Dernier envoi : ${new Date(f.lastSync).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : 'Pas encore envoyé';
+    mount(box,
+      h('h2', '📡 Application parents : liée ✅'),
+      h('div.share-row',
+        qrBox,
+        h('div',
+          h('p', h('strong', 'Sur le téléphone du parent : '), 'scannez ce QR code avec l’appareil photo. L’application « Mission 6e · Parents » s’ouvre et ajoute l’enfant automatiquement. Ajoutez-la ensuite à l’écran d’accueil (Partager ⬆︎ → « Sur l’écran d’accueil »).'),
+          h('p', 'Ou saisissez ce code dans l’application parents :'),
+          h('p.family-code', prettyCode(f.code)),
+          h('p.small.muted', `${sync}${f.error ? ' · ⚠️ ' + f.error : ''}`),
+          h('p.small.muted', '⚠️ Gardez ce code pour vous : il donne accès au suivi.'))),
+      h('div.actions',
+        h('button.btn.secondary', { type: 'button', onclick: async () => { const r = await pushNow(); toast(r ? 'Progression envoyée ✅' : 'Envoi impossible pour le moment', r ? 'ok' : 'warn'); render(); } }, '🔄 Envoyer maintenant'),
+        navigator.share ? h('button.btn.secondary', { type: 'button', onclick: () => navigator.share({ title: 'Mission 6e · Parents', text: 'Suivre la progression dans Mission 6e :', url }).catch(() => {}) }, '📤 Envoyer le lien à l’autre parent') : null,
+        h('button.btn.ghost.danger', { type: 'button', onclick: async () => {
+          if (!confirm('Délier l’application parents ? Le suivi à distance s’arrête et les données en ligne sont effacées.')) return;
+          await unlink(); toast('Application parents déliée', 'ok'); render();
+        } }, '✂️ Délier')));
+  };
+  render();
+  return box;
+}
+
+/** Carte « message des parents » sur l'accueil de l'enfant. */
+export function parentMessagesCard() {
+  const msgs = unreadMessages();
+  if (!msgs.length) return null;
+  const m = msgs[msgs.length - 1];
+  const card = h('section.card.parent-msg',
+    h('span.emoji', '💌'),
+    h('div',
+      h('small', `Message de ${m.from || 'tes parents'}${msgs.length > 1 ? ` · ${msgs.length} nouveaux messages` : ''}`),
+      h('p.msg-text', m.text),
+      h('button.btn.primary', { type: 'button', onclick: () => { msgs.forEach((x) => markRead(x.id)); confetti(30); card.replaceWith(parentMessagesCard() || h('span')); } }, 'Merci ❤️')));
+  return card;
+}
 
 export { add, md };
