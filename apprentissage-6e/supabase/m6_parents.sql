@@ -82,3 +82,23 @@ end $$;
 
 revoke all on function public.m6_hash(text), public.m6_check(text), public.m6_push(text, jsonb), public.m6_pull(text), public.m6_message(text, text, text), public.m6_unlink(text) from public;
 grant execute on function public.m6_push(text, jsonb), public.m6_pull(text), public.m6_message(text, text, text), public.m6_unlink(text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- Compte parent (identifiant + mot de passe) : connexion directe sur le téléphone du parent.
+-- Mot de passe : bcrypt. Codes famille : chiffrés avec le mot de passe (pgp_sym_encrypt) + empreinte (réinitialisation).
+-- 10 essais ratés → blocage 15 min. Les erreurs sont renvoyées en {"error": …} pour que le compteur soit enregistré.
+-- (Fonctions complètes : migrations « m6_parent_accounts » et « m6_parent_accounts_errors » du projet Supabase.)
+create table if not exists public.m6_accounts (
+  login text primary key,
+  pass_hash text not null,
+  codes_enc text[] not null default '{}',
+  code_hashes text[] not null default '{}',
+  failed int not null default 0,
+  locked_until timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.m6_accounts enable row level security;
+revoke all on public.m6_accounts from anon, authenticated;
+-- public.m6_account_link(p_login, p_password, p_code, p_reset) : appelée par l'appli enfant (crée / relie / réinitialise).
+-- public.m6_login(p_login, p_password) : appelée par l'appli parents, renvoie {"ok": true, "codes": [...]}.

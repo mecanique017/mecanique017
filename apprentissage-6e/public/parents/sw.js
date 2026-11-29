@@ -1,6 +1,6 @@
 // Service worker de « Mission 6e · Parents » : l'interface s'ouvre hors ligne (dernières données en cache local).
 // Les appels à la base (Supabase) ne passent jamais par le cache.
-const VERSION = 'mission6e-parents-v2';
+const VERSION = 'mission6e-parents-v3';
 const ASSETS = [
   './', './index.html', './app.js', './parents.css', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',

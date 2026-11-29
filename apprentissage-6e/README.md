@@ -37,9 +37,11 @@ L'application est une **PWA** (application web installable) : elle s'installe de
 Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 **https://garage-mecanique17.fr/apprentissage-6e/public/parents/** (QR code : `qr-code-parents.png`).
 
-1. **Sur le téléphone de l'enfant** : 👪 Parents (code parent) → « 📡 Application parents » → **🔗 Lier l'application parents**. Un QR code et un code famille de 20 caractères s'affichent.
-2. **Sur le téléphone du parent** : scannez ce QR code avec l'appareil photo → l'appli parents s'ouvre et ajoute l'enfant. Installez-la : Safari → Partager ⬆︎ → « Sur l'écran d'accueil » (icône verte « 6e Parents »).
-3. L'autre parent peut être ajouté depuis ⚙️ Réglages → « Ajouter l'autre parent ».
+1. **Une seule fois, sur le téléphone de l'enfant** : 👪 Parents (code parent) → « 📡 Application parents » → saisir un **identifiant** (ex. votre e-mail) et un **mot de passe** → **👤 Créer / relier mon compte parent**.
+2. **Sur le téléphone du parent** : ouvrez l'appli parents → **Se connecter** avec le même identifiant et mot de passe. Installez-la : Safari → Partager ⬆︎ → « Sur l'écran d'accueil » (icône verte « 6e Parents »).
+3. Plusieurs enfants : reliez chaque téléphone d'enfant au même compte. L'autre parent se connecte avec les mêmes identifiants.
+4. Autre méthode (sans compte) : QR code ou code famille de 20 caractères (« Autre méthode » dans les deux applis).
+5. Mot de passe oublié : sur le téléphone de l'enfant, ressaisir l'identifiant avec un nouveau mot de passe → « Le remplacer ».
 
 **Ce que voit le parent** : dernière activité, objectif du jour, exercices, réussite et temps (aujourd'hui, 7 et 30 jours), série de jours, mission de la semaine, points forts / à retravailler, conseils, maîtrise par matière et par chapitre, dernières séries, révisions en attente, diplômes, badges, rédactions (texte + retour). Alerte s'il n'y a pas eu d'entraînement depuis 2 jours. Plusieurs enfants possibles.
 
@@ -48,7 +50,7 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 **Fonctionnement et confidentialité**
 - L'appli de l'enfant envoie un **résumé** (jamais la clé IA ni le code parent) quelques secondes après chaque activité, à l'ouverture et toutes les 5 minutes. Hors ligne, l'envoi reprend au retour du réseau.
 - Stockage : table `m6_family` du projet Supabase existant (gratuit, déjà maintenu éveillé par `kronofit-keepalive.yml`). Le code n'est stocké qu'en **empreinte SHA-256** ; la table est fermée (RLS sans règle) et n'est accessible que par les fonctions `m6_push`, `m6_pull`, `m6_message`, `m6_unlink`, qui exigent le code. Schéma : `supabase/m6_parents.sql`.
-- Pas de compte ni d'e-mail. **✂️ Délier** (appli enfant) efface les données en ligne.
+- Compte parent : mot de passe chiffré (bcrypt), codes famille chiffrés avec le mot de passe, blocage 15 min après 10 essais ratés. Aucun e-mail n'est envoyé. **✂️ Délier** (appli enfant) efface les données en ligne.
 
 ## 🔑 Configurer la clé API sur ordinateur (serveur Node)
 

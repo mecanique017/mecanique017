@@ -10,7 +10,8 @@ import { SUBJECTS } from '../content/index.js';
 import { todayKey, addDays, sha256 } from '../core/utils.js';
 import { isFoot, unit, badgeView } from '../core/theme.js';
 import { masteryLabel } from '../core/gamification.js';
-import { familyLink, createLink, pushNow, unlink, linkUrl, prettyCode, unreadMessages, markRead } from '../core/family.js';
+import { familyLink, pushNow, unlink, linkUrl, prettyCode, unreadMessages, markRead, accountLink } from '../core/family.js';
+import { PARENT_APP_URL } from '../core/family-api.js';
 import qrcode from '../vendor/qrcode.js';
 
 // ---------------------------------------------------------------------------------------------
@@ -365,46 +366,73 @@ function kpi(label, value) { return h('div.kpi', h('b', String(value)), h('span'
 // 📡 Application parents : liaison (QR code) + messages d'encouragement reçus
 export function familySection() {
   const box = h('section.card.family');
+  // Formulaire « compte parent » : identifiant + mot de passe (connexion directe sur le téléphone du parent).
+  const accountForm = () => {
+    const login = h('input.text', { type: 'email', placeholder: 'votre e-mail ou un identifiant', autocomplete: 'username', autocapitalize: 'none', maxlength: 80 });
+    const pass = h('input.text', { type: 'password', placeholder: '8 caractères minimum', autocomplete: 'new-password', maxlength: 100 });
+    const msg = h('p.small');
+    const btn = h('button.btn.primary', { type: 'submit' }, '👤 Créer / relier mon compte parent');
+    let canReset = false;
+    const submit = async (reset) => {
+      if (login.value.trim().length < 3) return toast('Choisissez un identifiant (votre e-mail par exemple).', 'warn');
+      if (pass.value.length < 8) return toast('Mot de passe : 8 caractères minimum.', 'warn');
+      btn.disabled = true; btn.textContent = 'Connexion…';
+      try {
+        const r = await accountLink(login.value, pass.value, reset);
+        if (r.ok) { toast(r.reset ? 'Nouveau mot de passe enregistré ✅' : 'Compte parent relié ✅', 'ok', 4000); render(); return; }
+        canReset = !!r.canReset;
+        mount(msg, '⚠️ ' + r.error, canReset ? h('button.btn.ghost.small-btn', { type: 'button', onclick: () => { if (confirm('Remplacer le mot de passe de ce compte par celui que vous venez de saisir ? (Les autres enfants éventuellement rattachés devront être reliés à nouveau.)')) submit(true); } }, ' Mot de passe oublié ? Le remplacer') : null);
+      } catch (err) { mount(msg, '⚠️ Connexion impossible (Internet ?) : ' + err.message); } finally { btn.disabled = false; btn.textContent = '👤 Créer / relier mon compte parent'; }
+    };
+    return h('form.account-form', { onsubmit: (e) => { e.preventDefault(); submit(false); } },
+      h('label', 'Identifiant du parent'), login,
+      h('label', 'Mot de passe'), pass,
+      h('div.actions', btn), msg,
+      h('p.small.muted', 'Même identifiant et même mot de passe pour plusieurs enfants : ils apparaîtront tous dans votre appli parents.'));
+  };
   const render = () => {
     const f = familyLink();
-    if (!f.code) {
+    if (!f.code || !f.account) {
       mount(box,
         h('h2', '📡 Application parents'),
         h('p', 'Suivez les progrès de votre enfant depuis votre propre téléphone, sans prendre le sien : activité du jour, temps de travail, réussite, points forts et faibles, diplômes, rédactions… et envoyez-lui des messages d’encouragement.'),
-        h('ul.small.muted',
-          h('li', 'Aucun compte ni e-mail : un code famille secret relie les deux applications.'),
+        h('p', h('strong', 'Une seule fois, ici : '), 'créez votre compte parent. Ensuite, sur votre téléphone, ouvrez l’appli parents et connectez-vous avec le même identifiant et le même mot de passe.'),
+        accountForm(),
+        f.code ? qrDetails(f) : h('ul.small.muted',
           h('li', 'Seul un résumé de la progression est envoyé (jamais la clé IA ni le code parent).'),
           h('li', 'Vous pouvez délier à tout moment : les données en ligne sont alors effacées.')),
-        h('button.btn.primary', { type: 'button', onclick: async (e) => {
-          e.target.disabled = true; e.target.textContent = 'Connexion…';
-          try { await createLink(); toast('Application parents liée ✅', 'ok'); render(); } catch (err) { toast('Liaison impossible (connexion Internet ?) : ' + err.message, 'warn', 5000); render(); }
-        } }, '🔗 Lier l’application parents'));
+        f.code ? unlinkButton() : null);
       return;
     }
+    const sync = f.lastSync ? `Dernier envoi : ${new Date(f.lastSync).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : 'Pas encore envoyé';
+    mount(box,
+      h('h2', '📡 Application parents : reliée ✅'),
+      h('p', '👤 Compte parent : ', h('strong', f.account)),
+      h('p', 'Sur votre téléphone : ouvrez ', h('strong', 'Mission 6e · Parents'), ' et connectez-vous avec cet identifiant et votre mot de passe.'),
+      h('p', h('a', { href: PARENT_APP_URL, target: '_blank', rel: 'noopener' }, PARENT_APP_URL.replace('https://', ''))),
+      h('p.small.muted', `${sync}${f.error ? ' · ⚠️ ' + f.error : ''}`),
+      qrDetails(f),
+      h('div.actions',
+        h('button.btn.secondary', { type: 'button', onclick: async () => { const r = await pushNow(); toast(r ? 'Progression envoyée ✅' : 'Envoi impossible pour le moment', r ? 'ok' : 'warn'); render(); } }, '🔄 Envoyer maintenant'),
+        unlinkButton()));
+  };
+  const qrDetails = (f) => {
     const url = linkUrl(f.code);
     const qr = qrcode(0, 'M');
     qr.addData(url); qr.make();
     const qrBox = h('div.qr.family-qr');
     qrBox.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true, alt: 'QR code de liaison' });
-    const sync = f.lastSync ? `Dernier envoi : ${new Date(f.lastSync).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : 'Pas encore envoyé';
-    mount(box,
-      h('h2', '📡 Application parents : liée ✅'),
-      h('div.share-row',
-        qrBox,
-        h('div',
-          h('p', h('strong', 'Sur le téléphone du parent : '), 'scannez ce QR code avec l’appareil photo. L’application « Mission 6e · Parents » s’ouvre et ajoute l’enfant automatiquement. Ajoutez-la ensuite à l’écran d’accueil (Partager ⬆︎ → « Sur l’écran d’accueil »).'),
-          h('p', 'Ou saisissez ce code dans l’application parents :'),
-          h('p.family-code', prettyCode(f.code)),
-          h('p.small.muted', `${sync}${f.error ? ' · ⚠️ ' + f.error : ''}`),
-          h('p.small.muted', '⚠️ Gardez ce code pour vous : il donne accès au suivi.'))),
-      h('div.actions',
-        h('button.btn.secondary', { type: 'button', onclick: async () => { const r = await pushNow(); toast(r ? 'Progression envoyée ✅' : 'Envoi impossible pour le moment', r ? 'ok' : 'warn'); render(); } }, '🔄 Envoyer maintenant'),
-        navigator.share ? h('button.btn.secondary', { type: 'button', onclick: () => navigator.share({ title: 'Mission 6e · Parents', text: 'Suivre la progression dans Mission 6e :', url }).catch(() => {}) }, '📤 Envoyer le lien à l’autre parent') : null,
-        h('button.btn.ghost.danger', { type: 'button', onclick: async () => {
-          if (!confirm('Délier l’application parents ? Le suivi à distance s’arrête et les données en ligne sont effacées.')) return;
-          await unlink(); toast('Application parents déliée', 'ok'); render();
-        } }, '✂️ Délier')));
+    return h('details.family-alt',
+      h('summary', 'Autre méthode : QR code ou code famille'),
+      h('div.share-row', qrBox, h('div',
+        h('p', 'Scannez ce QR code avec l’appareil photo du téléphone du parent, ou saisissez ce code dans l’appli parents :'),
+        h('p.family-code', prettyCode(f.code)),
+        h('p.small.muted', '⚠️ Gardez ce code pour vous : il donne accès au suivi.'))));
   };
+  const unlinkButton = () => h('button.btn.ghost.danger', { type: 'button', onclick: async () => {
+    if (!confirm('Délier l’application parents ? Le suivi à distance s’arrête et les données en ligne sont effacées.')) return;
+    await unlink(); toast('Application parents déliée', 'ok'); render();
+  } }, '✂️ Délier');
   render();
   return box;
 }

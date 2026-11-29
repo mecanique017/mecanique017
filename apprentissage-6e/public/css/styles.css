@@ -616,3 +616,7 @@ textarea.redaction { min-height: 200px; line-height: 1.6; }
 .parent-msg small { color: #c2185b; font-weight: 800; }
 .parent-msg .msg-text { font-size: 1.15rem; font-weight: 700; margin: 4px 0 10px; white-space: pre-wrap; }
 @media (prefers-color-scheme: dark) { .parent-msg { background: linear-gradient(135deg, #3a1d33, var(--surface)); } .parent-msg small { color: #ff8cc6; } }
+.family .account-form .text { width: 100%; margin-bottom: 8px; }
+.family .small-btn { padding: 4px 10px; font-size: .85rem; }
+.family-alt { margin: 12px 0; }
+.family-alt summary { cursor: pointer; font-weight: 700; color: var(--primary); }

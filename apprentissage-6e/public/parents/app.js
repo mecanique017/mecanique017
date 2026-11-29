@@ -54,6 +54,31 @@ async function addChild(rawCode) {
   return p.name || 'Mon enfant';
 }
 
+// --- Connexion par compte parent (identifiant + mot de passe) -------------------------------------
+async function login(id, password) {
+  const r = await rpc('m6_login', { p_login: id, p_password: password });
+  if (!r?.ok) throw new Error(r?.error || 'Connexion impossible');
+  const codes = r.codes || [];
+  if (!codes.length) throw new Error('Compte reconnu, mais aucun enfant n’y est rattaché. Sur le téléphone de l’enfant : 👪 Parents → 📡 Application parents → créez/reliez le compte avec ces identifiants.');
+  const names = [];
+  for (const c of codes) { try { names.push(await addChild(c)); } catch { /* enfant délié entre-temps */ } }
+  db.login = String(id).trim().toLowerCase();
+  db.current = cleanCode(codes[0]);
+  persist();
+  return names;
+}
+
+function loginForm(onDone) {
+  const id = h('input.text', { type: 'email', placeholder: 'votre e-mail ou identifiant', autocomplete: 'username', autocapitalize: 'none', value: db.login || '', maxlength: 80 });
+  const pass = h('input.text', { type: 'password', placeholder: 'mot de passe', autocomplete: 'current-password', maxlength: 100 });
+  const btn = h('button.btn.primary.wide', { type: 'submit' }, 'Se connecter');
+  return h('form.login-form', { onsubmit: async (e) => {
+    e.preventDefault();
+    btn.disabled = true; btn.textContent = 'Connexion…';
+    try { const names = await login(id.value, pass.value); toast(`Connecté ✅ ${names.join(', ')}`, 'ok', 4000); onDone?.(); render(); } catch (err) { toast(err.message, 'warn', 9000); } finally { btn.disabled = false; btn.textContent = 'Se connecter'; }
+  } }, h('label', 'Identifiant'), id, h('label', 'Mot de passe'), pass, h('div.actions', btn));
+}
+
 // --- Chargement --------------------------------------------------------------------------------
 let loading = false;
 async function refresh(silent = false) {
@@ -100,15 +125,18 @@ function viewWelcome() {
         h('h1', '👪 Mission 6e · Parents'),
         h('p', 'Suivez les progrès de votre enfant depuis votre téléphone, sans prendre le sien.'))),
     h('section.card',
-      h('h2', '1️⃣ Sur le téléphone de l’enfant'),
-      h('p', 'Ouvrez Mission 6e → onglet 👪 Parents (code parent) → « 📡 Application parents » → ', h('strong', '🔗 Lier l’application parents'), '.'),
-      h('h2', '2️⃣ Sur votre téléphone'),
-      h('p', 'Scannez le QR code affiché avec l’appareil photo : l’enfant est ajouté automatiquement. Ou saisissez le code ci-dessous.'),
-      addForm()),
+      h('h2', '🔐 Se connecter'),
+      loginForm(),
+      h('p.small.muted', 'Pas encore de compte ? Il se crée une seule fois sur le téléphone de l’enfant : Mission 6e → 👪 Parents → 📡 Application parents → « Créer / relier mon compte parent ».')),
+    h('section.card',
+      h('details',
+        h('summary', 'Autre méthode : code famille ou QR code'),
+        h('p', 'Si le téléphone de l’enfant affiche un QR code, scannez-le avec l’appareil photo. Ou saisissez le code famille :'),
+        addForm())),
     h('section.card.muted-card',
       h('h3', '🔒 Confidentialité'),
       h('ul.small',
-        h('li', 'Pas de compte, pas d’e-mail : un code secret de 20 caractères relie les deux appareils.'),
+        h('li', 'Mot de passe chiffré (bcrypt) ; 10 essais ratés bloquent le compte 15 minutes.'),
         h('li', 'Seul un résumé de la progression est partagé. Le lien peut être supprimé à tout moment depuis l’appli de l’enfant.'),
         h('li', 'Installez cette appli : Safari → Partager ⬆︎ → « Sur l’écran d’accueil ».'))));
 }
@@ -276,15 +304,23 @@ function settingsSection(child) {
         db.current = db.children[0]?.code || null;
         try { localStorage.removeItem(CACHE + child.code); } catch { /* */ }
         persist(); render();
-      } }, '🗑️ Retirer cet enfant')));
+      } }, '🗑️ Retirer cet enfant'),
+      h('button.btn.ghost', { type: 'button', onclick: () => {
+        if (!confirm('Se déconnecter de cet appareil ? (Rien n’est effacé chez l’enfant.)')) return;
+        db.children.forEach((c) => { try { localStorage.removeItem(CACHE + c.code); } catch { /* */ } });
+        db = { children: [], current: null, from: db.from, login: db.login };
+        persist(); render();
+      } }, '🚪 Se déconnecter')),
+    db.login ? h('p.small.muted', `Connecté en tant que ${db.login}`) : null);
 }
 
 function viewAdd() {
   mount(app,
     db.children.length ? childSwitcher({ code: '__add' }) : null,
     h('section.card', h('h2', '＋ Ajouter un enfant'),
-      h('p', 'Dans l’appli de l’enfant : 👪 Parents → « 📡 Application parents » → « Lier ». Scannez le QR code, ou saisissez le code :'),
-      addForm()));
+      h('p', 'Sur le téléphone de l’enfant, reliez-le à votre compte parent (👪 Parents → 📡 Application parents), puis reconnectez-vous ici :'),
+      loginForm(),
+      h('details', h('summary', 'Autre méthode : code famille'), addForm())));
 }
 
 // --- Démarrage ---------------------------------------------------------------------------------
