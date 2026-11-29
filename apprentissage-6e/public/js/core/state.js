@@ -38,6 +38,8 @@ function defaults() {
     week: null, // { id, missionId, progress, done, days: [] } (mission de la semaine)
     diplomas: [], // brevets obtenus
     redactions: [], // rédactions corrigées
+    flash: {}, // id de fiche -> boîte de Leitner (1 à 5)
+    vacances: { done: [] }, // jours du cahier de vacances terminés
     settings: { tts: true, aiDefault: false, readAloud: false, pinHash: DEFAULT_PIN_HASH },
   };
 }
@@ -49,7 +51,7 @@ function load() {
     const raw = JSON.parse(store.get(KEY));
     if (raw && raw.version === 1) {
       const d = defaults();
-      return { ...d, ...raw, records: { ...(raw.records || {}) }, log: { ...(raw.log || {}) }, diplomas: raw.diplomas || [], redactions: raw.redactions || [], stats: { ...d.stats, ...raw.stats }, settings: { ...d.settings, ...raw.settings }, profile: { ...d.profile, ...raw.profile } };
+      return { ...d, ...raw, flash: { ...(raw.flash || {}) }, vacances: { done: [], ...(raw.vacances || {}) }, records: { ...(raw.records || {}) }, log: { ...(raw.log || {}) }, diplomas: raw.diplomas || [], redactions: raw.redactions || [], stats: { ...d.stats, ...raw.stats }, settings: { ...d.settings, ...raw.settings }, profile: { ...d.profile, ...raw.profile } };
     }
   } catch { /* données corrompues : on repart de zéro */ }
   return defaults();
@@ -223,6 +225,36 @@ export function dueChapterIds() {
     .filter(([, n]) => n.srs && n.srs.due <= t)
     .sort((a, b) => (a[1].srs.due < b[1].srs.due ? -1 : 1))
     .map(([id]) => id);
+}
+
+// --- Jeux, fiches, cahier de vacances ---------------------------------------------------------
+/** Récompense d'un mini-jeu : points, série de jours, journal, record éventuel. */
+export function rewardGame({ game, xp = 10, score = null }) {
+  touchStreak();
+  trackMission({ kind: 'day' });
+  state.stats.games = (state.stats.games || 0) + 1;
+  let isRecord = false;
+  if (score !== null) {
+    const k = 'jeu:' + game;
+    const prev = state.records[k] || 0;
+    if (score > prev) { state.records[k] = score; isRecord = prev > 0 || score > 0; }
+  }
+  const events = addXp(xp);
+  logActivity({ xp });
+  const badges = newBadges(state);
+  state.badges.push(...badges.map((b) => b.id));
+  save();
+  emit({ type: 'game' });
+  return { events, badges, isRecord, best: state.records['jeu:' + game] || 0 };
+}
+export const flashBox = (id) => state.flash[id] || 1;
+export function flashAnswer(id, known) {
+  state.flash[id] = known ? Math.min(5, flashBox(id) + 1) : 1;
+  save();
+}
+export function markVacationDay(n) {
+  if (!state.vacances.done.includes(n)) state.vacances.done.push(n);
+  save();
 }
 
 // --- Brevets et rédactions ------------------------------------------------------------------

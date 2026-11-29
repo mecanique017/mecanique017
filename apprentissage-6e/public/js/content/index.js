@@ -35,6 +35,11 @@ import fFrancais from './foot/francais-foot.js';
 import fAnglais from './foot/anglais-foot.js';
 import fSciences from './foot/sport-sante.js';
 import fMonde from './foot/foot-monde.js';
+import c5Relatifs from './5e/relatifs.js';
+import c5Calculs from './5e/calculs-triangles.js';
+import c5PasseCompose from './5e/passe-compose.js';
+import c5Preterit from './5e/preterit.js';
+import c5MoyenAge from './5e/moyen-age.js';
 
 export const SUBJECTS = [
   {
@@ -76,6 +81,15 @@ export const SUBJECTS = [
     color: '#e74c3c',
     domains: ['Vocabulaire', 'Grammaire'],
     chapters: [aVocab, aNombres, aGrammaire],
+  },
+  {
+    // Aperçu du programme de 5e (pour l'été et l'année suivante).
+    id: '5e',
+    name: '5e',
+    emoji: '🎒',
+    color: '#636e72',
+    domains: ['Maths 5e', 'Français 5e', 'Anglais 5e', 'Histoire 5e'],
+    chapters: [c5Relatifs, c5Calculs, c5PasseCompose, c5Preterit, c5MoyenAge],
   },
   {
     // Matière bonus visible uniquement en « mode foot » (réglage du profil).

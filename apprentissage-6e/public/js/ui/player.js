@@ -428,6 +428,7 @@ export function runSeries(root, opts) {
   function showEnd() {
     if (ended) return;
     ended = true;
+    opts.onFinish?.(results);
     running = false;
     clearInterval(ticker);
     updateHead();

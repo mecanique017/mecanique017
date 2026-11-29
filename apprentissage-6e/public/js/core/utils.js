@@ -78,7 +78,7 @@ export function fmt(n, maxDecimals = 3) {
 
 /** Lit un nombre écrit par l'élève (« 3,5 », « 3.5 », « 1 000 »). Renvoie NaN si ce n'est pas un nombre. */
 export function parseNumber(s) {
-  const t = String(s ?? '').trim().replace(/[\s  ]/g, '').replace(',', '.');
+  const t = String(s ?? '').trim().replace(/[\s  ]/g, '').replace(/[−–]/g, '-').replace(',', '.');
   if (!/^-?\d+(\.\d+)?$|^-?\.\d+$/.test(t)) return NaN;
   return Number(t);
 }
