@@ -108,5 +108,23 @@ const red = postProcess('redaction', { encouragement: 'Bravo', points_forts: ['a
 if (red.feedback.corrections.length !== 1 || red.feedback.encouragement !== 'Bravo') fail('post-traitement rédaction incorrect');
 if (!buildPrompt({ ...sanitizeBody({ mode: 'redaction', topic: 'Un match', text: 'Le match était génial.' }), mode: 'redaction' }).includes('<texte>')) fail('consigne rédaction incorrecte');
 
+// 7) Jeux : mots croisés cohérents, mots valides, données de carte.
+const { buildCrossword } = await import('../public/js/core/crossword.js');
+const { MOTS, toGrid } = await import('../public/js/content/jeux/mots.js');
+const { CARTES } = await import('../public/js/content/jeux/carte-data.js');
+for (const m of MOTS) if (toGrid(m.m).length < 3 || !m.d) fail(`mot de jeu invalide : ${m.m}`);
+for (let k = 0; k < 100; k++) {
+  const cw = buildCrossword(MOTS.map((x) => ({ word: toGrid(x.m), clue: x.d })), rng, 7);
+  if (cw.entries.length < 5) fail('mots croisés : trop peu de mots placés');
+  for (const e of cw.entries) {
+    const [dr, dc] = e.dir === 'H' ? [0, 1] : [1, 0];
+    let w = '';
+    for (let i = 0; i < e.answer.length; i++) w += cw.grid[e.r + dr * i][e.c + dc * i];
+    if (w !== e.answer) fail(`mots croisés : grille incohérente (${e.answer})`);
+  }
+}
+for (const c of ['Afrique', 'Amérique', 'Asie', 'Europe', 'Océanie', 'Antarctique']) if (!CARTES.world.continents[c]) fail(`carte : continent manquant ${c}`);
+if (Object.keys(CARTES.france.rivers).length !== 4) fail('carte : fleuves manquants');
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);

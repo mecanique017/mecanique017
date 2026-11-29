@@ -1,6 +1,6 @@
 // Service worker de Mission 6e : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v10';
+const VERSION = 'mission6e-v12';
 const ASSETS = [
   './',
   './css/styles.css',
@@ -11,6 +11,11 @@ const ASSETS = [
   './icons/qr-code.png',
   './index.html',
   './js/app.js',
+  './js/content/5e/calculs-triangles.js',
+  './js/content/5e/moyen-age.js',
+  './js/content/5e/passe-compose.js',
+  './js/content/5e/preterit.js',
+  './js/content/5e/relatifs.js',
   './js/content/anglais/grammaire.js',
   './js/content/anglais/nombres-dates.js',
   './js/content/anglais/vocabulaire.js',
@@ -37,6 +42,9 @@ const ASSETS = [
   './js/content/histoire-geo/prehistoire.js',
   './js/content/histoire-geo/reperes.js',
   './js/content/index.js',
+  './js/content/jeux/carte-data.js',
+  './js/content/jeux/fiches.js',
+  './js/content/jeux/mots.js',
   './js/content/maths/calcul.js',
   './js/content/maths/fractions.js',
   './js/content/maths/geometrie.js',
@@ -49,6 +57,7 @@ const ASSETS = [
   './js/content/sciences/terre.js',
   './js/content/sciences/vivant.js',
   './js/core/ai-prompts.js',
+  './js/core/crossword.js',
   './js/core/exercise.js',
   './js/core/gamification.js',
   './js/core/generator.js',
@@ -59,6 +68,7 @@ const ASSETS = [
   './js/ui/dom.js',
   './js/ui/extras.js',
   './js/ui/figure.js',
+  './js/ui/jeux.js',
   './js/ui/player.js',
   './manifest.webmanifest',
 ];

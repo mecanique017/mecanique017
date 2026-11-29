@@ -59,6 +59,7 @@ export const BADGES = [
   { id: 'mission', emoji: '🗓️', name: 'Mission accomplie', desc: 'Réussir une mission de la semaine.', test: (s) => (s.stats.missionsDone || 0) >= 1 },
   { id: 'diplome', emoji: '🎓', name: 'Diplômé', desc: 'Obtenir un brevet de chapitre.', test: (s) => (s.diplomas || []).length >= 1 },
   { id: 'ecrivain', emoji: '✍️', name: 'Écrivain', desc: 'Écrire une rédaction.', test: (s) => (s.stats.redactions || 0) >= 1 },
+  { id: 'joueur', emoji: '🎮', name: 'Joueur malin', desc: 'Terminer 10 mini-jeux.', test: (s) => (s.stats.games || 0) >= 10 },
   { id: 'centurion', emoji: '🏛️', name: 'Centurion', desc: 'Répondre à 100 exercices.', test: (s) => s.stats.answered >= 100 },
 ];
 

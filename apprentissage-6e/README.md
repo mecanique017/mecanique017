@@ -87,6 +87,18 @@ L'espace **Parents** de l'application indique si l'IA est active.
 - **✍️ Atelier d'écriture** : sujets de rédaction (dont des sujets foot) ; retour bienveillant de l'IA (points forts, 2 pistes, corrections expliquées), ou relecture automatique sans IA.
 - **🎓 Brevets** : 10 questions par chapitre, 8/10 pour obtenir un **diplôme** imprimable ou enregistrable en PDF (mention Assez bien / Bien / Très bien).
 
+### 🎮 Jeux (menu « Jeux »)
+
+- **🔤 Pendu** (mot + définition), **✏️ Mots croisés** (nouvelle grille à chaque partie), **🧠 Memory** (mot ↔ définition) — par matière, avec une banque de 75 mots (dont le foot).
+- **✖️ Course aux tables** : 60 secondes, pavé numérique, record par table.
+- **🗺️ Carte interactive** (données Natural Earth, domaine public, intégrées : fonctionne hors ligne) : continents, océans, pays, fleuves, villes, montagnes et mers de France. Pour régénérer : `tools/make-map.mjs`.
+- **🃏 Flashcards** à boîtes de Leitner (les cartes mal connues reviennent plus souvent) : dates d'histoire, verbes irréguliers anglais et français, formules de maths, et un paquet par leçon.
+- **☀️ Cahier de vacances** : 30 séances (révisions de 6e + jeu du jour, découverte de la 5e à partir du jour 16).
+
+### 🎒 Aperçu de la 5e (5 chapitres)
+
+Nombres relatifs · priorités opératoires et angles du triangle · passé composé (être/avoir, accord) · *past simple* (prétérit) · le Moyen Âge.
+
 ### 👪 Espace parents
 
 - **🔒 Protégé par un code** (modifiable dans l'espace parents ; seule son empreinte SHA-256 est stockée, jamais le code). C'est un verrou « anti-petites mains », pas une sécurité forte.

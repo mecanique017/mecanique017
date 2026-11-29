@@ -17,6 +17,7 @@ import {
   avatarEl, reviewTodayCard, missionCard, buildTodaySeries, lockerSection, shareChallenge, viewFriendChallenge,
   lessonSpeech, readButton, viewRedaction, viewDiploma, diplomasSection, parentUnlocked, viewPinGate, pinSettings, reportSection,
 } from './ui/extras.js';
+import { viewJeux, viewPendu, viewCroises, viewTables, viewMemory, viewCarte, viewFiches, viewVacances, vacationPlan, finishVacationDay } from './ui/jeux.js';
 
 const app = document.getElementById('app');
 const header = document.getElementById('topbar');
@@ -34,6 +35,7 @@ function renderHeader() {
     h('nav.nav',
       navLink('#/', '🏠', 'Accueil'),
       navLink('#/revoir', '🔁', 'À revoir', s.review.length || null),
+      navLink('#/jeux', '🎮', 'Jeux'),
       navLink('#/succes', '🏆', 'Succès'),
       navLink('#/atelier', '✨', 'Atelier IA'),
       navLink('#/parent', '👪', 'Parents')),
@@ -169,6 +171,9 @@ function viewHome() {
     ...domains.map(([d, list]) => h('section.domain',
       h('h2', d),
       h('div.grid', list.map(chapterCard)))),
+    h('a.card.atelier-cta.games-cta', { href: '#/jeux' },
+      h('span.emoji', '🎮'),
+      h('div', h('strong', 'Jeux : pendu, mots croisés, tables, memory, carte, flashcards'), h('p.muted', 'Réviser en s’amusant, et le cahier de vacances pour l’été ☀️'))),
     h('a.card.atelier-cta', { href: '#/redaction' },
       h('span.emoji', isFoot() ? '🎙️' : '✍️'),
       h('div', h('strong', isFoot() ? 'Atelier du commentateur' : 'Atelier d’écriture'), h('p.muted', 'Écris 5 lignes (raconter un match, une histoire…) et reçois des conseils pour progresser.'))),
@@ -255,7 +260,7 @@ function viewChapter(id) {
 async function viewPlay(id, params) {
   const isAllReview = id === '__revoir';
   const isToday = id === '__jour';
-  const ch = isAllReview ? { id: '__revoir', title: 'À revoir', emoji: '🔁' } : isToday ? { id: '__jour', title: 'Révision du jour', emoji: '📅' } : getChapter(id);
+  const ch = isAllReview ? { id: '__revoir', title: 'À revoir', emoji: '🔁' } : isToday ? { id: '__jour', title: 'Révision du jour', emoji: '📅' } : id === '__vac' ? { id: '__vac', title: 'Cahier de vacances', emoji: '☀️' } : getChapter(id);
   if (!ch) return notFound();
   const src = params.get('src') || 'local';
   const level = Number(params.get('niveau')) || undefined;
@@ -264,6 +269,17 @@ async function viewPlay(id, params) {
   const friend = params.get('ami') ? { name: params.get('ami').slice(0, 20), score: Math.max(0, Number(params.get('score')) || 0) } : null;
   let exercises;
 
+  if (id === '__vac') {
+    const d = Math.min(30, Math.max(1, Number(params.get('jour')) || 1));
+    const plan = vacationPlan(d);
+    exercises = plan.chapters.flatMap((c) => buildSeries(c, { count: 4 }).slice(0, 4).map((e) => ({ ...e, _chapterId: c.id })));
+    const vch = { id: '__vac', title: `Cahier de vacances – jour ${d}`, emoji: '☀️' };
+    return runSeries(app, {
+      chapter: vch, exercises, subjectOf, mode: 'vacances',
+      onFinish: () => finishVacationDay(d),
+      onExit: () => go('#/vacances'), onLesson: () => go('#/vacances'), onReplay: () => go(`#/jeux/${plan.game.id}`),
+    });
+  }
   if (isToday) {
     exercises = buildTodaySeries(buildSeries);
     if (!exercises.length) { toast('Rien à réviser aujourd’hui : bravo ! 🎉', 'ok'); return go('#/'); }
@@ -576,6 +592,17 @@ function route() {
     case 'succes': return viewBadges();
     case 'atelier': return viewAtelier();
     case 'parent': return viewParent();
+    case 'jeux': {
+      const g = parts[1];
+      if (g === 'pendu') return viewPendu(app);
+      if (g === 'croises') return viewCroises(app);
+      if (g === 'tables') return viewTables(app);
+      if (g === 'memory') return viewMemory(app);
+      if (g === 'carte') return viewCarte(app);
+      if (g === 'fiches') return viewFiches(app, parts[2]);
+      return viewJeux(app);
+    }
+    case 'vacances': return viewVacances(app);
     case 'redaction': return viewRedaction(app);
     case 'diplome': return viewDiploma(app, parts[1]);
     case 'defi-ami': return viewFriendChallenge(app, params, go);
