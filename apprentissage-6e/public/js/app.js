@@ -12,10 +12,11 @@ import {
 } from './core/generator.js';
 import { DOMAIN_ORDER, AI_SUBJECTS, SUBJECTS } from './content/index.js';
 import { todayKey } from './core/utils.js';
+import { startFamilySync, onMessages } from './core/family.js';
 import { isFoot, levelView, unit, buts, badgesView, applyTheme } from './core/theme.js';
 import {
   avatarEl, reviewTodayCard, missionCard, buildTodaySeries, lockerSection, shareChallenge, viewFriendChallenge,
-  lessonSpeech, readButton, viewRedaction, viewDiploma, diplomasSection, parentUnlocked, viewPinGate, pinSettings, reportSection,
+  lessonSpeech, readButton, viewRedaction, viewDiploma, diplomasSection, parentUnlocked, viewPinGate, pinSettings, reportSection, familySection, parentMessagesCard,
 } from './ui/extras.js';
 import { viewJeux, viewPendu, viewCroises, viewTables, viewMemory, viewCarte, viewFiches, viewVacances, vacationPlan, finishVacationDay } from './ui/jeux.js';
 
@@ -152,6 +153,7 @@ function viewHome() {
         h('small', `✨ Suggestion ${current.name === 'Mes modules' ? '' : 'en ' + current.name} · ${sug.reason}`),
         h('strong', `${sug.chapter.emoji} ${sug.chapter.title}`),
         h('span.btn.primary', 'C’est parti →')) : null),
+    parentMessagesCard(),
     reviewTodayCard(),
     missionCard(),
     installCard(),
@@ -490,6 +492,7 @@ function viewParent() {
       const c = getChapter(r.chapterId);
       return h('li', h('span', `${r.date} · ${c ? c.emoji + ' ' + c.title : 'À revoir'}`), h('span.pill', `${r.score}/${r.total} du 1er coup`));
     }))) : null,
+    familySection(),
     reportSection(),
     h('section.card.share',
       h('h2', '📲 Partager / installer l’application'),
@@ -618,5 +621,12 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 onChange((_, ev) => {
   if (ev.type !== 'profile') renderHeader();
   if (ev.type === 'mission-done') { confetti(); toast(`🗓️ ${isFoot() ? 'Objectif du coach' : 'Mission de la semaine'} accomplie : bravo !`, 'ok', 5000); }
+});
+// Synchronisation avec l'application parents + messages d'encouragement reçus.
+startFamilySync();
+onMessages((msgs) => {
+  if (!msgs.length) return;
+  toast(`💌 Nouveau message de ${msgs[msgs.length - 1].from || 'tes parents'} !`, 'ok', 5000);
+  if (!location.hash || location.hash === '#/') route();
 });
 route();

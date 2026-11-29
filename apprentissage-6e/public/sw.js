@@ -1,6 +1,6 @@
 // Service worker de Mission 6e : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v12';
+const VERSION = 'mission6e-v14';
 const ASSETS = [
   './',
   './css/styles.css',
@@ -59,6 +59,8 @@ const ASSETS = [
   './js/core/ai-prompts.js',
   './js/core/crossword.js',
   './js/core/exercise.js',
+  './js/core/family-api.js',
+  './js/core/family.js',
   './js/core/gamification.js',
   './js/core/generator.js',
   './js/core/missions.js',
@@ -70,6 +72,7 @@ const ASSETS = [
   './js/ui/figure.js',
   './js/ui/jeux.js',
   './js/ui/player.js',
+  './js/vendor/qrcode.js',
   './manifest.webmanifest',
 ];
 

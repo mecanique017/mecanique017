@@ -113,7 +113,7 @@ const MIME = {
 
 function serveStatic(req, res) {
   const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const file = path.normalize(path.join(PUBLIC, urlPath === '/' ? 'index.html' : urlPath));
+  const file = path.normalize(path.join(PUBLIC, urlPath.endsWith('/') ? urlPath + 'index.html' : urlPath));
   if (!file.startsWith(PUBLIC + path.sep) && file !== PUBLIC) { res.writeHead(403); return res.end(); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Introuvable'); }

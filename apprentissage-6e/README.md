@@ -32,6 +32,24 @@ L'application est une **PWA** (application web installable) : elle s'installe de
 > La progression est stockée dans l'iPhone. Pensez à l'**exporter** de temps en temps (espace Parents) pour la sauvegarder.
 > Après une mise à jour du code, lancez `npm run sw` : la version du cache est incrémentée et les appareils installés se mettent à jour.
 
+## 👪 Application sœur « Mission 6e · Parents »
+
+Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
+**https://garage-mecanique17.fr/apprentissage-6e/public/parents/** (QR code : `qr-code-parents.png`).
+
+1. **Sur le téléphone de l'enfant** : 👪 Parents (code parent) → « 📡 Application parents » → **🔗 Lier l'application parents**. Un QR code et un code famille de 20 caractères s'affichent.
+2. **Sur le téléphone du parent** : scannez ce QR code avec l'appareil photo → l'appli parents s'ouvre et ajoute l'enfant. Installez-la : Safari → Partager ⬆︎ → « Sur l'écran d'accueil » (icône verte « 6e Parents »).
+3. L'autre parent peut être ajouté depuis ⚙️ Réglages → « Ajouter l'autre parent ».
+
+**Ce que voit le parent** : dernière activité, objectif du jour, exercices, réussite et temps (aujourd'hui, 7 et 30 jours), série de jours, mission de la semaine, points forts / à retravailler, conseils, maîtrise par matière et par chapitre, dernières séries, révisions en attente, diplômes, badges, rédactions (texte + retour). Alerte s'il n'y a pas eu d'entraînement depuis 2 jours. Plusieurs enfants possibles.
+
+**Messages d'encouragement** : le parent envoie un mot (modèles prêts ou texte libre) → il s'affiche sur l'accueil de l'enfant (💌) → le parent voit « ✓ lu ».
+
+**Fonctionnement et confidentialité**
+- L'appli de l'enfant envoie un **résumé** (jamais la clé IA ni le code parent) quelques secondes après chaque activité, à l'ouverture et toutes les 5 minutes. Hors ligne, l'envoi reprend au retour du réseau.
+- Stockage : table `m6_family` du projet Supabase existant (gratuit, déjà maintenu éveillé par `kronofit-keepalive.yml`). Le code n'est stocké qu'en **empreinte SHA-256** ; la table est fermée (RLS sans règle) et n'est accessible que par les fonctions `m6_push`, `m6_pull`, `m6_message`, `m6_unlink`, qui exigent le code. Schéma : `supabase/m6_parents.sql`.
+- Pas de compte ni d'e-mail. **✂️ Délier** (appli enfant) efface les données en ligne.
+
 ## 🔑 Configurer la clé API sur ordinateur (serveur Node)
 
 1. Créez une clé sur <https://platform.claude.com/>, rubrique **API Keys**.
@@ -148,6 +166,7 @@ apprentissage-6e/
 │   ├── manifest.webmanifest   # PWA : nom, icônes, plein écran
 │   ├── sw.js                  # service worker : fonctionnement hors ligne
 │   ├── icons/                 # icônes (dont apple-touch-icon pour iPhone)
+│   ├── parents/               # appli sœur « Mission 6e · Parents » (PWA séparée : index, app.js, sw.js, icônes)
 │   ├── css/styles.css         # interface responsive, thème clair/sombre, zones sûres iPhone
 │   └── js/
 │       ├── app.js             # routeur (#/…) et vues : accueil, leçon, atelier IA, parents…
@@ -200,5 +219,6 @@ ANTHROPIC_API_KEY=test ANTHROPIC_BASE_URL=http://127.0.0.1:3999 npm start   # ch
 
 ## 💡 Évolutions possibles
 - Mode « défi chronométré » et duel entre frères et sœurs.
-- Comptes multiples (plusieurs enfants) et synchronisation dans le cloud (Supabase ou Firebase).
+- Notifications push sur le téléphone du parent (fin de séance, diplôme obtenu).
+- Objectifs fixés par le parent (ex. 3 séances par semaine) avec récompense.
 - Rapport hebdomadaire envoyé aux parents par e-mail.
