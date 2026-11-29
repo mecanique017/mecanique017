@@ -42,6 +42,7 @@ const sumLog = (log, days) => days.reduce((a, d) => { const r = log[d]; if (r) {
 // --- Ajout d'un enfant -------------------------------------------------------------------------
 async function addChild(rawCode) {
   const code = cleanCode(rawCode);
+  if (/^\d{4,8}$/.test(code)) throw new Error('Ceci ressemble au code parent (celui qui ouvre l’espace Parents). Le code famille fait 20 lettres et chiffres : il s’affiche sur le téléphone de l’enfant après « 🔗 Lier l’application parents ».');
   if (!isValidCode(code)) throw new Error('Code incomplet : il doit contenir 20 caractères.');
   const data = await rpc('m6_pull', { p_code: code });
   if (!data) throw new Error('Aucun enfant trouvé avec ce code. Vérifiez-le dans l’appli de l’enfant (Parents → Application parents).');
@@ -87,8 +88,9 @@ function addForm(onDone) {
   return h('form.add-form', { onsubmit: async (e) => {
     e.preventDefault();
     btn.disabled = true; btn.textContent = 'Vérification…';
-    try { const name = await addChild(input.value); toast(`${name} ajouté(e) ✅`, 'ok'); onDone?.(); render(); } catch (err) { toast(err.message, 'warn', 6000); } finally { btn.disabled = false; btn.textContent = 'Ajouter'; }
-  } }, h('label', 'Code famille'), h('div.row', input, btn));
+    try { const name = await addChild(input.value); toast(`${name} ajouté(e) ✅`, 'ok'); onDone?.(); render(); } catch (err) { toast(err.message, 'warn', 9000); } finally { btn.disabled = false; btn.textContent = 'Ajouter'; }
+  } }, h('label', 'Code famille (20 caractères, affiché sur le téléphone de l’enfant)'), h('div.row', input, btn),
+    h('p.small.muted', 'Ce n’est pas le code parent à 6 chiffres : le code famille ressemble à ABCD-EFGH-JKMN-PQRS-TUVW.'));
 }
 
 function viewWelcome() {
