@@ -71,6 +71,11 @@ L'espace **Parents** de l'application indique si l'IA est active.
 
 ## 🧠 Fonctionnalités
 
+**Navigation (pensée pour un enfant de 11 ans)** : une barre d'onglets en bas, avec 5 destinations nommées (🏠 Accueil · 📚 Matières · 🎮 Jeux · 🏆 Succès · 👪 Parents). Elle est masquée pendant une série d'exercices.
+- **Accueil épuré** : salut et objectif du jour, un gros bouton « C'est parti ! » (l'exercice conseillé), la liste « À faire » (révision du jour, erreurs à corriger, mission de la semaine), puis les tuiles des matières.
+- **Une page par matière** : les chapitres en lignes compactes rangés par thème, avec leur niveau (À découvrir, En progrès, Solide…).
+- **Page chapitre** : un bouton « ▶️ M'entraîner » est disponible dès le haut de la leçon.
+
 **Programme couvert (31 chapitres, 5 matières + 5 chapitres bonus « foot »)**
 
 *Français (12 chapitres)*

@@ -2,7 +2,7 @@
 import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
 import { runSeries } from './ui/player.js';
 import {
-  getState, onChange, setProfile, setSetting, notion, record, currentStreak, reviewItems, addCustomChapter,
+  getState, onChange, setProfile, setSetting, notion, record, currentStreak, reviewItems, addCustomChapter, dueChapterIds, weekMission,
   removeCustomChapter, checkBadges, exportData, importData, resetAll, poolCount, poolGet,
 } from './core/state.js';
 import { masteryLabel, DAILY_GOAL, levelFromMastery } from './core/gamification.js';
@@ -33,13 +33,6 @@ function renderHeader() {
   const dailyPct = Math.min(100, Math.round((s.daily.date === todayKey() ? s.daily.xp : 0) / DAILY_GOAL * 100));
   mount(header, 
     h('a.brand', { href: '#/' }, h('span.logo', '📚'), h('span', 'Mission 6e')),
-    h('nav.nav',
-      navLink('#/', '🏠', 'Accueil'),
-      navLink('#/revoir', '🔁', 'À revoir', s.review.length || null),
-      navLink('#/jeux', '🎮', 'Jeux'),
-      navLink('#/succes', '🏆', 'Succès'),
-      navLink('#/atelier', '✨', 'Atelier IA'),
-      navLink('#/parent', '👪', 'Parents')),
     h('div.stats',
       h('span.stat', { title: `Série : ${streak} jour(s) d’affilée` }, streak ? '🔥' : '🌑', h('b', String(streak))),
       h('span.stat.goal', { title: `Objectif du jour : ${DAILY_GOAL} XP`, style: { '--pct': dailyPct + '%' } }, '🎯', h('b', dailyPct + '%')),
@@ -48,9 +41,25 @@ function renderHeader() {
         h('span.xpbar', h('i', { style: { width: Math.round(lv.progress * 100) + '%' } })))),
   );
 }
-function navLink(href, icon, label, badge) {
-  const active = (location.hash || '#/') === href || (href !== '#/' && location.hash.startsWith(href));
-  return h('a', { href, class: active ? 'active' : '' }, h('span.ico', icon), h('span.lbl', label), badge ? h('span.pill', String(badge)) : null);
+function navLink(href, icon, label, badge, also = []) {
+  const hash = location.hash || '#/';
+  const active = hash === href || (href !== '#/' && [href, ...also].some((p) => hash.startsWith(p)));
+  return h('a', { href, class: active ? 'active' : '', 'aria-current': active ? 'page' : null }, h('span.ico', icon), h('span.lbl', label), badge ? h('span.pill', String(badge)) : null);
+}
+
+// --- Barre d'onglets (en bas, comme une appli) : 5 destinations claires, avec leur nom ---------
+const tabbar = document.body.appendChild(h('nav.tabbar', { 'aria-label': 'Navigation principale' }));
+function renderTabbar() {
+  const s = getState();
+  const playing = /^#\/(jouer|defi-ami)/.test(location.hash);
+  tabbar.hidden = !s.profile.name || playing; // pas de distraction pendant une série
+  document.body.classList.toggle('has-tabbar', !tabbar.hidden);
+  mount(tabbar,
+    navLink('#/', '🏠', 'Accueil', s.review.length || null, ['#/revoir']),
+    navLink('#/matieres', '📚', 'Matières', null, ['#/matiere', '#/chapitre', '#/atelier', '#/redaction']),
+    navLink('#/jeux', '🎮', 'Jeux', null, ['#/vacances']),
+    navLink('#/succes', isFoot() ? '🏆' : '🏆', isFoot() ? 'Trophées' : 'Succès', null, ['#/diplome']),
+    navLink('#/parent', '👪', 'Parents'));
 }
 
 // --- Composants ----------------------------------------------------------------------
@@ -127,62 +136,108 @@ function subjectStats(subjectId) {
   return { count: list.length, started: ms.filter((n) => n.attempts > 0).length, mastery };
 }
 
+/** Tuile de matière (accueil + page Matières). */
+function subjectTile(t) {
+  const st = t.id === 'perso' ? { count: getState().customChapters.length, started: 0, mastery: 0 } : subjectStats(t.id);
+  return h('a.subject-tile', { href: `#/matiere/${t.id}`, style: { '--c': t.color } },
+    h('span.emoji', t.emoji),
+    h('strong', t.name),
+    h('div.mbar', h('i', { style: { width: st.mastery + '%' } })),
+    h('small', t.id === 'perso' ? `${st.count} module${st.count > 1 ? 's' : ''}` : `${st.started} / ${st.count} chapitres`));
+}
+
+/** Ligne de la liste « À faire » de l'accueil. */
+function todoRow(href, emoji, title, sub, extra) {
+  return h('a.todo-row', { href }, h('span.emoji', emoji), h('div', h('strong', title), sub ? h('small.muted', sub) : null, extra || null), h('span.chev', '›'));
+}
+
 function viewHome() {
   const s = getState();
   const lv = levelView(s.xp);
   const tabs = homeTabs();
-  const current = tabs.find((t) => t.id === s.settings.subject) || tabs[0];
-  const sug = suggestChapter(current.id === 'perso' ? null : current.id);
-  const chapters = allChapters().filter((c) => c.subject === current.id);
-  const domains = [...current.domains, ...DOMAIN_ORDER.filter((d) => !current.domains.includes(d))]
-    .map((d) => [d, chapters.filter((c) => c.domain === d)]).filter(([, l]) => l.length);
+  const last = tabs.find((t) => t.id === s.settings.subject && t.id !== 'perso');
+  const sug = suggestChapter(last ? last.id : null);
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
   const streak = currentStreak();
-  const st = subjectStats(current.id);
+  const dailyXp = s.daily.date === todayKey() ? s.daily.xp : 0;
+  const dailyPct = Math.min(100, Math.round((dailyXp / DAILY_GOAL) * 100));
+
+  // « À faire » : seulement ce qui est utile aujourd'hui.
+  const due = dueChapterIds().map(getChapter).filter(Boolean);
+  const w = weekMission();
+  const todo = [
+    due.length ? todoRow('#/jouer/__jour', '📅', 'Révision du jour', `${due.length} chapitre${due.length > 1 ? 's' : ''} à revoir pour bien retenir · 5 min`) : null,
+    s.review.length ? todoRow('#/revoir', '🔁', `Corriger mes erreurs (${s.review.length})`, 'Refais les exercices ratés') : null,
+    todoRow('#/matieres', w.done ? '✅' : w.mission.emoji, isFoot() ? 'Objectif du coach' : 'Mission de la semaine', w.done ? 'Accomplie, bravo !' : w.mission.text,
+      w.done ? null : h('div.mbar.thin', h('i', { style: { width: Math.round((w.progress / w.mission.target) * 100) + '%' } }))),
+  ].filter(Boolean);
 
   mount(app,
-    h('section.hero',
-      h('div',
-        h('h1', `${hello} ${s.profile.name} ${s.profile.avatar}`),
-        h('p', `${lv.label} · ${unit(s.xp)}`),
-        h('button.foot-toggle', { type: 'button', 'aria-pressed': String(isFoot()), onclick: () => { setSetting('theme', isFoot() ? 'default' : 'foot'); if (isFoot()) setSetting('subject', 'foot'); route(); toast(isFoot() ? '⚽ Mode foot activé : à toi de marquer !' : 'Mode foot désactivé.', 'ok'); } },
-          isFoot() ? '⚽ Mode foot : activé' : '⚽ Activer le mode foot'),
-        h('p.muted', streak ? `🔥 ${streak} jour${streak > 1 ? 's' : ''} d’affilée, continue ta série !` : 'Commence une série aujourd’hui pour allumer ta flamme 🔥')),
-      sug.chapter ? h('a.card.suggest', { href: `#/chapitre/${sug.chapter.id}`, style: { '--c': sug.chapter.color } },
-        h('small', `✨ Suggestion ${current.name === 'Mes modules' ? '' : 'en ' + current.name} · ${sug.reason}`),
-        h('strong', `${sug.chapter.emoji} ${sug.chapter.title}`),
-        h('span.btn.primary', 'C’est parti →')) : null),
+    h('section.home-hello',
+      h('div.hello-row',
+        avatarEl(true),
+        h('div',
+          h('h1', `${hello} ${s.profile.name} !`),
+          h('p.muted', `${lv.label} · ${streak ? `🔥 ${streak} jour${streak > 1 ? 's' : ''} d’affilée` : 'Allume ta flamme aujourd’hui 🔥'}`))),
+      h('div.daily', h('span', dailyPct >= 100 ? '🎯 Objectif du jour atteint !' : `🎯 Objectif du jour : ${dailyPct} %`), h('div.mbar', h('i', { style: { width: dailyPct + '%' } })))),
     parentMessagesCard(),
-    reviewTodayCard(),
-    missionCard(),
+    sug.chapter ? h('a.card.start-card', { href: `#/chapitre/${sug.chapter.id}`, style: { '--c': sug.chapter.color } },
+      h('small', `▶️ ${sug.reason}`),
+      h('strong', `${sug.chapter.emoji} ${sug.chapter.title}`),
+      h('span.btn.primary.big', 'C’est parti !')) : null,
+    todo.length ? h('section.todo', h('h2', '✅ À faire'), h('div.todo-list', todo)) : null,
+    h('section.home-subjects',
+      h('div.section-head', h('h2', '📚 Mes matières'), h('a.small', { href: '#/matieres' }, 'Tout voir ›')),
+      h('div.subject-grid', tabs.map(subjectTile))),
     installCard(),
-    s.review.length ? h('a.card.review-cta', { href: '#/revoir' },
-      h('span.emoji', '🔁'),
-      h('div', h('strong', `${s.review.length} exercice${s.review.length > 1 ? 's' : ''} à revoir`), h('p.muted', 'Corrige tes erreurs pour gagner le badge « Rattrapage réussi ».')),
-      h('span.btn.secondary', 'Revoir')) : null,
-    h('nav.subject-tabs', { role: 'tablist', 'aria-label': 'Matières' }, tabs.map((t) => h('button.subject-tab', {
-      type: 'button', role: 'tab', 'aria-selected': String(t.id === current.id), class: t.id === current.id ? 'active' : '',
-      style: { '--c': t.color },
-      onclick: () => { setSetting('subject', t.id); viewHome(); },
-    }, h('span.emoji', t.emoji), h('span', t.name)))),
-    current.id !== 'perso' ? h('div.subject-summary', { style: { '--c': current.color } },
-      h('span', `${st.started} / ${st.count} chapitres commencés`),
-      h('div.mbar', h('i', { style: { width: st.mastery + '%' } })),
-      h('span', `Maîtrise moyenne : ${st.mastery} %`)) : null,
-    ...domains.map(([d, list]) => h('section.domain',
-      h('h2', d),
-      h('div.grid', list.map(chapterCard)))),
-    h('a.card.atelier-cta.games-cta', { href: '#/jeux' },
-      h('span.emoji', '🎮'),
-      h('div', h('strong', 'Jeux : pendu, mots croisés, tables, memory, carte, flashcards'), h('p.muted', 'Réviser en s’amusant, et le cahier de vacances pour l’été ☀️'))),
-    h('a.card.atelier-cta', { href: '#/redaction' },
-      h('span.emoji', isFoot() ? '🎙️' : '✍️'),
-      h('div', h('strong', isFoot() ? 'Atelier du commentateur' : 'Atelier d’écriture'), h('p.muted', 'Écris 5 lignes (raconter un match, une histoire…) et reçois des conseils pour progresser.'))),
-    h('a.card.atelier-cta', { href: '#/atelier' },
-      h('span.emoji', '✨'),
-      h('div', h('strong', 'Crée ton propre module avec l’IA'), h('p.muted', 'Une notion qui te pose problème ? Histoire, anglais… ? Demande une leçon et des exercices sur mesure.'))),
   );
+}
+
+/** Onglet « Matières » : toutes les matières + ateliers. */
+function viewSubjects() {
+  mount(app,
+    h('h1.page-title', '📚 Matières'),
+    h('div.subject-grid', homeTabs().map(subjectTile)),
+    h('h2.page-sub', '🛠️ Ateliers'),
+    h('div.todo-list',
+      todoRow('#/redaction', isFoot() ? '🎙️' : '✍️', isFoot() ? 'Atelier du commentateur' : 'Atelier d’écriture', 'Écris 5 lignes et reçois des conseils'),
+      todoRow('#/atelier', '✨', 'Créer un module avec l’IA', 'Une leçon et des exercices sur mesure')));
+}
+
+/** Page d'une matière : ses chapitres, rangés par thème. */
+function viewSubject(id) {
+  const t = homeTabs().find((x) => x.id === id);
+  if (!t) return notFound();
+  setSetting('subject', t.id);
+  const chapters = allChapters().filter((c) => c.subject === t.id);
+  const domains = [...t.domains, ...DOMAIN_ORDER.filter((d) => !t.domains.includes(d))]
+    .map((d) => [d, chapters.filter((c) => c.domain === d)]).filter(([, l]) => l.length);
+  const st = t.id === 'perso' ? null : subjectStats(t.id);
+  const sug = t.id === 'perso' ? {} : suggestChapter(t.id);
+  mount(app,
+    h('a.back', { href: '#/matieres' }, '← Matières'),
+    h('section.subject-head', { style: { '--c': t.color } },
+      h('span.emoji', t.emoji),
+      h('div',
+        h('h1', t.name),
+        st ? h('p.muted', `${st.started} / ${st.count} chapitres commencés · maîtrise ${st.mastery} %`) : null,
+        st ? h('div.mbar', h('i', { style: { width: st.mastery + '%' } })) : null)),
+    sug.chapter ? h('a.card.start-card.slim', { href: `#/chapitre/${sug.chapter.id}`, style: { '--c': sug.chapter.color } },
+      h('small', `▶️ Conseillé · ${sug.reason}`), h('strong', `${sug.chapter.emoji} ${sug.chapter.title}`)) : null,
+    ...domains.map(([d, list]) => h('section.domain', h('h2', d), h('div.chapter-list', list.map(chapterRow)))),
+    t.id === 'perso' && !chapters.length ? h('p.muted', 'Aucun module pour l’instant.') : null,
+    t.id === 'perso' ? h('a.btn.secondary', { href: '#/atelier' }, '✨ Créer un module') : null);
+}
+
+/** Chapitre en ligne compacte : emoji, titre, niveau de maîtrise. */
+function chapterRow(ch) {
+  const n = notion(ch.id);
+  const label = masteryLabel(n.mastery, n.attempts);
+  return h('a.chapter-row', { href: `#/chapitre/${ch.id}`, style: { '--c': ch.color || '#7c5cff' } },
+    h('span.emoji', ch.emoji || '📘'),
+    h('div', h('strong', ch.title), h('div.mbar.thin', h('i', { style: { width: n.mastery + '%' } }))),
+    h('span.tag', { class: n.attempts ? (n.mastery >= 70 ? 'ok' : 'soft') : 'new' }, label));
 }
 
 /** Guide « Ajouter à l'écran d'accueil » (iPhone/iPad, dans Safari, si l'app n'est pas encore installée). */
@@ -228,12 +283,15 @@ function viewChapter(id) {
   });
 
   mount(app, 
-    h('a.back', { href: '#/' }, '← Tous les chapitres'),
+    h('a.back', { href: `#/matiere/${homeTabs().some((t) => t.id === ch.subject) ? ch.subject : 'perso'}` }, '← ' + (homeTabs().find((t) => t.id === ch.subject)?.name || 'Matières')),
     h('section.card.lesson', { style: { '--c': ch.color || '#7c5cff' } },
       h('header.lesson-head',
         h('span.emoji.big', ch.emoji || '📘'),
         h('div', h('small', ch.domain + (ch.subjectName && ch.subjectName !== 'Français' ? ` · ${ch.subjectName}` : '')), h('h1', ch.title), masteryBar(ch.id))),
-      h('div.row', readButton(() => lessonSpeech(ch))),
+      h('div.quick-start',
+        h('button.btn.primary', { type: 'button', onclick: () => go(`#/jouer/${ch.id}`) }, '▶️ M’entraîner'),
+        h('button.btn.ghost', { type: 'button', onclick: () => app.querySelector('.train')?.scrollIntoView({ behavior: 'smooth' }) }, 'Défis ↓'),
+        readButton(() => lessonSpeech(ch))),
       l.intro ? h('p.intro', md(l.intro)) : null,
       h('div.rules', (l.rules || []).map((r, i) => h('div.rule',
         h('h3', h('span.num', String(i + 1)), r.title),
@@ -580,6 +638,7 @@ function go(hash, force = false) {
 function route() {
   applyTheme();
   renderHeader();
+  renderTabbar();
   window.scrollTo(0, 0);
   window.speechSynthesis?.cancel();
   app.onkeydown = null;
@@ -589,6 +648,8 @@ function route() {
   const parts = path.split('/').filter(Boolean);
   switch (parts[0]) {
     case undefined: return viewHome();
+    case 'matieres': return viewSubjects();
+    case 'matiere': return viewSubject(parts[1]);
     case 'chapitre': return viewChapter(parts[1]);
     case 'jouer': return viewPlay(parts[1], params);
     case 'revoir': return viewReview();

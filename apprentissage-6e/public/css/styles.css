@@ -620,3 +620,88 @@ textarea.redaction { min-height: 200px; line-height: 1.6; }
 .family .small-btn { padding: 4px 10px; font-size: .85rem; }
 .family-alt { margin: 12px 0; }
 .family-alt summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+
+/* =====================================================================================
+   Navigation épurée : barre d'onglets en bas + accueil simplifié + pages Matières
+   ===================================================================================== */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: space-around;
+  max-width: 720px; margin: 0 auto; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border); border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(60, 40, 140, .08);
+}
+.tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 14px; color: var(--muted); font-weight: 800; font-size: .72rem; position: relative; }
+.tabbar a .ico { font-size: 1.45rem; line-height: 1; transition: transform .15s; }
+.tabbar a.active { color: var(--primary); background: var(--surface-2); }
+.tabbar a.active .ico { transform: scale(1.12); }
+.tabbar .pill { position: absolute; top: 2px; left: calc(50% + 6px); font-size: .68rem; }
+body.has-tabbar { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.topbar { justify-content: space-between; }
+.brand span:last-child { display: inline !important; }
+
+/* Accueil */
+.home-hello { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 14px; }
+.hello-row { display: flex; align-items: center; gap: 14px; }
+.hello-row h1 { margin: 0; font-size: 1.5rem; }
+.hello-row p { margin: 2px 0 0; }
+.daily { margin-top: 14px; font-weight: 800; font-size: .95rem; }
+.daily .mbar { margin-top: 6px; height: 12px; }
+.start-card { display: flex; flex-direction: column; gap: 6px; border-left: 6px solid var(--c); color: var(--text); margin-bottom: 14px; }
+.start-card small { color: var(--muted); font-weight: 800; }
+.start-card strong { font-size: 1.3rem; }
+.start-card .btn { align-self: stretch; justify-content: center; margin-top: 6px; }
+.start-card.slim strong { font-size: 1.1rem; }
+.todo { margin-bottom: 14px; }
+.todo h2, .home-subjects h2, .page-sub { font-size: 1.1rem; margin: 18px 4px 8px; }
+.todo-list { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.todo-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: var(--text); border-bottom: 1px solid var(--border); }
+.todo-row:last-child { border-bottom: 0; }
+.todo-row:active { background: var(--surface-2); }
+.todo-row .emoji { font-size: 1.6rem; width: 34px; text-align: center; }
+.todo-row > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.todo-row small { font-size: .85rem; }
+.todo-row .chev, .chapter-row .chev { font-size: 1.6rem; color: var(--muted); }
+.mbar.thin { height: 6px; margin-top: 6px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; }
+.section-head a { font-weight: 800; margin-right: 4px; }
+
+/* Tuiles de matières */
+.subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.subject-tile {
+  display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 20px; color: var(--text);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 16%, var(--surface)), var(--surface));
+  border: 2px solid color-mix(in srgb, var(--c) 30%, transparent); box-shadow: var(--shadow); transition: transform .12s;
+}
+.subject-tile:active { transform: scale(.97); }
+.subject-tile .emoji { font-size: 2.2rem; line-height: 1; }
+.subject-tile strong { font-size: 1.05rem; line-height: 1.2; }
+.subject-tile small { color: var(--muted); font-weight: 700; }
+.subject-tile .mbar i, .subject-head .mbar i { background: var(--c); }
+.page-title { margin: 6px 4px 14px; }
+
+/* Page d'une matière */
+.subject-head { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: var(--radius); margin-bottom: 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 20%, var(--surface)), var(--surface)); box-shadow: var(--shadow); }
+.subject-head .emoji { font-size: 3rem; }
+.subject-head > div { flex: 1; }
+.subject-head h1 { margin: 0; }
+.subject-head p { margin: 2px 0 8px; }
+.chapter-list { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.chapter-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: var(--text); border-bottom: 1px solid var(--border); border-left: 5px solid var(--c); }
+.chapter-row:last-child { border-bottom: 0; }
+.chapter-row:active { background: var(--surface-2); }
+.chapter-row .emoji { font-size: 1.6rem; }
+.chapter-row > div { flex: 1; min-width: 0; }
+.chapter-row strong { display: block; line-height: 1.25; }
+.chapter-row .tag { white-space: nowrap; font-size: .72rem; }
+.tag.new { background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok); }
+.domain h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 4px 8px; }
+@media (min-width: 900px) { .tabbar { bottom: 12px; border-radius: 22px; border: 1px solid var(--border); } }
+@media print { .tabbar { display: none !important; } }
+.subject-tile .mbar, .todo-row .mbar, .chapter-row .mbar, .daily .mbar, .subject-head .mbar { flex: none; width: 100%; min-width: 0; height: 8px; }
+.daily .mbar { height: 12px; }
+.mbar.thin { height: 6px !important; }
+.hello-row .avatar-jersey.big { width: 64px; height: 64px; font-size: 2.2rem; box-shadow: inset 0 0 0 4px rgba(255,255,255,.7); }
+.quick-start { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 14px; }
+.quick-start .btn.primary { flex: 1 1 160px; justify-content: center; }
