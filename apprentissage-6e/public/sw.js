@@ -1,6 +1,6 @@
 // Service worker de Mission 6e : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v15';
+const VERSION = 'mission6e-v18';
 const ASSETS = [
   './',
   './css/styles.css',
