@@ -10,7 +10,7 @@ import { SUBJECTS } from '../content/index.js';
 import { todayKey, addDays, sha256 } from '../core/utils.js';
 import { isFoot, unit, badgeView } from '../core/theme.js';
 import { masteryLabel } from '../core/gamification.js';
-import { familyLink, pushNow, unlink, linkUrl, prettyCode, unreadMessages, markRead, accountLink } from '../core/family.js';
+import { familyLink, pushNow, unlink, linkUrl, prettyCode, unreadMessages, markRead, accountLink, deviceInfo } from '../core/family.js';
 import { PARENT_APP_URL } from '../core/family-api.js';
 import qrcode from '../vendor/qrcode.js';
 
@@ -390,12 +390,20 @@ export function familySection() {
       h('div.actions', btn), msg,
       h('p.small.muted', 'Même identifiant et même mot de passe pour plusieurs enfants : ils apparaîtront tous dans votre appli parents.'));
   };
+  const where = () => {
+    const d = deviceInfo();
+    if (!d.ios) return null;
+    return d.standalone
+      ? h('p.small.ok-note', '✅ Vous êtes dans l’appli installée (icône sur l’écran d’accueil) : c’est bien ici que votre enfant travaille ? Alors la liaison est au bon endroit.')
+      : h('p.small.warn-note', '⚠️ Vous êtes dans Safari. Sur iPhone, Safari et l’appli installée sur l’écran d’accueil ont des données séparées : si votre enfant utilise l’icône « Mission 6e », faites la liaison depuis cette icône.');
+  };
   const render = () => {
     const f = familyLink();
     if (!f.code || !f.account) {
       mount(box,
         h('h2', '📡 Application parents'),
         h('p', 'Suivez les progrès de votre enfant depuis votre propre téléphone, sans prendre le sien : activité du jour, temps de travail, réussite, points forts et faibles, diplômes, rédactions… et envoyez-lui des messages d’encouragement.'),
+        where(),
         h('p', h('strong', 'Une seule fois, ici : '), 'créez votre compte parent. Ensuite, sur votre téléphone, ouvrez l’appli parents et connectez-vous avec le même identifiant et le même mot de passe.'),
         accountForm(),
         f.code ? qrDetails(f) : h('ul.small.muted',
@@ -411,6 +419,7 @@ export function familySection() {
       h('p', 'Sur votre téléphone : ouvrez ', h('strong', 'Mission 6e · Parents'), ' et connectez-vous avec cet identifiant et votre mot de passe.'),
       h('p', h('a', { href: PARENT_APP_URL, target: '_blank', rel: 'noopener' }, PARENT_APP_URL.replace('https://', ''))),
       h('p.small.muted', `${sync}${f.error ? ' · ⚠️ ' + f.error : ''}`),
+      where(),
       qrDetails(f),
       h('div.actions',
         h('button.btn.secondary', { type: 'button', onclick: async () => { const r = await pushNow(); toast(r ? 'Progression envoyée ✅' : 'Envoi impossible pour le moment', r ? 'ok' : 'warn'); render(); } }, '🔄 Envoyer maintenant'),

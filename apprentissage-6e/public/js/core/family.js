@@ -27,6 +27,16 @@ export function newCode(rand = (n) => crypto.getRandomValues(new Uint32Array(n))
   return Array.from(rand(20), (x) => ALPHABET[x % ALPHABET.length]).join('');
 }
 
+/** Où tourne l'appli : sur iPhone, Safari et l'appli installée (écran d'accueil) ont des données SÉPARÉES. */
+export function deviceInfo() {
+  try {
+    const standalone = !!(navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches);
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return { standalone, ios, kind: /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'ordinateur' };
+  } catch { return { standalone: false, ios: false, kind: '?' }; }
+}
+
 // ---------------------------------------------------------------------------------------------
 /** Résumé envoyé aux parents (pas de clé API, pas de réglages, pas de code parent). */
 export function buildSnapshot(state = getState()) {
@@ -69,6 +79,7 @@ export function buildSnapshot(state = getState()) {
     })),
     vacances: state.vacances?.done?.length || 0,
     readMessages: read().read || [],
+    device: deviceInfo(),
   };
 }
 
@@ -154,12 +165,16 @@ export async function unlink() {
 
 /** À appeler une fois au démarrage de l'appli. */
 export function startFamilySync() {
-  onSave(() => {
+  onSave((st) => {
     const f = read();
     if (!f.code) return;
-    f.lastActive = new Date().toISOString();
-    write(f);
-    schedulePush();
+    const sig = `${st.xp}|${st.stats?.answered || 0}|${st.history?.length || 0}`;
+    if (f.sig !== sig) { // vraie activité (pas une simple navigation)
+      if (f.sig) f.lastActive = new Date().toISOString();
+      f.sig = sig;
+      write(f);
+      schedulePush();
+    }
   });
   if (isLinked()) setTimeout(pushNow, 1500); // récupère les messages au lancement
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') schedulePush(1000); });
