@@ -189,6 +189,12 @@ function viewDashboard(child, data) {
         h('p', `Niveau ${s.level?.n ?? 1} · ${s.level?.title || ''} · ${s.xp ?? 0} ${unitName}`),
         h('p.muted', `🟢 Dernière activité : ${ago(s.lastActive || s.sentAt)} · actualisé ${ago(data.fetchedAt)}`)),
       h('button.btn.secondary', { type: 'button', onclick: () => refresh(false) }, '🔄 Actualiser')),
+    !(s.stats?.answered) && !(s.xp) ? h('section.card.alert',
+      h('strong', '🔎 Aucun exercice reçu pour l’instant.'),
+      h('p', s.device?.ios && !s.device?.standalone
+        ? 'La liaison a été faite dans Safari. Or sur iPhone, Safari et l’appli installée sur l’écran d’accueil ne partagent pas leurs données. Si votre enfant travaille avec l’icône « Mission 6e », ouvrez cette icône → 👪 Parents → 📡 Application parents et reliez-la à votre compte (même identifiant et mot de passe).'
+        : 'Vérifiez sur le téléphone de l’enfant que la liaison a été faite dans l’appli qu’il utilise vraiment (l’icône sur l’écran d’accueil) : 👪 Parents → 📡 Application parents. Les exercices apparaîtront ici quelques secondes après sa prochaine série.'),
+      s.device ? h('p.small.muted', `Appareil relié : ${s.device.kind} · ${s.device.standalone ? 'appli installée' : 'navigateur (Safari)'}`) : null) : null,
     inactiveDays !== null && inactiveDays >= 2 ? h('section.card.alert', `⚠️ Pas d’entraînement depuis ${inactiveDays} jours.`, h('a', { href: '#messages' }, ' Envoyer un encouragement →')) : null,
     h('section.card',
       h('h2', '☀️ Aujourd’hui'),
