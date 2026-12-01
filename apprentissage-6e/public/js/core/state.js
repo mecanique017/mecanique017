@@ -14,8 +14,6 @@ export const SCHEMA_VERSION = 3;
 const MAX_REVIEW = 40;
 const MAX_POOL_PER_CHAPTER = 80;
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
-// Empreinte SHA-256 du code parent par défaut (le code lui-même n'est jamais écrit dans le code source).
-export const DEFAULT_PIN_HASH = '7786ced4168f1fba3fa61cd98d1f7f0fb161c03dd4f17b443cf7e579f1285018';
 // Intervalles des révisions espacées des chapitres (en jours).
 const SRS_STEPS = [1, 3, 7, 14, 30, 60];
 // Boîtes de Leitner des exercices ratés : 1 → revu le lendemain, 2 → dans 3 jours, réussi en boîte 2 → maîtrisé.
@@ -68,7 +66,7 @@ function defaults() {
     flash: {}, // id de fiche -> boîte de Leitner (1 à 5)
     vacances: { done: [] }, // jours du cahier de vacances terminés
     challenge: { date: null, best: 0, plays: 0, rewarded: false, history: {} }, // défi du jour
-    settings: { tts: true, aiDefault: false, readAloud: false, pinHash: DEFAULT_PIN_HASH },
+    settings: { tts: true, aiDefault: false, readAloud: false, pinHash: null } /* code parent créé par la famille à la 1re visite */,
   };
 }
 
@@ -192,7 +190,8 @@ export function normalizeState(raw) {
   s.weeklyXp = {};
   if (isObj(raw.weeklyXp)) for (const [k, v] of Object.entries(raw.weeklyXp).sort().slice(-12)) if (/^\d{4}-W\d{2}$/.test(k)) s.weeklyXp[k] = num(v, 0, 0, 1e7);
   s.settings = { ...d.settings, ...(isObj(raw.settings) ? raw.settings : {}) };
-  if (typeof s.settings.pinHash !== 'string' || !/^[0-9a-f]{64}$/.test(s.settings.pinHash)) s.settings.pinHash = DEFAULT_PIN_HASH;
+  if (typeof s.settings.pinHash !== 'string' || !/^[0-9a-f]{64}$/.test(s.settings.pinHash)) s.settings.pinHash = null;
+  if (s.settings.theme === 'foot') delete s.settings.theme; // ancien « mode foot » retiré
   return s;
 }
 
@@ -280,7 +279,7 @@ export function currentStreak() {
 }
 export const streakInfo = () => ({ ...displayedStreak(state.streak, todayKey()), best: state.streak.best, freezes: state.streak.freezes, maxFreezes: MAX_FREEZES });
 
-/** Incrémente un compteur de statistiques (tirs au but parfaits, matchs gagnés…). */
+/** Incrémente un compteur de statistiques (jeux, défis…). */
 export function bumpStat(k) { state.stats[k] = (state.stats[k] || 0) + 1; save(); }
 
 export const record = (chapterId) => (state.records || {})[chapterId] || 0;

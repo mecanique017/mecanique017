@@ -9,7 +9,7 @@ import { MISSION_REWARD, AVATAR_UNLOCKS, JERSEYS, jerseyOf } from '../core/missi
 import { getChapter, allChapters, aiStatus, aiRedaction, weaknesses } from '../core/generator.js';
 import { SUBJECTS } from '../content/index.js';
 import { todayKey, addDays, sha256 } from '../core/utils.js';
-import { isFoot, unit, badgeView } from '../core/theme.js';
+import { unit, badgeView } from '../core/theme.js';
 import { masteryLabel } from '../core/gamification.js';
 import { speakExplanation, stopSpeech, playerState, onPlayerChange } from './speech-player.js';
 import { familyLink, pushNow, unlink, linkUrl, prettyCode, unreadMessages, markRead, accountLink, deviceInfo } from '../core/family.js';
@@ -41,7 +41,7 @@ export function missionCard() {
   return h('section.card.mission-card', { class: w.done ? 'done' : '' },
     ico(w.done ? '✅' : m.emoji),
     h('div',
-      h('small', isFoot() ? '🗓️ Objectif du coach cette semaine' : '🗓️ Mission de la semaine'),
+      h('small', '🗓️ Mission de la semaine'),
       h('strong', m.text),
       h('div.mbar', h('i', { style: { width: pct + '%' } })),
       h('p.muted.small', w.done ? `Mission accomplie ! +${unit(MISSION_REWARD)} 🎉 Nouvelle mission lundi.` : `${w.progress} / ${m.target} · Récompense : +${unit(MISSION_REWARD)}`)));
@@ -58,14 +58,14 @@ export function buildTodaySeries(buildSeries) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Vestiaire : avatars et maillots à débloquer, nom du club
+// Personnalisation : boutique et nom d'équipe
 export function lockerSection(onChange) {
   const s = getState();
-  const club = h('input.text', { type: 'text', maxlength: 30, value: s.profile.club || '', placeholder: isFoot() ? 'Le nom de ton club (ex. FC Les Comètes)' : 'Le nom de ton équipe', 'aria-label': isFoot() ? 'Mon club' : 'Mon équipe' });
+  const club = h('input.text', { type: 'text', maxlength: 30, value: s.profile.club || '', placeholder: 'Le nom de ton équipe', 'aria-label': 'Mon équipe' });
   return h('section.card.locker',
-    h('h2', isFoot() ? '🎽 Vestiaire' : '🎨 Personnalisation'),
+    h('h2', '🎨 Personnalisation'),
     h('a.card.todo-row', { href: '#/boutique' }, ico('🛍️'), h('div', h('strong', 'La boutique'), h('small.muted', `Avatars, tenues, accessoires, badges, titres et thèmes · tu as 🪙 ${s.coins} pièces`)), h('span.chev', '›')),
-    h('h3', isFoot() ? 'Mon club' : 'Mon équipe'),
+    h('h3', 'Mon équipe'),
     h('div.row', club, h('button.btn.secondary', { type: 'button', onclick: () => { setProfile({ club: club.value.trim() }); toast('Enregistré ✅', 'ok'); onChange(); } }, 'Enregistrer')));
 }
 
@@ -75,7 +75,7 @@ export function shareChallenge({ chapter, mode, score }) {
   const name = getState().profile.name || 'Un ami';
   const base = location.href.split('#')[0];
   const url = `${base}#/defi-ami?c=${encodeURIComponent(chapter.id)}&m=${mode}&s=${score}&n=${encodeURIComponent(name)}`;
-  const what = mode === 'match' ? `${score} but${score > 1 ? 's' : ''} en 90 s` : `${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} en 60 s`;
+  const what = `${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} en 60 s`;
   const text = `⚽ ${name} te défie sur CAP Études : ${what} sur « ${chapter.title} ». Bats mon score !`;
   if (navigator.share) {
     navigator.share({ title: 'Défi CAP Études', text, url }).catch(() => {});
@@ -86,14 +86,14 @@ export function shareChallenge({ chapter, mode, score }) {
 
 export function viewFriendChallenge(app, params, go) {
   const ch = getChapter(params.get('c') || '');
-  const mode = params.get('m') === 'match' ? 'match' : 'defi';
+  const mode = 'defi';
   const score = Math.max(0, Math.min(99, Number(params.get('s')) || 0));
   const name = (params.get('n') || 'Un ami').slice(0, 20);
   if (!ch) return mount(app, h('section.card.empty', h('h1', 'Défi introuvable'), h('a.btn.primary', { href: '#/' }, 'Accueil')));
   mount(app, h('section.card.friend-invite',
-    ico(mode === 'match' ? '🏟️' : '⚡', 'hero'),
+    ico('⚡', 'hero'),
     h('h1', `${name} te lance un défi !`),
-    h('p.big-score', mode === 'match' ? `${score} but${score > 1 ? 's' : ''} en 90 secondes` : `${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} en 60 secondes`),
+    h('p.big-score', `${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} en 60 secondes`),
     h('p', `Chapitre : ${ch.emoji} ${ch.title}`),
     h('p.muted', 'Chaque bonne réponse compte. Le chrono se met en pause pendant les corrections. Prêt ?'),
     h('button.btn.primary.big', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=${mode}&ami=${encodeURIComponent(name)}&score=${score}`) }, '🔥 Relever le défi')));
@@ -129,9 +129,6 @@ export function readButton(textFn, label = '🔊 Écouter la leçon', name = 'Le
 // ---------------------------------------------------------------------------------------------
 // Rédaction courte corrigée par l'IA
 const SUJETS = [
-  { t: 'Raconte un match de foot inoubliable (réel ou inventé) : avant, pendant et après.', foot: true },
-  { t: 'Tu es commentateur sportif : décris les 5 dernières minutes d’une finale.', foot: true },
-  { t: 'Imagine que tu rencontres ton joueur ou ta joueuse préféré(e). Raconte.', foot: true },
   { t: 'Raconte ta première journée au collège.' },
   { t: 'Décris ton animal préféré (réel ou imaginaire) : son apparence, son caractère, ses habitudes.' },
   { t: 'Invente le début d’un conte : « Il était une fois, dans une forêt où les arbres parlaient… »' },
@@ -171,7 +168,7 @@ function feedbackView(f) {
 export async function viewRedaction(app) {
   const st = await aiStatus();
   const s = getState();
-  const list = SUJETS.filter((x) => !x.foot || isFoot()).concat(isFoot() ? [] : SUJETS.filter((x) => x.foot).slice(0, 1));
+  const list = SUJETS;
   let topic = list[0].t;
   const area = h('textarea.text.redaction', { rows: 9, placeholder: 'Écris ton texte ici (au moins 5 lignes)…', spellcheck: 'true', autocapitalize: 'sentences' });
   const counter = h('span.muted.small', '0 mot');
@@ -204,7 +201,7 @@ export async function viewRedaction(app) {
   mount(app,
     h('a.back', { href: '#/atelier' }, '← Atelier'),
     h('section.card.redaction-card',
-      h('h1', isFoot() ? '🎙️ Atelier du commentateur' : '✍️ Atelier d’écriture'),
+      h('h1', '✍️ Atelier d’écriture'),
       h('p', 'Choisis un sujet, écris environ 5 lignes, puis demande un retour. Pas de note : seulement des conseils pour progresser !'),
       h('label', 'Sujet'), choose, topicEl,
       area, h('div.row', counter),
@@ -235,7 +232,7 @@ export function viewDiploma(app, index) {
         d.subject ? h('p.muted', d.subject) : null,
         h('p.diploma-score', `${d.score} / ${d.total} — mention ${d.mention}`),
         h('p.diploma-date', `Le ${date}`),
-        h('p.diploma-sign', isFoot() ? '⚽ Le coach de CAP Études' : '📚 L’équipe de CAP Études'))),
+        h('p.diploma-sign', '📚 L’équipe de CAP Études'))),
     h('div.actions.center.no-print',
       h('button.btn.primary.big', { type: 'button', onclick: () => window.print() }, '🖨️ Imprimer / enregistrer en PDF'),
       h('a.btn.ghost', { href: '#/' }, '🏠 Accueil')),
@@ -259,6 +256,8 @@ export const lockParent = () => { try { sessionStorage.removeItem(UNLOCK_KEY); }
 const pinHash = (pin) => sha256('mission6e:' + pin);
 
 export function viewPinGate(app, onOk) {
+  // Première visite : aucun code n'existe encore, la famille crée le sien (puis le confirme).
+  if (!getState().settings.pinHash) return viewPinSetup(app, onOk);
   let code = '';
   const dots = h('div.pin-dots');
   const msg = h('p.muted', 'Entre le code parent pour continuer.');
@@ -283,6 +282,43 @@ export function viewPinGate(app, onOk) {
   };
   mount(app, h('section.card.pin-gate',
     ico('🔒', 'hero'), h('h1', 'Espace parents'), msg, dots,
+    h('div.pin-pad', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✓'].map((k) => h('button.pin-key', { type: 'button', 'aria-label': k === '⌫' ? 'Effacer' : k === '✓' ? 'Valider' : k, onclick: () => press(k) }, k))),
+    h('a.btn.ghost', { href: '#/' }, '← Retour')));
+  render();
+  const onKey = (e) => { if (!document.body.contains(dots)) return document.removeEventListener('keydown', onKey); if (/^\d$/.test(e.key)) press(e.key); if (e.key === 'Backspace') press('⌫'); if (e.key === 'Enter') press('✓'); };
+  document.addEventListener('keydown', onKey);
+}
+
+/** Création du code parent (4 à 8 chiffres), saisi deux fois. */
+function viewPinSetup(app, onOk) {
+  let code = '', first = null;
+  const dots = h('div.pin-dots');
+  const title = h('h1', 'Créer le code parent');
+  const msg = h('p.muted', 'Choisis un code de 4 à 8 chiffres. Il protège l’espace parents (suivi, réglages, liaison). Garde-le pour toi !');
+  const render = () => { clear(dots); for (let i = 0; i < Math.max(6, code.length); i++) dots.append(h('i', { class: i < code.length ? 'on' : '' })); };
+  const press = (k) => {
+    if (k === '⌫') { code = code.slice(0, -1); render(); return; }
+    if (k !== '✓') { if (code.length < 8) code += k; render(); return; }
+    if (!/^\d{4,8}$/.test(code)) { msg.textContent = 'Le code doit contenir 4 à 8 chiffres.'; msg.className = 'error'; return; }
+    if (first === null) {
+      first = code; code = ''; render();
+      title.textContent = 'Confirme le code';
+      msg.textContent = 'Tape le même code une deuxième fois, puis valide ✓.'; msg.className = 'muted';
+      return;
+    }
+    if (code !== first) {
+      first = null; code = ''; render();
+      title.textContent = 'Créer le code parent';
+      msg.textContent = 'Les deux codes ne correspondent pas. Recommence.'; msg.className = 'error';
+      return;
+    }
+    setSetting('pinHash', pinHash(code));
+    try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch { /* ignore */ }
+    toast('Code parent créé ✅', 'ok');
+    onOk();
+  };
+  mount(app, h('section.card.pin-gate',
+    ico('🔒', 'hero'), title, msg, dots,
     h('div.pin-pad', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✓'].map((k) => h('button.pin-key', { type: 'button', 'aria-label': k === '⌫' ? 'Effacer' : k === '✓' ? 'Valider' : k, onclick: () => press(k) }, k))),
     h('a.btn.ghost', { href: '#/' }, '← Retour')));
   render();

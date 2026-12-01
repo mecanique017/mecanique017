@@ -14,10 +14,6 @@ export const AVATAR_COLLECTIONS = [
   { id: 'cap', name: 'Héros CAP', emoji: '🎓', items: [
     { key: 'etudiant', name: 'Étudiant CAP' }, { key: 'cyber', name: 'Cyber-gamer' }, { key: 'chevalier', name: 'Chevalier' },
     { key: 'eclair', name: 'Super Éclair' }] },
-  { id: 'foot', name: 'Foot', emoji: '⚽', items: [
-    { key: 'foot-meneuse', name: 'Meneuse de jeu' }, { key: 'foot-coach', name: 'Coach' }, { key: 'foot-arbitre', name: 'Arbitre' },
-    { key: 'foot-defenseur', name: 'Défenseur' }, { key: 'foot-capitaine', name: 'Capitaine' }, { key: 'foot-numero10', name: 'Numéro 10' },
-    { key: 'foot-milieu', name: 'Milieu' }, { key: 'foot-attaquante', name: 'Attaquante' }] },
   { id: 'heros', name: 'Super-héros', emoji: '🦸', items: [
     { key: 'heroine-etoile', name: 'Héroïne étoile' }, { key: 'armure-rouge', name: 'Armure rouge' }, { key: 'jade-masquee', name: 'Jade masquée' },
     { key: 'chevalier-noir', name: 'Chevalier noir' }, { key: 'flash-orange', name: 'Flash orange' }, { key: 'inventeur-masque', name: 'Inventeur masqué' }] },

@@ -8,7 +8,7 @@ import { MOTS, MATIERES_JEUX, toGrid, motsDe } from '../content/jeux/mots.js';
 import { PAQUETS, deckFromChapter } from '../content/jeux/fiches.js';
 import { CARTES } from '../content/jeux/carte-data.js';
 import { allChapters, getChapter } from '../core/generator.js';
-import { isFoot, unit, badgeView } from '../core/theme.js';
+import { unit, badgeView } from '../core/theme.js';
 
 const rng = makeRng(Date.now() ^ 0x6a6e);
 const JEUX = [
@@ -21,7 +21,7 @@ const JEUX = [
 ];
 
 function subjectPicker(current, onPick) {
-  return h('div.suggestions.subject-picker', MATIERES_JEUX.filter((m) => m.id !== 'foot' || isFoot()).map((m) => h('button.chip', {
+  return h('div.suggestions.subject-picker', MATIERES_JEUX.map((m) => h('button.chip', {
     type: 'button', class: m.id === current ? 'selected' : '', onclick: () => onPick(m.id),
   }, `${m.emoji} ${m.name}`)));
 }
@@ -59,7 +59,7 @@ export function viewPendu(app, subject = 'tout') {
   const render = () => {
     clear(wordEl);
     [...word].forEach((l) => wordEl.append(h('span', { class: found.has(l) ? 'shown' : '' }, found.has(l) || done ? l : '')));
-    livesEl.textContent = (isFoot() ? '⚽' : '❤️').repeat(lives) + '🤍'.repeat(7 - lives);
+    livesEl.textContent = '❤️'.repeat(lives) + '🤍'.repeat(7 - lives);
   };
   const finish = (won) => {
     done = true; render();
@@ -227,7 +227,7 @@ export function viewMemory(app, subject = 'tout') {
         }
       }
       upd();
-    } }, h('span.back-face', isFoot() ? '⚽' : '❓'), h('span.front-face', { class: card.kind }, card.text));
+    } }, h('span.back-face', '❓'), h('span.front-face', { class: card.kind }, card.text));
     grid.append(el);
   });
   mount(app, back(), h('section.card.game-card',
@@ -338,7 +338,7 @@ export function viewFiches(app, deckId) {
     return mount(app, back(), h('section.card',
       h('h1', '🃏 Flashcards'), h('p.muted', 'Lis le recto, essaie de te souvenir, retourne la carte. Les cartes que tu connais mal reviennent plus souvent.'),
       h('h3', 'Paquets spéciaux'), h('div.grid.games', PAQUETS.map((d) => deckCard(d))),
-      h('h3', 'Paquets des leçons'), h('div.grid.games', decks.filter((d) => d.id.startsWith('ch-')).filter((d) => d.s !== 'foot' || isFoot()).map((d) => deckCard(d)))));
+      h('h3', 'Paquets des leçons'), h('div.grid.games', decks.filter((d) => d.id.startsWith('ch-')).map((d) => deckCard(d)))));
   }
   const cards = deck.cards.map(([f, b], i) => ({ id: `${deck.id}#${i}`, f, b }));
   const session = cards.sort((a, b) => flashBox(a.id) - flashBox(b.id) || rng() - 0.5).slice(0, 10);

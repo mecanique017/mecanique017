@@ -42,7 +42,7 @@ function gIcon(c, n) {
 export function viewGraph(app, subjectId = 'maths') {
   const s = getState();
   const grade = s.profile.grade || '6e';
-  const subjects = SUBJECTS.filter((x) => !x.onlyFoot);
+  const subjects = SUBJECTS;
   const subject = subjects.find((x) => x.id === subjectId) || subjects[0];
   const chapters = allChapters().filter((c) => c.subject === subject.id && !c.custom);
   const byId = new Map(chapters.map((c) => [c.id, c]));

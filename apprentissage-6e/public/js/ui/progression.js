@@ -6,7 +6,6 @@ import { allChapters, getChapter } from '../core/generator.js';
 import { SUBJECTS } from '../content/index.js';
 import { todayKey, addDays } from '../core/utils.js';
 import { masteryLabel } from '../core/gamification.js';
-import { isFoot } from '../core/theme.js';
 
 const dayLabel = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
@@ -32,7 +31,7 @@ export function viewProgression(app) {
   const rows = days.map((d) => ({ label: dayLabel(d), short: d.slice(8), value: log[d]?.answered || 0 }));
   const tot = days.reduce((a, d) => ({ answered: a.answered + (log[d]?.answered || 0), correct: a.correct + (log[d]?.correct || 0), ms: a.ms + (log[d]?.ms || 0) }), { answered: 0, correct: 0, ms: 0 });
   const chapters = allChapters();
-  const subjects = SUBJECTS.filter((x) => !x.onlyFoot || isFoot());
+  const subjects = SUBJECTS;
   const errs = frequentErrors(5);
   const due = dueReviewItems();
   const all = reviewItems();

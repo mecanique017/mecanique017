@@ -75,7 +75,7 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 - **36 icônes 3D** (livre, crayon, équerre et compas, microscope, globe, fiole, ADN, trophées…) détourées sur fond transparent : `public/img/icons3d/*.webp` (192 px, environ 320 Ko au total, disponibles hors ligne).
 - `public/js/ui/icons3d.js` : catalogue, correspondance **emoji → icône** (matières, chapitres, accueil, jeux, succès, barre d'onglets, carte des notions) et `ico()` qui affiche l'icône 3D, avec retour automatique à l'emoji si l'image ne charge pas.
 - **Charte personnalisable** (Parents → *Charte graphique : icônes*) :
-  - *3D sur pastille* : la pastille prend la couleur de la matière ou du thème (boutique, mode foot, mode sombre) ;
+  - *3D sur pastille* : la pastille prend la couleur de la matière ou du thème (boutique, mode sombre) ;
   - *3D seule* ;
   - *Emojis*.
 - **Modules IA** : choix de l'icône à la création (ou *Auto* selon la matière), modifiable ensuite depuis la page du module.
@@ -83,7 +83,7 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 
 ## 🧑‍🚀 Avatars 3D
 
-- **49 portraits** (192 px, WebP) dans `public/img/avatars/`, disponibles hors ligne, répartis en **7 collections** : Animaux stylés, Héros CAP, Foot, Super-héros, Aventuriers, Grands esprits, Emblèmes. Les avatars emoji restent disponibles.
+- **41 portraits** (192 px, WebP) dans `public/img/avatars/`, disponibles hors ligne, répartis en **6 collections** : Animaux stylés, Héros CAP, Super-héros, Aventuriers, Grands esprits, Emblèmes. Les avatars emoji restent disponibles.
 - `public/js/content/avatars.js` contient le catalogue (module pur). Un avatar est enregistré comme `p:<clé>` (portrait) ou comme emoji. Toute valeur inconnue est remplacée par 🦊.
 - `public/js/ui/avatar-picker.js` contient l'affichage rond (`avatarVisual`) et le sélecteur par collections.
 - **Où choisir son avatar** :
@@ -133,7 +133,7 @@ L'espace **Parents** de l'application indique si l'IA est active.
 - **Une page par matière** : les chapitres en lignes compactes rangés par thème, avec leur niveau (À découvrir, En progrès, Solide…).
 - **Page chapitre** : un bouton « ▶️ M'entraîner » est disponible dès le haut de la leçon.
 
-**Programme couvert (31 chapitres, 5 matières + 5 chapitres bonus « foot »)**
+**Programme couvert (31 chapitres, 5 matières)**
 
 *Français (12 chapitres)*
 
@@ -166,12 +166,12 @@ L'espace **Parents** de l'application indique si l'IA est active.
 - **🧑‍🤝‍🧑 Défis entre amis** : après un défi de 60 s ou un match de 90 s, bouton « Défier un ami » (partage d'un lien) ; l'ami voit le score à battre.
 - **🎨 Vestiaire** (page Succès) : avatars spéciaux et maillots/couleurs débloqués avec les points, nom du club.
 - **🎙️ Lecture à voix haute** : bouton 🔊 sur chaque exercice et « Écouter la leçon » ; lecture automatique activable dans l'espace parents.
-- **✍️ Atelier d'écriture** : sujets de rédaction (dont des sujets foot) ; retour bienveillant de l'IA (points forts, 2 pistes, corrections expliquées), ou relecture automatique sans IA.
+- **✍️ Atelier d'écriture** : sujets de rédaction ; retour bienveillant de l'IA (points forts, 2 pistes, corrections expliquées), ou relecture automatique sans IA.
 - **🎓 Brevets** : 10 questions par chapitre, 8/10 pour obtenir un **diplôme** imprimable ou enregistrable en PDF (mention Assez bien / Bien / Très bien).
 
 ### 🎮 Jeux (menu « Jeux »)
 
-- **🔤 Pendu** (mot + définition), **✏️ Mots croisés** (nouvelle grille à chaque partie), **🧠 Memory** (mot ↔ définition) — par matière, avec une banque de 75 mots (dont le foot).
+- **🔤 Pendu** (mot + définition), **✏️ Mots croisés** (nouvelle grille à chaque partie), **🧠 Memory** (mot ↔ définition) — par matière, avec une banque de mots par matière.
 - **✖️ Course aux tables** : 60 secondes, pavé numérique, record par table.
 - **🗺️ Carte interactive** (données Natural Earth, domaine public, intégrées : fonctionne hors ligne) : continents, océans, pays, fleuves, villes, montagnes et mers de France. Pour régénérer : `tools/make-map.mjs`.
 - **🃏 Flashcards** à boîtes de Leitner (les cartes mal connues reviennent plus souvent) : dates d'histoire, verbes irréguliers anglais et français, formules de maths, et un paquet par leçon.
@@ -183,17 +183,8 @@ Nombres relatifs · priorités opératoires et angles du triangle · passé comp
 
 ### 👪 Espace parents
 
-- **🔒 Protégé par un code** (modifiable dans l'espace parents ; seule son empreinte SHA-256 est stockée, jamais le code). C'est un verrou « anti-petites mains », pas une sécurité forte.
+- **🔒 Protégé par un code créé par la famille** à la première ouverture (modifiable dans l'espace parents ; seule son empreinte SHA-256 est stockée, jamais le code). C'est un verrou « anti-petites mains », pas une sécurité forte.
 - **📊 Bilan de la semaine** : jours actifs, exercices, réussite, temps estimé, activité jour par jour et par matière, points forts, notions à retravailler, conseils ; impression/PDF et envoi par e-mail.
-
-### ⚽ Mode foot (pour les fans de football)
-
-Activable à l'inscription, depuis l'accueil (bouton « Mode foot ») ou dans l'espace Parents. Même programme, même pédagogie, habillage football :
-- **habillage** : couleurs de pelouse, XP → **points**, niveaux → **divisions** (District → … → Ligue des champions → Ballon d'or), badges → **trophées**, messages de match (« En pleine lucarne ! », « Sur le poteau ! ») ;
-- **mini-jeux** sur chaque chapitre : **🥅 Tirs au but** (5 questions, bonne réponse = but, sinon le gardien arrête) et **🏟️ Match de 90 s** (bonne réponse = but pour toi, erreur = but pour l'adversaire, record par chapitre) ;
-- **onglet ⚽ Foot** avec 5 chapitres sur le thème : les maths du foot (classement, terrain, durée d'un match, pourcentages de tirs, maillots, distances, division euclidienne…), le français du foot (accords, récit de match, homophones, champ lexical, compréhension d'un récit de match), *Football in English* (vocabulaire, écoute, scores « two-nil »), le corps du footballeur (muscles, effort, alimentation), le foot autour du monde (continents, histoire du football) ;
-- joueurs et clubs **inventés** (les exercices restent justes quand les vrais joueurs changent de club) ;
-- 2 trophées dédiés : « Sang-froid » (5 tirs au but sur 5) et « Victoire ! » (gagner un match).
 
 **Six types d'exercices**, avec des **figures** (angles, fractions, rectangles, triangles, cercles) et le **pavé numérique** pour les réponses en nombres (virgule ou point acceptés) : QCM, texte à trous (saisie libre avec clavier d'accents, ou liste de mots), remise en ordre, identification (clic sur les mots), vrai/faux avec justification, dictée lue par la synthèse vocale du navigateur.
 

@@ -188,7 +188,7 @@ function viewDashboard(child, data) {
   const bySubject = {};
   days.slice(-7).forEach((d) => Object.entries(log[d]?.subjects || {}).forEach(([k, v]) => { bySubject[k] = (bySubject[k] || 0) + v; }));
   const daily = s.daily || { xp: 0, goal: 60 };
-  const unitName = s.profile?.foot ? 'points' : 'XP';
+  const unitName = 'XP';
 
   mount(app,
     childSwitcher(child),

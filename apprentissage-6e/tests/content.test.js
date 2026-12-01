@@ -98,12 +98,10 @@ if (pp.exercises.length !== 1 || pp.exercises[0].passage !== 'Texte') fail('IA :
 // 6) Missions, code parent, rédaction.
 const { MISSIONS, missionOfWeek } = await import('../public/js/core/missions.js');
 const { sha256 } = await import('../public/js/core/utils.js');
-const { DEFAULT_PIN_HASH } = await import('../public/js/core/state.js');
 const weeks = new Set(Array.from({ length: 30 }, (_, i) => missionOfWeek(`2026-W${String(i + 1).padStart(2, '0')}`).id));
 if (weeks.size < 5) fail('missions : pas assez de variété d’une semaine à l’autre');
 if (!MISSIONS.every((m) => m.target > 0 && typeof m.match === 'function')) fail('missions mal définies');
 if (sha256('') !== 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855') fail('sha256 incorrect');
-if (!/^[0-9a-f]{64}$/.test(DEFAULT_PIN_HASH)) fail('empreinte du code parent invalide');
 const red = postProcess('redaction', { encouragement: 'Bravo', points_forts: ['a', 'b'], a_ameliorer: ['c'], corrections: [{ extrait: 'il mange', correction: 'ils mangent', regle: 'accord' }, { extrait: '' }], conseil: 'x' });
 if (red.feedback.corrections.length !== 1 || red.feedback.encouragement !== 'Bravo') fail('post-traitement rédaction incorrect');
 if (!buildPrompt({ ...sanitizeBody({ mode: 'redaction', topic: 'Un match', text: 'Le match était génial.' }), mode: 'redaction' }).includes('<texte>')) fail('consigne rédaction incorrecte');
@@ -444,16 +442,16 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
 {
   const av = await import('../public/js/content/avatars.js');
   const dir = new URL('../public/img/avatars/', import.meta.url);
-  expect(av.PORTRAIT_KEYS.length >= 45 && new Set(av.PORTRAIT_KEYS).size === av.PORTRAIT_KEYS.length, `avatars : ${av.PORTRAIT_KEYS.length} portraits, clés uniques`);
+  expect(av.PORTRAIT_KEYS.length >= 40 && new Set(av.PORTRAIT_KEYS).size === av.PORTRAIT_KEYS.length, `avatars : ${av.PORTRAIT_KEYS.length} portraits, clés uniques`);
   expect(av.PORTRAIT_KEYS.every((k) => fs.existsSync(new URL(k + '.webp', dir))), 'avatars : chaque portrait a son image');
   const sw = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
   expect(av.PORTRAIT_KEYS.every((k) => sw.includes(`img/avatars/${k}.webp`)), 'avatars : disponibles hors ligne');
   expect(av.sanitizeAvatar('p:renard') === 'p:renard' && av.sanitizeAvatar('p:inconnu') === '🦊' && av.sanitizeAvatar('p:../x') === '🦊' && av.sanitizeAvatar('🐉') === '🐉' && av.sanitizeAvatar('<img src=x>') === '🦊', 'avatars : valeurs inconnues ou dangereuses refusées');
   expect(av.avatarName('p:einstein') === 'Albert Einstein' && av.avatarCollection('p:panda') === 'animaux' && av.avatarCollection('🦊') === 'emoji', 'avatars : nom et collection');
-  st.setProfile({ avatar: 'p:foot-numero10' });
-  expect(st.getState().profile.avatar === 'p:foot-numero10' && st.getState().avatar.base === 'p:foot-numero10', 'avatars : portrait enregistré (profil + avatar affiché)');
+  st.setProfile({ avatar: 'p:panda' });
+  expect(st.getState().profile.avatar === 'p:panda' && st.getState().avatar.base === 'p:panda', 'avatars : portrait enregistré (profil + avatar affiché)');
   st.setProfile({ avatar: 'p:nimporte-quoi' });
-  expect(st.getState().profile.avatar === 'p:foot-numero10', 'avatars : portrait inconnu ignoré');
+  expect(st.getState().profile.avatar === 'p:panda', 'avatars : portrait inconnu ignoré');
   const lb = rw.leaderboard('2026-W49', 2, { name: 'Moi', avatar: 'p:renard', xp: 0 }, 0.5);
   expect(lb.filter((e) => !e.me).every((e) => av.isPortrait(e.avatar)), 'ligue : joueurs simulés avec avatars 3D');
 }

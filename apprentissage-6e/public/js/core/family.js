@@ -59,7 +59,7 @@ export function buildSnapshot(state = getState()) {
   const t = todayKey();
   const log = {};
   for (let i = 29; i >= 0; i--) { const d = addDays(t, -i); if (state.log[d]) log[d] = state.log[d]; }
-  const chapters = allChapters().filter((c) => !c.onlyFoot || state.settings.theme === 'foot').map((c) => {
+  const chapters = allChapters().map((c) => {
     const n = notion(c.id);
     return {
       id: c.id, title: c.title, emoji: c.emoji, subject: c.subject, attempts: n.attempts, correct: n.correct, mastery: Math.round(n.mastery || 0),
@@ -75,7 +75,7 @@ export function buildSnapshot(state = getState()) {
     seq: read().seq || 0,
     sentAt: new Date().toISOString(),
     lastActive: read().lastActive || null,
-    profile: { name: state.profile.name || 'Mon enfant', avatar: state.profile.avatar, foot: state.settings.theme === 'foot', grade: state.profile.grade || '6e' },
+    profile: { name: state.profile.name || 'Mon enfant', avatar: state.profile.avatar, grade: state.profile.grade || '6e' },
     coins: state.coins || 0,
     freezes: state.streak.freezes || 0,
     xp: state.xp,
@@ -84,7 +84,7 @@ export function buildSnapshot(state = getState()) {
     daily: state.daily.date === t ? { xp: state.daily.xp, goal: DAILY_GOAL, reached: !!state.daily.goalReached } : { xp: 0, goal: DAILY_GOAL, reached: false },
     stats: state.stats,
     log, lastLogDay: lastLog,
-    subjects: SUBJECTS.filter((s) => s.id !== 'foot' || state.settings.theme === 'foot').map((s) => ({ id: s.id, name: s.name, emoji: s.emoji })),
+    subjects: SUBJECTS.map((s) => ({ id: s.id, name: s.name, emoji: s.emoji })),
     chapters: chapters.filter((c) => c.attempts > 0 || !c.id.startsWith('ia-')),
     history: state.history.slice(0, 20).map((h) => ({ ...h, title: titles[h.chapterId] || (h.chapterId?.startsWith('__') ? '🔁 Révision' : h.chapterId) })),
     review: state.review.length,

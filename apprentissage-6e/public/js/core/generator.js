@@ -123,13 +123,13 @@ export function oneExercise(chapter, level) {
 }
 
 // --- Défi du jour : 60 secondes, chapitres tirés au sort selon la date (les mêmes toute la journée) ---
-export function dailyChallengeChapters(day, { foot = false, grade = '6e' } = {}) {
+export function dailyChallengeChapters(day, { grade = '6e' } = {}) {
   let h = 0;
   for (const c of day) h = (Math.imul(31, h) + c.charCodeAt(0)) | 0;
   const r = makeRng(h >>> 0);
   const order = gradeOrder(grade);
   // Chapitres de la classe de l'élève ; s'il y en a moins de 3, on complète avec les classes précédentes.
-  const reachable = BUILTIN_CHAPTERS.filter((c) => canChallenge(c) && (!c.onlyFoot || foot) && gradeOrder(c.grade) <= order);
+  const reachable = BUILTIN_CHAPTERS.filter((c) => canChallenge(c) && gradeOrder(c.grade) <= order);
   const current = reachable.filter((c) => (c.grade || '6e') === grade);
   const pool = current.length >= 3 ? current : reachable;
   const worked = pool.filter((c) => notion(c.id).attempts > 0);

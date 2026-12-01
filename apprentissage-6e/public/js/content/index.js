@@ -30,11 +30,6 @@ import gReperes from './histoire-geo/reperes.js';
 import aVocab from './anglais/vocabulaire.js';
 import aGrammaire from './anglais/grammaire.js';
 import aNombres from './anglais/nombres-dates.js';
-import fMaths from './foot/maths-foot.js';
-import fFrancais from './foot/francais-foot.js';
-import fAnglais from './foot/anglais-foot.js';
-import fSciences from './foot/sport-sante.js';
-import fMonde from './foot/foot-monde.js';
 import c5Relatifs from './5e/relatifs.js';
 import c5Calculs from './5e/calculs-triangles.js';
 import c5PasseCompose from './5e/passe-compose.js';
@@ -108,16 +103,6 @@ export const SUBJECTS = [
     color: '#e74c3c',
     domains: ['Vocabulaire', 'Grammaire'],
     chapters: [aVocab, aNombres, aGrammaire, c5Preterit],
-  },
-  {
-    // Matière bonus visible uniquement en « mode foot » (réglage du profil).
-    id: 'foot',
-    name: 'Foot',
-    emoji: '⚽',
-    color: '#1e8e3e',
-    onlyFoot: true,
-    domains: ['Maths du foot', 'Français du foot', 'English football', 'Sciences du sport', 'Le foot dans le monde'],
-    chapters: [fMaths, fFrancais, fAnglais, fSciences, fMonde],
   },
 ];
 
