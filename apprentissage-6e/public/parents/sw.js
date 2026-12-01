@@ -1,4 +1,4 @@
-// Service worker de « Mission 6e · Parents » : l'interface s'ouvre hors ligne (dernières données en cache local).
+// Service worker de « Cap Étude · Parents » : l'interface s'ouvre hors ligne (dernières données en cache local).
 // Les appels à la base (Supabase) ne passent jamais par le cache.
 const VERSION = 'mission6e-parents-v6';
 const ASSETS = [
