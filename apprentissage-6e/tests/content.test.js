@@ -461,5 +461,37 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(lb.filter((e) => !e.me).every((e) => av.isPortrait(e.avatar)), 'ligue : joueurs simulés avec avatars 3D');
 }
 
+// 13. Créateur d'avatar : code compact, diversité des traits, achats en pièces, enregistrement
+{
+  const ab = await import('../public/js/content/avatar-builder.js');
+  const av = await import('../public/js/content/avatars.js');
+  const field = (id) => ab.FIELDS.find((f) => f.id === id);
+  expect(field('skin').options.length >= 12 && field('hair').options.length >= 15 && field('eyes').options.length >= 5 && field('eyeColor').options.length >= 6, 'créateur : grande diversité de traits (teints, coiffures, yeux)');
+  expect(['afro', 'tresses', 'locs', 'macarons', 'nattes-collees', 'long-lisse'].every((h) => field('hair').options.some((o) => o.id === h)) && ['foulard', 'turban'].every((h) => ab.optionCost('headwear', h).price === 0), 'créateur : coiffures variées, foulard et turban gratuits');
+  expect(ab.FIELDS.filter((f) => ['visage'].includes(f.group)).every((f) => f.options.every((o) => !o.price)) && field('skin').options.every((o) => !o.price), 'créateur : traits physiques toujours gratuits');
+  expect(ab.FIELDS.every((f) => f.options.length <= 36), 'créateur : chaque réglage tient dans un caractère base 36');
+  const rnd = makeRng(7);
+  let roundtrip = true;
+  for (let i = 0; i < 300; i++) { const c = ab.randomConfig(rnd); const code = ab.encodeConfig(c); if (!ab.CODE_RE.test(code) || JSON.stringify(ab.decodeConfig(code)) !== JSON.stringify(ab.normalizeConfig(c))) roundtrip = false; }
+  expect(roundtrip, 'créateur : codage/décodage sans perte (300 avatars aléatoires)');
+  expect(ab.decodeConfig('c:<script>') === null && ab.decodeConfig('p:renard') === null && ab.normalizeConfig({ skin: 'xxx', hair: 'afro' }).skin === ab.DEFAULT_CONFIG.skin, 'créateur : codes et options invalides refusés');
+  expect(ab.missingItems(ab.randomConfig(makeRng(3)), []).length === 0, 'créateur : un avatar aléatoire n’utilise que des options gratuites');
+  const code = ab.encodeConfig({ ...ab.DEFAULT_CONFIG, hair: 'locs' });
+  expect(av.sanitizeAvatar(code) === code && av.isPortrait(code) && av.avatarName(code) === 'Mon avatar personnalisé', 'créateur : avatar personnalisé accepté comme avatar du profil');
+  // Achats et enregistrement
+  const g = st.getState();
+  const wanted = { ...ab.DEFAULT_CONFIG, outfit: 'jean', glasses: 'soleil' }; // 80 + 60 pièces, niveau 1
+  g.coins = 100;
+  expect(!st.buyAvatarItems(wanted).ok && g.coins === 100, 'créateur : achat refusé si pièces insuffisantes');
+  expect(!st.saveCustomAvatar(wanted).ok, 'créateur : impossible d’enregistrer des équipements non achetés');
+  g.coins = 200;
+  const r = st.buyAvatarItems(wanted);
+  expect(r.ok && r.spent === 140 && g.coins === 60 && g.inventory.includes('ab-outfit-jean') && g.inventory.includes('ab-glasses-soleil'), 'créateur : achat groupé des équipements');
+  expect(st.saveCustomAvatar(wanted).ok && g.profile.avatar === ab.encodeConfig(wanted) && g.avatar.base === g.profile.avatar && g.avatarConfig.outfit === 'jean', 'créateur : avatar enregistré sur le profil');
+  expect(!st.buyAvatarItems({ ...wanted, headwear: 'couronne' }).ok, 'créateur : objets de haut niveau verrouillés');
+  const lb = rw.leaderboard('2026-W50', 1, { name: 'Moi', avatar: code, xp: 0 }, 0.5);
+  expect(lb.some((e) => !e.me && ab.isCustomRef(e.avatar)), 'ligue : joueurs simulés avec avatars créés');
+}
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);

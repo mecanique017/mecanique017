@@ -6,6 +6,7 @@ import { missionOfWeek, MISSION_REWARD, JERSEYS, AVATAR_UNLOCKS } from './missio
 import { applyActivity, displayedStreak, questBoard, advanceQuests, shopItem, canBuy, settleLeague, leaderboard, MAX_FREEZES } from './rewards.js';
 import { XP, DAILY_GOAL, newBadges, levelInfo, BADGES } from './gamification.js';
 import { sanitizeAvatar } from '../content/avatars.js';
+import { normalizeConfig, encodeConfig, missingItems, isBuilderItem, itemId } from '../content/avatar-builder.js';
 
 const KEY = 'app6e.progression.v1'; // nom de clé historique conservé (le numéro de schéma est DANS les données)
 const BACKUP_KEY = KEY + '.bak';
@@ -56,6 +57,7 @@ function defaults() {
     review: [], // exercices ratés : { sig, chapterId, exercise, date, box, due, fails }
     badges: [],
     customChapters: [], // modules générés par l'IA
+    avatarConfig: null, // avatar personnalisé (créateur d'avatar), ou null
     stats: { answered: 0, correct: 0, secondTry: 0, perfectSeries: 0, series: 0, reviewFixed: 0, perfectDictees: 0, dailyGoals: 0 },
     history: [], // { date, chapterId, score, total, xp }
     records: {}, // chapterId -> meilleur score au défi chronométré
@@ -180,7 +182,8 @@ export function normalizeState(raw) {
   s.coins = Math.round(num(raw.coins, 0, 0, 1e7));
   s.streak.freezes = num(raw.streak?.freezes, 0, 0, MAX_FREEZES);
   s.streak.frozen = arr(raw.streak?.frozen, 30).filter(dateKey);
-  s.inventory = [...new Set(arr(raw.inventory, 300).filter((id) => typeof id === 'string' && shopItem(id)))];
+  s.inventory = [...new Set(arr(raw.inventory, 300).filter((id) => typeof id === 'string' && (shopItem(id) || isBuilderItem(id))))];
+  s.avatarConfig = isObj(raw.avatarConfig) ? normalizeConfig(raw.avatarConfig) : null;
   if (!s.inventory.length) s.inventory = [...d.inventory];
   const eq = isObj(raw.avatar?.equipped) ? raw.avatar.equipped : {};
   s.avatar = { base: sanitizeAvatar(raw.avatar?.base, s.profile.avatar || '🦊'), equipped: {} };
@@ -500,6 +503,31 @@ export function claimQuest(id) {
   return { quest: q, events, freezes: Math.max(0, freezes) + (bonusFreeze ? 1 : 0) };
 }
 export const level = () => levelInfo(state.xp).level;
+
+// --- Créateur d'avatar : achat des équipements avec les pièces, enregistrement sur le profil ---
+/** Achète d'un coup les équipements payants d'une configuration qui ne sont pas encore possédés. */
+export function buyAvatarItems(config) {
+  const missing = missingItems(normalizeConfig(config), state.inventory);
+  if (!missing.length) return { ok: true, spent: 0 };
+  const lvl = level();
+  const locked = missing.find((m) => m.level > lvl);
+  if (locked) return { ok: false, reason: `« ${locked.label} » se débloque au niveau ${locked.level}.` };
+  const total = missing.reduce((a, m) => a + m.price, 0);
+  if (total > state.coins) return { ok: false, reason: `Il te manque ${total - state.coins} pièce${total - state.coins > 1 ? 's' : ''}.` };
+  state.coins -= total;
+  for (const m of missing) state.inventory.push(itemId(m.field, m.option));
+  save();
+  emit({ type: 'shop' });
+  return { ok: true, spent: total };
+}
+/** Enregistre l'avatar personnalisé (tous ses équipements doivent être possédés) et l'utilise comme avatar. */
+export function saveCustomAvatar(config) {
+  const c = normalizeConfig(config);
+  if (missingItems(c, state.inventory).length) return { ok: false, reason: 'Achète d’abord les équipements choisis.' };
+  state.avatarConfig = c;
+  setProfile({ avatar: encodeConfig(c) });
+  return { ok: true };
+}
 /** Achat dans la boutique (avec les pièces gagnées). */
 export function buyItem(id) {
   const item = shopItem(id);

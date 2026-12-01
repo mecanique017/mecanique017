@@ -95,6 +95,19 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
   - à l'**inscription** de l'élève (avatar par défaut déjà attribué) et dans **Mon profil** (`#/profil`) ;
   - côté **Parents**, à la première connexion, dans ⚙️ Réglages ou en touchant l'avatar de l'en-tête. Ce choix est enregistré sur l'appareil.
 
+## 🧑‍🎨 Créateur d'avatar (élèves)
+
+- Page **`#/avatar`**, accessible depuis Mon profil, la boutique et la fenêtre de choix d'avatar.
+- **Traits gratuits et variés**, pour que chaque élève puisse se représenter :
+  - 12 teints, 5 formes de visage, 5 formes d'yeux, 7 couleurs d'yeux, sourcils, nez et bouches variés ;
+  - 17 coiffures : afro, macarons, tresses, locs, nattes collées, crépus, bouclés, lisses, chignon… ;
+  - couleurs de cheveux naturelles, barbes, taches de rousseur, grain de beauté, vitiligo, fossettes ;
+  - **foulard (hijab) et turban gratuits**.
+- **Équipements payants en pièces** (gagnées en révisant), certains réservés à un niveau minimum : tenues (veste en jean, maillot, blouson, blouse de labo, costume, kimono, combinaison spatiale, armure néon, cape), lunettes, couvre-chefs, bijoux, décors, couleurs de cheveux fantaisie. On peut tout essayer avant d'acheter. Le panier affiche le total, et l'achat se fait en une fois au moment d'enregistrer.
+- **Rendu** : `ui/avatar-render.js` dessine un portrait SVG « jeu vidéo » (dégradés, reflets, ombres portées) sans image externe. Il fonctionne hors ligne.
+- **Enregistrement** : la configuration est stockée dans `state.avatarConfig` et l'avatar du profil devient un code compact `c:` suivi de 18 caractères (un par réglage). Ce code suffit à redessiner l'avatar partout : en-tête, ligues, appli Parents. Les achats sont ajoutés à `state.inventory` (`ab-<réglage>-<option>`).
+- Le catalogue est dans `content/avatar-builder.js` (module pur et testé). Pour ajouter une option, l'ajouter **à la fin** de sa liste, pour ne pas changer les codes déjà enregistrés.
+
 ## 🛡️ Architecture v2 : sécurité, résilience, synchronisation
 
 | Domaine | Ce qui est en place | Fichiers |

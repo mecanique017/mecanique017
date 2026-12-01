@@ -1,6 +1,8 @@
 // Application : routeur (#/...), en-tête, et toutes les vues.
 import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
 import { avatarField } from './ui/avatar-picker.js';
+import { viewAvatarCreator } from './ui/avatar-creator.js';
+import { encodeConfig } from './content/avatar-builder.js';
 import { DEFAULT_AVATARS, avatarName } from './content/avatars.js';
 import { SHOP } from './core/rewards.js';
 import { ico, chapterIco, iconPicker, iconGallery, applyIconStyle, ICON_STYLES, iconStyle, iconKey, SUBJECT_ICON } from './ui/icons3d.js';
@@ -122,8 +124,10 @@ function viewProfile() {
       h('p.small.muted', 'Ton avatar s’affiche en haut de l’écran, dans les ligues et dans l’appli de tes parents. Choisis-le, regarde l’aperçu, puis valide.'),
       avatarField({
         value: s.avatar?.base || s.profile.avatar, role: 'eleve', label: 'Avatar actuel', extraEmojis: owned,
+        custom: s.avatarConfig ? encodeConfig(s.avatarConfig) : undefined, creatorHref: '#/avatar',
         onChange: (a) => { setProfile({ avatar: a }); renderHeader(); toast(`Nouvel avatar : ${avatarName(a)} ✅`, 'ok'); },
       })),
+    h('a.card.todo-row.creator-cta', { href: '#/avatar' }, ico('🎨'), h('div', h('strong', '🧑‍🎨 Créateur d’avatar'), h('small.muted', 'Un avatar qui te ressemble : peau, visage, cheveux… et des tenues à acheter avec tes pièces')), h('span.chev', '›')),
     h('a.card.todo-row', { href: '#/boutique/tenue' }, ico('🛍️'), h('div', h('strong', 'Personnaliser dans la boutique'), h('small.muted', 'Tenues (couleur du cadre), accessoires, badges, titres et thèmes')), h('span.chev', '›')));
 }
 
@@ -773,6 +777,7 @@ function routeUnsafe() {
     case 'revoir': return viewReview();
     case 'succes': return viewBadges();
     case 'profil': return viewProfile();
+    case 'avatar': return viewAvatarCreator(app, { onSaved: () => renderHeader() });
     case 'atelier': return viewAtelier();
     case 'parent': return viewParent();
     case 'jeux': {

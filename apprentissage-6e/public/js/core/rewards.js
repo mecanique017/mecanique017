@@ -4,6 +4,7 @@
 // state.js les applique à la progression ; les tests les vérifient dans Node.
 import { makeRng, daysBetween, addDays } from './utils.js';
 import { PORTRAIT_KEYS } from '../content/avatars.js';
+import { encodeConfig, randomConfig } from '../content/avatar-builder.js';
 
 /** @typedef {import('../types').StreakState} StreakState */
 /** @typedef {import('../types').Quest} Quest */
@@ -233,7 +234,7 @@ export function leaderboard(week, tier, me, progress = weekProgress()) {
     const [name] = names.splice(Math.floor(rng() * names.length), 1);
     const target = Math.round(base * (0.35 + rng() * 1.4));
     const pace = 0.75 + rng() * 0.5; // certains finissent vite, d'autres tard
-    bots.push({ id: `bot-${i}`, name: name || `Joueur ${i + 1}`, avatar: AVATARS[Math.floor(rng() * AVATARS.length)] || '🙂', xp: Math.round(target * Math.min(1, progress ** pace)), me: false });
+    bots.push({ id: `bot-${i}`, name: name || `Joueur ${i + 1}`, avatar: i % 2 ? encodeConfig(randomConfig(rng)) : AVATARS[Math.floor(rng() * AVATARS.length)] || '🙂', xp: Math.round(target * Math.min(1, progress ** pace)), me: false });
   }
   return [...bots, { id: 'me', name: me.name || 'Moi', avatar: me.avatar, xp: me.xp, me: true }].sort((a, b) => b.xp - a.xp || (a.me ? -1 : 1));
 }

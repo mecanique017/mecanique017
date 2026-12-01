@@ -5,6 +5,8 @@ import { h } from './dom.js';
 import {
   AVATARS, AVATAR_CATEGORIES, EMOJI_AVATARS, DEFAULT_AVATARS, avatarById, avatarName, avatarCollection, featuredFor, searchAvatars, sanitizeAvatar,
 } from '../content/avatars.js';
+import { decodeConfig } from '../content/avatar-builder.js';
+import { renderAvatar } from './avatar-render.js';
 
 const ROLE_LABEL = { eleve: 'élève', parent: 'parent' };
 
@@ -15,6 +17,8 @@ const ROLE_LABEL = { eleve: 'élève', parent: 'parent' };
  * @param {{ size?: number, lazy?: boolean }} [opts]
  */
 export function avatarVisual(ref, base = '', opts = {}) {
+  const custom = decodeConfig(ref);
+  if (custom) { const s = renderAvatar(custom, { size: opts.size || 96 }); s.classList.add('av-img'); s.setAttribute('aria-hidden', 'true'); return s; }
   const a = avatarById(ref);
   if (!a) return document.createTextNode(ref || '🦊');
   const size = opts.size || 96;
@@ -28,7 +32,7 @@ export function avatarVisual(ref, base = '', opts = {}) {
 /** Bloc d'aperçu : grand avatar rond + nom + catégorie. */
 function previewBlock(ref, base, hint) {
   const a = avatarById(ref);
-  const cat = a ? AVATAR_CATEGORIES.find((c) => c.id === a.category) : null;
+  const cat = a ? AVATAR_CATEGORIES.find((c) => c.id === a.category) : decodeConfig(ref) ? { emoji: '🧑‍🎨', label: 'Créé avec le créateur d’avatar' } : null;
   return h('div.av-preview', { 'aria-live': 'polite' },
     h('span.avatar-jersey.big.has-portrait', { role: 'img', 'aria-label': `Avatar ${avatarName(ref)}` }, avatarVisual(ref, base, { size: 192 })),
     h('div', h('small.muted', hint || 'Aperçu'), h('strong', avatarName(ref)), cat ? h('small.muted', `${cat.emoji} ${cat.label}`) : null));
@@ -36,7 +40,7 @@ function previewBlock(ref, base, hint) {
 
 /**
  * Modale de choix d'avatar. Résout avec l'avatar validé, ou null si l'utilisateur annule.
- * @param {{ value?: string, role?: 'eleve'|'parent', base?: string, extraEmojis?: string[], title?: string }} [opts]
+ * @param {{ value?: string, role?: 'eleve'|'parent', base?: string, extraEmojis?: string[], title?: string, custom?: string, creatorHref?: string }} [opts]
  * @returns {Promise<string|null>}
  */
 export function openAvatarModal(opts = {}) {
@@ -48,6 +52,7 @@ export function openAvatarModal(opts = {}) {
     { id: 'suggestions', label: `Suggestions ${ROLE_LABEL[role]}`, emoji: '⭐', list: () => featuredFor(role).map((a) => `p:${a.id}`) },
     { id: 'tous', label: 'Tous', emoji: '🗂️', list: () => AVATARS.map((a) => `p:${a.id}`) },
     ...AVATAR_CATEGORIES.map((c) => ({ id: c.id, label: c.label, emoji: c.emoji, list: () => AVATARS.filter((a) => a.category === c.id).map((a) => `p:${a.id}`) })),
+    ...(opts.custom ? [{ id: 'perso', label: 'Mon avatar', emoji: '🧑‍🎨', list: () => [opts.custom] }] : []),
     ...(role === 'eleve' ? [{ id: 'emoji', label: 'Emojis', emoji: '😀', list: () => [...new Set([...EMOJI_AVATARS, ...(opts.extraEmojis || [])])] }] : []),
   ];
   // Onglet de départ : les suggestions du rôle, sauf si l'avatar actuel n'y figure pas (on ouvre alors sa catégorie).
@@ -76,7 +81,7 @@ export function openAvatarModal(opts = {}) {
     empty.hidden = ids.length > 0;
     grid.replaceChildren(...ids.map((ref) => {
       const on = ref === current;
-      const portrait = !!avatarById(ref);
+      const portrait = !!avatarById(ref) || !!decodeConfig(ref);
       return h('button.avatar-pick', {
         type: 'button', role: 'radio', 'aria-checked': String(on), 'aria-label': avatarName(ref), title: avatarName(ref), 'data-ref': ref,
         class: `${on ? 'selected' : ''} ${portrait ? 'portrait' : ''}`,
@@ -94,6 +99,7 @@ export function openAvatarModal(opts = {}) {
           h('button.av-close', { type: 'button', 'aria-label': 'Fermer sans changer', onclick: () => close() }, '✕')),
         preview, search, tabBar, empty, grid,
         h('footer.av-modal-foot',
+          opts.creatorHref ? h('a.btn.ghost.av-creator-link', { href: opts.creatorHref, onclick: () => close() }, '🧑‍🎨 Créer le mien') : null,
           h('button.btn.ghost', { type: 'button', onclick: () => close() }, 'Annuler'),
           h('button.btn.primary', { type: 'submit' }, 'Valider cet avatar'))));
     const close = () => {
@@ -114,7 +120,7 @@ export function openAvatarModal(opts = {}) {
 /**
  * Champ « avatar » pour un formulaire : aperçu + bouton « Changer d'avatar » qui ouvre la modale.
  * Un avatar par défaut est attribué d'office (le formulaire est toujours valide).
- * @param {{ value?: string, role?: 'eleve'|'parent', base?: string, extraEmojis?: string[], label?: string, onChange?: (ref: string) => void }} [opts]
+ * @param {{ value?: string, role?: 'eleve'|'parent', base?: string, extraEmojis?: string[], label?: string, custom?: string, creatorHref?: string, onChange?: (ref: string) => void }} [opts]
  * @returns {HTMLElement & { value: string }}
  */
 export function avatarField(opts = {}) {
@@ -126,11 +132,12 @@ export function avatarField(opts = {}) {
     h('button.btn.secondary.av-change', {
       type: 'button',
       onclick: async () => {
-        const picked = await openAvatarModal({ value, role, base: opts.base, extraEmojis: opts.extraEmojis });
+        const picked = await openAvatarModal({ value, role, base: opts.base, extraEmojis: opts.extraEmojis, custom: opts.custom, creatorHref: opts.creatorHref });
         if (picked && picked !== value) { value = picked; render(); opts.onChange?.(value); }
         box.querySelector('.av-change')?.focus();
       },
-    }, '🎨 Changer d’avatar'));
+    }, '🎨 Changer d’avatar'),
+    opts.creatorHref ? h('a.btn.ai.av-creator', { href: opts.creatorHref }, '🧑‍🎨 Créateur d’avatar') : null);
   render();
   Object.defineProperty(box, 'value', { get: () => value });
   return /** @type {HTMLElement & { value: string }} */ (box);
