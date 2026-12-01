@@ -3,6 +3,7 @@
 // boutique d'avatar et ligues hebdomadaires simulées. Fonctions PURES (aucun DOM, aucun stockage) :
 // state.js les applique à la progression ; les tests les vérifient dans Node.
 import { makeRng, daysBetween, addDays } from './utils.js';
+import { PORTRAIT_KEYS } from '../content/avatars.js';
 
 /** @typedef {import('../types').StreakState} StreakState */
 /** @typedef {import('../types').Quest} Quest */
@@ -203,7 +204,8 @@ export function canBuy(who, item) {
 export const TIERS = ['Bronze', 'Argent', 'Or', 'Saphir', 'Rubis', 'Diamant'];
 export const TIER_EMOJI = ['🥉', '🥈', '🥇', '🔷', '♦️', '💎'];
 const NAMES = ['Lina', 'Noé', 'Jade', 'Hugo', 'Inès', 'Malo', 'Chloé', 'Rayan', 'Zoé', 'Adam', 'Léna', 'Sacha', 'Nina', 'Yanis', 'Lou', 'Ethan', 'Mia', 'Nolan', 'Emma', 'Gabriel'];
-const AVATARS = ['🦊', '🐼', '🦉', '🐯', '🐬', '🦄', '🐢', '🐙', '🦁', '🐧', '🚀', '⚽'];
+// Les joueurs simulés ont des avatars 3D (portraits), comme les élèves.
+const AVATARS = PORTRAIT_KEYS.map((k) => `p:${k}`);
 const PROMOTE = 3, RELEGATE = 3, SIZE = 10;
 
 /** Fraction écoulée d'une semaine ISO (lundi 0 h → dimanche 24 h). */

@@ -81,6 +81,17 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 - **Modules IA** : choix de l'icône à la création (ou *Auto* selon la matière), modifiable ensuite depuis la page du module.
 - Pour ajouter une icône : déposer `ma-cle.webp` dans `img/icons3d/`, l'ajouter à `ICONS` (et si besoin à `BY_EMOJI`), puis lancer `npm run sw`.
 
+## 🧑‍🚀 Avatars 3D
+
+- **49 portraits** (192 px, WebP) dans `public/img/avatars/`, disponibles hors ligne, répartis en **7 collections** : Animaux stylés, Héros CAP, Foot, Super-héros, Aventuriers, Grands esprits, Emblèmes. Les avatars emoji restent disponibles.
+- `public/js/content/avatars.js` contient le catalogue (module pur). Un avatar est enregistré comme `p:<clé>` (portrait) ou comme emoji. Toute valeur inconnue est remplacée par 🦊.
+- `public/js/ui/avatar-picker.js` contient l'affichage rond (`avatarVisual`) et le sélecteur par collections.
+- **Où choisir son avatar** :
+  - à l'**inscription** ;
+  - dans **Mon profil** (`#/profil`), accessible en touchant l'avatar sur l'accueil ou depuis Succès.
+- **Où il s'affiche** : l'en-tête, les ligues (les joueurs simulés ont aussi des portraits) et l'appli **Parents**.
+- Le cadre autour du portrait prend la couleur de la **tenue** achetée dans la boutique. Les accessoires se placent par-dessus.
+
 ## 🛡️ Architecture v2 : sécurité, résilience, synchronisation
 
 | Domaine | Ce qui est en place | Fichiers |

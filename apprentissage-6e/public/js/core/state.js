@@ -5,6 +5,7 @@ import { todayKey, daysBetween, signature, isoWeek, addDays } from './utils.js';
 import { missionOfWeek, MISSION_REWARD, JERSEYS, AVATAR_UNLOCKS } from './missions.js';
 import { applyActivity, displayedStreak, questBoard, advanceQuests, shopItem, canBuy, settleLeague, leaderboard, MAX_FREEZES } from './rewards.js';
 import { XP, DAILY_GOAL, newBadges, levelInfo, BADGES } from './gamification.js';
+import { sanitizeAvatar } from '../content/avatars.js';
 
 const KEY = 'app6e.progression.v1'; // nom de clé historique conservé (le numéro de schéma est DANS les données)
 const BACKUP_KEY = KEY + '.bak';
@@ -128,7 +129,7 @@ export function normalizeState(raw) {
   s.version = SCHEMA_VERSION;
   s.profile = { ...d.profile, ...(isObj(raw.profile) ? raw.profile : {}) };
   s.profile.name = str(s.profile.name, 20);
-  s.profile.avatar = str(s.profile.avatar, 8, '🦊');
+  s.profile.avatar = sanitizeAvatar(s.profile.avatar);
   s.profile.club = str(s.profile.club, 30);
   s.profile.jersey = str(s.profile.jersey, 20, 'bleu');
   s.xp = Math.round(num(raw.xp, 0, 0, 1e8));
@@ -184,7 +185,7 @@ export function normalizeState(raw) {
   s.inventory = [...new Set(arr(raw.inventory, 300).filter((id) => typeof id === 'string' && shopItem(id)))];
   if (!s.inventory.length) s.inventory = [...d.inventory];
   const eq = isObj(raw.avatar?.equipped) ? raw.avatar.equipped : {};
-  s.avatar = { base: str(raw.avatar?.base, 8, s.profile.avatar || '🦊'), equipped: {} };
+  s.avatar = { base: sanitizeAvatar(raw.avatar?.base, s.profile.avatar || '🦊'), equipped: {} };
   for (const slot of ['accessoire', 'tenue', 'badge', 'titre', 'theme']) if (typeof eq[slot] === 'string' && s.inventory.includes(eq[slot]) && shopItem(eq[slot])?.category === slot) s.avatar.equipped[slot] = eq[slot];
   s.quests = isObj(raw.quests) && Array.isArray(raw.quests.daily) && Array.isArray(raw.quests.weekly) ? raw.quests : null;
   s.league = { tier: num(raw.league?.tier, 0, 0, 5), week: str(raw.league?.week, 10), ...(raw.league?.lastResult ? { lastResult: str(raw.league.lastResult, 10) } : {}) };
@@ -252,7 +253,13 @@ const listeners = new Set();
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 function emit(event) { listeners.forEach((fn) => { try { fn(state, event); } catch { /* un abonné défaillant n'arrête pas les autres */ } }); }
 
-export function setProfile(p) { state.profile = { ...state.profile, ...p }; save(); emit({ type: 'profile' }); }
+export function setProfile(p) {
+  state.profile = { ...state.profile, ...p };
+  if (p.avatar !== undefined) state.profile.avatar = state.avatar.base = sanitizeAvatar(p.avatar, state.avatar.base || '🦊');
+  save(); emit({ type: 'profile' });
+}
+/** Change l'avatar (portrait « p:… » ou emoji) : profil, avatar affiché et résumé parents. */
+export function setAvatar(id) { setProfile({ avatar: id }); }
 export function setSetting(k, v) { state.settings[k] = v; save(); }
 
 function rollDaily() {

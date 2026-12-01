@@ -5,6 +5,10 @@ import { h, mount, add, toast } from '../js/ui/dom.js';
 import { rpc, cleanCode, prettyCode, linkUrl, isValidCode } from '../js/core/family-api.js';
 import qrcode from '../js/vendor/qrcode.js';
 import { mergeSnapshots } from '../js/core/merge.js';
+import { avatarVisual } from '../js/ui/avatar-picker.js';
+
+/** Avatar de l'enfant : portrait 3D (« p:… ») ou emoji. */
+const kidAvatar = (a) => h('span.kid-av', { 'aria-hidden': 'true' }, avatarVisual(a || '🧒', '../'));
 
 /** Résumé fusionné de tous les appareils de l'enfant (Safari, appli installée, tablette…). */
 const GRADE_LABELS = { '6e': '6e', '5e': '5e', '4e': '4e', '3e': '3e', '2nde': 'Seconde', '1re': 'Première', Tle: 'Terminale' };
@@ -148,7 +152,7 @@ function viewWelcome() {
 
 function childSwitcher(child) {
   return h('nav.kids',
-    db.children.map((c) => h('button.kid', { type: 'button', 'aria-pressed': String(c.code === child.code), onclick: () => { db.current = c.code; persist(); render(); refresh(true); } }, `${c.avatar} ${c.name}`)),
+    db.children.map((c) => h('button.kid', { type: 'button', 'aria-pressed': String(c.code === child.code), onclick: () => { db.current = c.code; persist(); render(); refresh(true); } }, kidAvatar(c.avatar), ` ${c.name}`)),
     h('button.kid.add', { type: 'button', onclick: () => { db.current = '__add'; render(); } }, '＋ Enfant'));
 }
 
@@ -190,7 +194,7 @@ function viewDashboard(child, data) {
     childSwitcher(child),
     h('section.hero.parents-hero',
       h('div',
-        h('h1', `${child.avatar} ${child.name}`),
+        h('h1', kidAvatar(child.avatar), ` ${child.name}`),
         h('p', `${GRADE_LABELS[s.profile?.grade] || ''}${s.profile?.grade ? ' · ' : ''}Niveau ${s.level?.n ?? 1} · ${s.level?.title || ''} · ${s.xp ?? 0} ${unitName}${s.coins != null ? ` · 🪙 ${s.coins}` : ''}`),
         h('p.muted', `🟢 Dernière activité : ${ago(s.lastActive || s.sentAt)} · actualisé ${ago(data.fetchedAt)}`)),
       h('button.btn.secondary', { type: 'button', onclick: () => refresh(false) }, '🔄 Actualiser')),

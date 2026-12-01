@@ -39,3 +39,6 @@ textarea.text { width: 100%; }
 .login-form .text { width: 100%; margin-bottom: 8px; }
 .btn.wide { width: 100%; justify-content: center; }
 details summary { cursor: pointer; font-weight: 700; }
+.kid-av { display: inline-grid; place-items: center; vertical-align: middle; }
+.kid-av .av-img { width: 1.6em; height: 1.6em; border-radius: 50%; object-fit: cover; display: block; box-shadow: 0 0 0 2px var(--surface); }
+h1 .kid-av .av-img { width: 1.4em; height: 1.4em; }
