@@ -1066,3 +1066,6 @@ dialog.av-modal.fallback { position: fixed; inset: 4vh 12px auto; margin: 0 auto
 .labo-step span { flex: 1; font-weight: 700; }
 .labo-formula { font-weight: 800; font-size: 1.1rem; }
 .arcade-end .big-score { margin: 4px 0; }
+/* Figures dans l'arcade : plus compactes, pour garder les réponses visibles pendant le chrono */
+.arcade-q .figure-wrap svg, .tri-zone .figure-wrap svg, .escape-room .figure-wrap svg, .detective-case .figure-wrap svg { max-height: 120px; width: auto; max-width: 100%; }
+.arcade-q .figure-wrap, .tri-zone .figure-wrap { margin: 4px 0; }
