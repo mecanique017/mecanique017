@@ -8,7 +8,7 @@ export type Cycle = 'college' | 'lycee';
 export type Grade = '6e' | '5e' | '4e' | '3e' | '2nde' | '1re' | 'Tle';
 /** Lycée : enseignement commun ou de spécialité. */
 export type Track = 'tronc-commun' | 'specialite';
-export type SubjectId = 'francais' | 'maths' | 'sciences' | 'histoire-geo' | 'anglais' | 'foot' | 'perso';
+export type SubjectId = 'francais' | 'maths' | 'sciences' | 'histoire-geo' | 'anglais' | 'perso';
 
 export interface GradeInfo { id: Grade; cycle: Cycle; label: string; order: number }
 

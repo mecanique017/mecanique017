@@ -1,6 +1,6 @@
 // Service worker de CAP Études : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v35';
+const VERSION = 'mission6e-v36';
 const ASSETS = [
   './',
   './css/styles.css',
@@ -33,14 +33,6 @@ const ASSETS = [
   './img/avatars/etudiant.webp',
   './img/avatars/feu.webp',
   './img/avatars/flash-orange.webp',
-  './img/avatars/foot-arbitre.webp',
-  './img/avatars/foot-attaquante.webp',
-  './img/avatars/foot-capitaine.webp',
-  './img/avatars/foot-coach.webp',
-  './img/avatars/foot-defenseur.webp',
-  './img/avatars/foot-meneuse.webp',
-  './img/avatars/foot-milieu.webp',
-  './img/avatars/foot-numero10.webp',
   './img/avatars/grimoire.webp',
   './img/avatars/heroine-etoile.webp',
   './img/avatars/hibou.webp',
@@ -111,11 +103,6 @@ const ASSETS = [
   './js/content/college/fonctions.js',
   './js/content/college/puissances.js',
   './js/content/college/pythagore.js',
-  './js/content/foot/anglais-foot.js',
-  './js/content/foot/foot-monde.js',
-  './js/content/foot/francais-foot.js',
-  './js/content/foot/maths-foot.js',
-  './js/content/foot/sport-sante.js',
   './js/content/francais/accord-sujet-verbe.js',
   './js/content/francais/accords-gn.js',
   './js/content/francais/classes-grammaticales.js',

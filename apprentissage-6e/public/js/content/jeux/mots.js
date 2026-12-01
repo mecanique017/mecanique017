@@ -68,17 +68,6 @@ export const MOTS = [
   { m: 'Monday', d: 'Lundi, en anglais', s: 'anglais' },
   { m: 'apple', d: 'Pomme, en anglais', s: 'anglais' },
   { m: 'thirteen', d: 'Le nombre 13, en anglais', s: 'anglais' },
-  // Foot
-  { m: 'gardien', d: 'Joueur qui protège le but', s: 'foot' },
-  { m: 'arbitre', d: 'Il fait respecter les règles du match', s: 'foot' },
-  { m: 'penalty', d: 'Tir au but à onze mètres, face au gardien', s: 'foot' },
-  { m: 'corner', d: 'Coup de pied de coin', s: 'foot' },
-  { m: 'crampons', d: 'Chaussures de foot qui accrochent la pelouse', s: 'foot' },
-  { m: 'tribune', d: 'Là où s’assoient les supporters', s: 'foot' },
-  { m: 'pelouse', d: 'Herbe du terrain de football', s: 'foot' },
-  { m: 'goal', d: 'But, en anglais', s: 'foot' },
-  { m: 'referee', d: 'Arbitre, en anglais', s: 'foot' },
-  { m: 'maillot', d: 'Tee-shirt aux couleurs de l’équipe', s: 'foot' },
 ];
 
 export const MATIERES_JEUX = [
@@ -88,7 +77,6 @@ export const MATIERES_JEUX = [
   { id: 'sciences', name: 'Sciences', emoji: '🔬' },
   { id: 'histoire-geo', name: 'Histoire-Géo', emoji: '🏛️' },
   { id: 'anglais', name: 'Anglais', emoji: '🇬🇧' },
-  { id: 'foot', name: 'Foot', emoji: '⚽' },
 ];
 
 /** Mot en majuscules sans accents (pour les grilles et le pendu). */
