@@ -3,6 +3,7 @@ import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
 import { avatarField } from './ui/avatar-picker.js';
 import { viewAvatarCreator } from './ui/avatar-creator.js';
 import { civicCard } from './ui/civisme.js';
+import { viewArcade, viewArcadeGame } from './ui/arcade.js';
 import { encodeConfig } from './content/avatar-builder.js';
 import { DEFAULT_AVATARS, avatarName } from './content/avatars.js';
 import { SHOP } from './core/rewards.js';
@@ -70,7 +71,7 @@ function renderTabbar() {
   mount(tabbar,
     navLink('#/', '🏠', 'Accueil', s.review.length || null, ['#/revoir']),
     navLink('#/matieres', '📚', 'Matières', null, ['#/matiere', '#/chapitre', '#/atelier', '#/redaction']),
-    navLink('#/jeux', '🎮', 'Jeux', null, ['#/vacances']),
+    navLink('#/jeux', '🎮', 'Jeux', null, ['#/vacances', '#/arcade']),
     navLink('#/succes', '🏆', 'Succès', null, ['#/diplome']),
     navLink('#/parent', '👪', 'Parents'));
 }
@@ -222,6 +223,7 @@ function viewHome() {
     due.length || dueErr ? todoRow('#/jouer/__jour', '📅', 'Révision du jour', `${dueErr ? `${dueErr} erreur${dueErr > 1 ? 's' : ''} à retravailler` : ''}${dueErr && due.length ? ' + ' : ''}${due.length ? `${due.length} chapitre${due.length > 1 ? 's' : ''} à revoir` : ''} · 5 min`) : null,
     todoRow('#/jouer/__defi', chal.rewarded ? '✅' : '⚡', 'Défi du jour (60 s)', chal.plays ? `Ton meilleur score aujourd’hui : ${chal.best}${chal.rewarded ? ' · bonus gagné' : ` · ${DAILY_CHALLENGE.rewardScore} bonnes réponses pour le bonus`}` : `Les mêmes questions pour tout le monde aujourd’hui · +${DAILY_CHALLENGE.reward} XP`),
     s.review.length ? todoRow('#/revoir', '🔁', `Corriger mes erreurs (${s.review.length})`, 'Refais les exercices ratés') : null,
+    todoRow('#/arcade', '🕹️', 'Arcade des matières', gradeInfo(s.profile.grade).cycle === 'lycee' ? 'Escape game, détective de l’erreur, labo des courbes' : 'Quiz éclair et tri express dans toutes les matières'),
     todoRow('#/matieres', w.done ? '✅' : w.mission.emoji, 'Mission de la semaine', w.done ? 'Accomplie, bravo !' : w.mission.text,
       w.done ? null : h('div.mbar.thin', h('i', { style: { width: Math.round((w.progress / w.mission.target) * 100) + '%' } }))),
   ].filter(Boolean);
@@ -786,6 +788,7 @@ function routeUnsafe() {
     case 'avatar': return viewAvatarCreator(app, { onSaved: () => renderHeader() });
     case 'atelier': return viewAtelier();
     case 'parent': return viewParent();
+    case 'arcade': return parts[1] ? viewArcadeGame(app, parts[1]) : viewArcade(app);
     case 'jeux': {
       const g = parts[1];
       if (g === 'pendu') return viewPendu(app);

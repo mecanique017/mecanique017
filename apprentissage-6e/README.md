@@ -122,6 +122,28 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 - **Avatar 3D** (`public/js/ui/avatar3d.js`) : point d'entrée unique avec des moteurs de rendu enregistrables. Le moteur SVG actuel ajoute un relief interactif (inclinaison et reflet). Les emplacements des futurs modèles `.glb` sont décrits dans `public/assets/avatar3d/manifest.json` et son README.
 - **Données sobres** : sont enregistrés le prénom ou un pseudo, la classe, l'avatar (code compact), les pièces, l'inventaire, la progression et les identifiants des modules validés. Rien d'autre : pas de nom de famille, d'adresse, de photo, de date de naissance, ni de texte libre en Civisme. Tout reste sur l'appareil. Seul un résumé de progression est envoyé à l'appli Parents si elle est reliée. Le détail est affiché à l'élève dans « Mon profil → Mes données ».
 
+## 🕹️ Arcade des matières (mini-jeux, de la 6e à la Terminale)
+
+- Accessible depuis l'**onglet Jeux** (carte en tête), l'**accueil** (« Arcade des matières ») et l'adresse `#/arcade`. On peut filtrer par matière ou jouer à toutes. Les jeux s'appuient sur les générateurs d'exercices de **toutes les matières**, Civisme compris.
+- **Collège** (formats dynamiques) :
+  - ⚡ **Quiz éclair** : 60 s, combos ×2 et ×3 ;
+  - 🗂️ **Tri express** : vrai/faux et « dans la catégorie ou non », une erreur coûte 3 s.
+- **Lycée** (problèmes et analyse) :
+  - 🔐 **Escape game** : 3 salles de plus en plus difficiles, 3 vies, tous les types d'exercices ;
+  - 🔎 **Détective de l'erreur** : juger la réponse d'un élève, puis la corriger ;
+  - 📈 **Labo des courbes** : simulation sur la forme canonique a(x − α)² + β.
+- Tous les jeux restent ouverts à tous. Ceux de son cycle sont mis en avant.
+- **Difficulté adaptative** :
+  - le niveau de départ dépend de la maîtrise des chapitres joués (au moins 2 au lycée pour les jeux d'analyse) ;
+  - en cours de partie, le niveau monte ou descend selon les réponses (`core/adaptive.js`) ;
+  - les chapitres sont pris dans la classe de l'élève et les deux précédentes, avec une priorité à sa classe.
+- **Suivi de progression** : chaque réponse passe par `recordAnswer(…, source: 'arcade')` (maîtrise, « À revoir », journal, résumé parents).
+- **Récompenses** : à la fin de la partie, des **pièces** (plafonnées par partie, bonus de niveau), de l'XP, des records et **6 badges** : Réflexe éclair, Maître du tri, Évadé du labo, Fin limier, As des courbes, Pilier de l'arcade.
+- **Code** :
+  - `core/arcade.js` (pur et testé) : catalogue, sélection des chapitres, niveau de départ, récompenses, paraboles ;
+  - `ui/arcade.js` : les écrans ;
+  - `state.finishArcade` : fin de partie.
+
 ## 🛡️ Architecture v2 : sécurité, résilience, synchronisation
 
 | Domaine | Ce qui est en place | Fichiers |

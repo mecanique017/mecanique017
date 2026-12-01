@@ -38,6 +38,8 @@ const back = () => h('a.back', { href: '#/jeux' }, '← Tous les jeux');
 // ---------------------------------------------------------------------------------------------
 export function viewJeux(app) {
   mount(app,
+    h('a.card.arcade-cta', { href: '#/arcade' }, h('span.arcade-cta-emoji', '🕹️'),
+      h('div', h('strong', 'Arcade des matières'), h('p.muted', 'Quiz éclair, tri express, escape game, détective de l’erreur, labo des courbes : toutes les matières, de la 6e à la Terminale. Difficulté adaptée, pièces et badges à gagner !')), h('span.chev', '›')),
     h('section.card', h('h1', '🎮 Jeux'), h('p.muted', 'Des jeux pour réviser autrement. Chaque partie rapporte des points !'),
       h('div.grid.games', JEUX.map((j) => h('a.chapter.game', { href: `#/jeux/${j.id}`, style: { '--c': '#6c5ce7' } },
         ico(j.emoji), h('div', h('h3', j.title), h('p.muted', j.desc), record('jeu:' + j.id) ? h('small', `🏅 Record : ${record('jeu:' + j.id)}`) : null))))),
