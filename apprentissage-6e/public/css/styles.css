@@ -998,3 +998,18 @@ dialog.av-modal.fallback { position: fixed; inset: 4vh 12px auto; margin: 0 auto
 .ac-swatch .ac-price { top: -8px; right: -10px; }
 .ac-option:focus-visible, .ac-swatch:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .av-field .av-creator { white-space: nowrap; }
+
+/* ─── Civisme : distinctions et aide ────────────────────────────────────── */
+.civic-badges { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.civic-badges li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); }
+.civic-badges li.locked { opacity: .7; }
+.civic-badges li .emoji { font-size: 1.6rem; }
+.civic-badges strong { display: block; }
+.civic-help { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border-left: 4px solid #0e7c86; background: color-mix(in srgb, #0e7c86 8%, var(--surface)); font-size: .92rem; }
+.ac-price.earned { background: #d9f5ef; color: #0e7c86; }
+/* Avatar « 3D » : relief interactif (inclinaison + reflet), désactivé si mouvement réduit */
+.av3d { perspective: 700px; display: grid; place-items: center; touch-action: pan-y; }
+.av3d-card { position: relative; border-radius: 50%; transform-style: preserve-3d; transition: transform .18s ease-out; }
+.av3d-glare { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: soft-light; }
+.ac-preview .av3d-card svg { width: min(240px, 70vw); height: auto; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 14px 34px rgb(0 0 0 / .22), 0 0 0 6px var(--surface-2); }
+@media (max-width: 859px) { .ac-preview .av3d-card svg { width: 170px; } }

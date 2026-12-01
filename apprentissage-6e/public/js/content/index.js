@@ -45,6 +45,7 @@ import l1Derivation from './lycee/derivation.js';
 import l1Suites from './lycee/suites.js';
 import ltLimites from './lycee/limites.js';
 import { META } from './graph-meta.js';
+import { CIVISME_SUBJECT } from './civisme/index.js';
 
 // --- Niveaux scolaires (collège → lycée) -----------------------------------------------
 export const GRADES = [
@@ -104,6 +105,8 @@ export const SUBJECTS = [
     domains: ['Vocabulaire', 'Grammaire'],
     chapters: [aVocab, aNombres, aGrammaire, c5Preterit],
   },
+  // Civisme : vivre ensemble, valeurs de la République, respect de la diversité, relations, citoyenneté numérique.
+  CIVISME_SUBJECT,
 ];
 
 // Les chapitres de français n'ont pas de subjectName : on le complète.

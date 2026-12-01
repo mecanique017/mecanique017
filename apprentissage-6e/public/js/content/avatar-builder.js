@@ -68,13 +68,21 @@ export const FIELDS = [
     ['casquette-envers', 'Casquette à l’envers', 80], ['bonnet', 'Bonnet', 70], ['casque-audio', 'Casque audio', 150, 2], ['couronne', 'Couronne', 400, 5],
   ]) },
   { id: 'earrings', label: 'Boucles d’oreilles', group: 'accessoires', options: opts([['aucunes', 'Aucunes'], ['perles', 'Perles', 40], ['creoles', 'Créoles dorées', 90], ['diamants', 'Clous diamant', 200, 3]]) },
-  { id: 'neck', label: 'Cou', group: 'accessoires', options: opts([['aucun', 'Rien'], ['chaine', 'Chaîne dorée', 120, 2], ['echarpe', 'Écharpe', 70], ['medaille', 'Médaille d’or', 250, 4]]) },
+  { id: 'neck', label: 'Cou', group: 'accessoires', options: opts([['aucun', 'Rien'], ['chaine', 'Chaîne dorée', 120, 2], ['echarpe', 'Écharpe', 70], ['medaille', 'Médaille d’or', 250, 4], ['ruban', 'Ruban du respect']]) },
   { id: 'background', label: 'Décor', group: 'decor', options: opts([
     ['ciel', 'Ciel'], ['menthe', 'Menthe'], ['lavande', 'Lavande'], ['coucher', 'Coucher de soleil', 60], ['neon', 'Néon', 120, 2],
-    ['espace', 'Espace', 200, 3], ['or', 'Or', 400, 5],
+    ['espace', 'Espace', 200, 3], ['or', 'Or', 400, 5], ['fresque', 'Fresque du vivre-ensemble'],
   ]) },
 ];
 // Le foulard et le turban sont gratuits : ce sont des choix personnels, pas des récompenses.
+
+/** Objets de DISTINCTION : impossibles à acheter, débloqués par un badge (matière Civisme). */
+export const BADGE_ITEMS = { 'neck:ruban': 'civisme-mediateur', 'background:fresque': 'civisme-ambassadeur' };
+for (const [k, badge] of Object.entries(BADGE_ITEMS)) {
+  const [field, option] = k.split(':');
+  const o = FIELDS.find((f) => f.id === field)?.options.find((x) => x.id === option);
+  if (o) o.badge = badge;
+}
 
 export const GROUPS = [
   { id: 'visage', label: 'Visage', emoji: '🙂' }, { id: 'cheveux', label: 'Cheveux', emoji: '💇' },
@@ -102,18 +110,20 @@ function priced(id) {
   const o = m && fieldById(m[1])?.options.find((x) => x.id === m[2]);
   return o && (o.price || 0) > 0 ? o : null;
 }
-/** Prix et niveau d'une option. @param {string} field @param {string} option */
+/** Prix, niveau et distinction requise d'une option. @param {string} field @param {string} option */
 export function optionCost(field, option) {
   const o = fieldById(field)?.options.find((x) => x.id === option);
-  return { price: o?.price || 0, level: o?.level || 1 };
+  return { price: o?.price || 0, level: o?.level || 1, badge: /** @type {string|undefined} */ (o?.badge) };
 }
-/** L'option est-elle utilisable (gratuite ou achetée) ? */
-export function isOwned(field, option, inventory = /** @type {string[]} */ ([])) {
-  return optionCost(field, option).price === 0 || inventory.includes(itemId(field, option));
+/** L'option est-elle utilisable (gratuite, achetée, ou débloquée par sa distinction) ? */
+export function isOwned(field, option, inventory = /** @type {string[]} */ ([]), badges = /** @type {string[]} */ ([])) {
+  const c = optionCost(field, option);
+  if (c.badge) return badges.includes(c.badge);
+  return c.price === 0 || inventory.includes(itemId(field, option));
 }
-/** Équipements payants d'une configuration qui ne sont pas encore achetés. */
-export function missingItems(config, inventory = /** @type {string[]} */ ([])) {
-  return FIELDS.filter((f) => !isOwned(f.id, config[f.id], inventory)).map((f) => ({ field: f.id, option: config[f.id], ...optionCost(f.id, config[f.id]), label: f.options.find((o) => o.id === config[f.id])?.label || '' }));
+/** Éléments d'une configuration pas encore utilisables (à acheter, ou à débloquer par une distinction). */
+export function missingItems(config, inventory = /** @type {string[]} */ ([]), badges = /** @type {string[]} */ ([])) {
+  return FIELDS.filter((f) => !isOwned(f.id, config[f.id], inventory, badges)).map((f) => ({ field: f.id, option: config[f.id], ...optionCost(f.id, config[f.id]), label: f.options.find((o) => o.id === config[f.id])?.label || '' }));
 }
 
 /** Configuration valide : options inconnues → valeur par défaut. @param {unknown} raw @returns {AvatarConfig} */
@@ -145,7 +155,7 @@ export const colorOf = (field, option) => /** @type {string} */ (fieldById(field
  */
 export function randomConfig(rand = Math.random) {
   return Object.fromEntries(FIELDS.map((f) => {
-    let free = f.options.filter((o) => !o.price);
+    let free = f.options.filter((o) => !o.price && !o.badge);
     if (f.id === 'headwear' || f.id === 'marks') free = rand() < 0.7 ? free.slice(0, 1) : free; // la plupart du temps : rien
     if (f.id === 'facial') free = rand() < 0.75 ? free.slice(0, 1) : free;
     return [f.id, free[Math.floor(rand() * free.length)].id];

@@ -55,7 +55,7 @@ function background(id, kind, defs) {
   const g = el('g');
   const bgs = {
     ciel: [[0, '#9fd8ff'], [1, '#3f7be0']], menthe: [[0, '#a8f5d6'], [1, '#22a982']], lavande: [[0, '#e2d3ff'], [1, '#7b5ce6']],
-    coucher: [[0, '#ffd27a'], [0.55, '#ff6f61'], [1, '#6c3ac9']], neon: [[0, '#1a0f3d'], [1, '#07071a']], espace: [[0, '#16205a'], [1, '#04061a']], or: [[0, '#fff1b8'], [1, '#d39a12']],
+    coucher: [[0, '#ffd27a'], [0.55, '#ff6f61'], [1, '#6c3ac9']], fresque: [[0, '#fff6e5'], [1, '#ffd3a1']], neon: [[0, '#1a0f3d'], [1, '#07071a']], espace: [[0, '#16205a'], [1, '#04061a']], or: [[0, '#fff1b8'], [1, '#d39a12']],
   };
   defs.append(lin(bgs[kind] || bgs.ciel));
   g.append(el('rect', { width: 200, height: 200, fill: `url(#${id})` }));
@@ -71,6 +71,14 @@ function background(id, kind, defs) {
   if (kind === 'or') for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     g.append(el('path', { d: `M100,90 L${100 + Math.cos(a) * 160},${90 + Math.sin(a) * 160} L${100 + Math.cos(a + 0.18) * 160},${90 + Math.sin(a + 0.18) * 160}Z`, fill: '#fff', opacity: 0.18 }));
+  }
+  if (kind === 'fresque') { // fresque du vivre-ensemble : des silhouettes de toutes les couleurs, côte à côte
+    const cols = ['#e4559a', '#2c5fd6', '#f2b705', '#2f9e62', '#f07a24', '#7a4fd6', '#1aa6b7', '#d63a3a'];
+    cols.forEach((col, i) => {
+      const x = 8 + i * 26, y = 118 + (i % 2) * 10;
+      g.append(el('circle', { cx: x + 10, cy: y, r: 9, fill: col, opacity: 0.55 }), el('path', { d: `M${x},${y + 40} Q${x},${y + 12} ${x + 10},${y + 12} Q${x + 20},${y + 12} ${x + 20},${y + 40}Z`, fill: col, opacity: 0.5 }));
+    });
+    for (let i = 0; i < 14; i++) g.append(el('circle', { cx: (i * 37) % 200, cy: 12 + ((i * 53) % 90), r: 2 + (i % 3), fill: cols[i % cols.length], opacity: 0.45 }));
   }
   if (kind === 'coucher') g.append(el('circle', { cx: 100, cy: 165, r: 40, fill: '#ffe08a', opacity: 0.5 }));
   return g;
@@ -412,6 +420,10 @@ function neckAcc(kind, outfit, ids) {
   const g = el('g');
   if (kind === 'chaine') g.append(el('path', { d: 'M84,148 Q100,176 116,148', stroke: '#e1b12c', 'stroke-width': 2, fill: 'none', 'stroke-dasharray': '3 1.5' }));
   if (kind === 'echarpe') g.append(el('path', { d: 'M78,142 Q100,160 122,142 L126,156 Q100,174 74,156Z', fill: mix(outfit, '#ffffff', 0.35) }), el('path', { d: 'M108,160 L116,196 L104,196 L100,164Z', fill: mix(outfit, '#ffffff', 0.25) }));
+  if (kind === 'ruban') { // ruban du respect (distinction de Civisme)
+    g.append(el('path', { d: 'M126,160 C116,150 122,140 128,146 C134,140 140,150 130,160 L138,178 L132,178 L128,168 L124,178 L118,178Z', fill: `url(#${ids.gold})`, stroke: '#0e7c86', 'stroke-width': 1.6 }));
+    g.append(el('circle', { cx: 128, cy: 151, r: 2.2, fill: '#0e7c86' }));
+  }
   if (kind === 'medaille') g.append(el('path', { d: 'M86,147 L100,172 L114,147', stroke: '#2f6bff', 'stroke-width': 5, fill: 'none' }), el('circle', { cx: 100, cy: 178, r: 8, fill: `url(#${ids.gold})`, stroke: '#a8740a' }), el('text', { x: 100, y: 181.5, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 900, fill: '#7a5205', 'font-family': 'system-ui, sans-serif' }, document.createTextNode('1')));
   return g;
 }

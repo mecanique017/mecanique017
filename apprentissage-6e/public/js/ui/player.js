@@ -452,9 +452,10 @@ export function runSeries(root, opts) {
       diploma = { chapterId: chapter.id, title: chapter.title, subject: chapter.subjectName || '', score: good, total: exam.total, mention: good === exam.total ? 'Très bien' : good >= exam.total - 1 ? 'Bien' : 'Assez bien' };
       addDiploma(diploma);
     }
-    const { bonus, events, badges: rawBadges, isRecord, best } = finishSeries({ chapterId: chapter.id, subject: chapter.subject, mode: opts.mode || (exam ? 'brevet' : 'series'), score: timed ? good : firstTry, total: results.length, timed: !!timed });
+    const { bonus, events, badges: rawBadges, isRecord, best, validation } = finishSeries({ chapterId: chapter.id, subject: chapter.subject, mode: opts.mode || (exam ? 'brevet' : 'series'), score: timed ? good : firstTry, total: results.length, timed: !!timed });
     const badges = rawBadges.map(badgeView);
-    const banners = () => allEvents.map((e) => e.type === 'level-up' ? h('div.banner.level', `⬆️ Niveau ${e.level} atteint !`) : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null);
+    const validationBanner = validation?.validated ? h('div.banner.goal', validation.firstValidation ? `🏅 Module validé ! +${validation.coins} pièces` : `✅ Module encore validé : +${validation.coins} pièces`) : null;
+    const banners = () => [validationBanner, ...allEvents.map((e) => e.type === 'level-up' ? h('div.banner.level', `⬆️ Niveau ${e.level} atteint !`) : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null)];
     const badgeBox = () => (badges.length ? h('div.new-badges', h('h3', 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', ico(b.emoji), h('strong', b.name), h('small', b.desc)))) : null);
     // Défi entre amis : comparaison et bouton de partage.
     const friendBox = () => (opts.friend ? h('div.banner.friend', good > opts.friend.score ? `🏆 Tu as battu ${opts.friend.name} (${opts.friend.score}) !` : good === opts.friend.score ? `🤝 Égalité avec ${opts.friend.name} (${opts.friend.score}) !` : `💪 ${opts.friend.name} a fait ${opts.friend.score}. Encore un essai pour le battre ?`) : null);

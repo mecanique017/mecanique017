@@ -2,6 +2,7 @@
 import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
 import { avatarField } from './ui/avatar-picker.js';
 import { viewAvatarCreator } from './ui/avatar-creator.js';
+import { civicCard } from './ui/civisme.js';
 import { encodeConfig } from './content/avatar-builder.js';
 import { DEFAULT_AVATARS, avatarName } from './content/avatars.js';
 import { SHOP } from './core/rewards.js';
@@ -106,7 +107,7 @@ function loading(message) {
 /** ✏️ Mon profil : prénom et avatar (portraits 3D ou emojis), modifiables à tout moment. */
 function viewProfile() {
   const s = getState();
-  const name = h('input.text', { type: 'text', maxlength: 20, value: s.profile.name, 'aria-label': 'Ton prénom' });
+  const name = h('input.text', { type: 'text', maxlength: 20, value: s.profile.name, 'aria-label': 'Ton prénom ou pseudo', autocomplete: 'off' });
   const owned = SHOP.filter((it) => it.category === 'avatar' && s.inventory.includes(it.id)).map((it) => it.visual);
   const saveName = () => {
     const v = name.value.trim();
@@ -128,6 +129,10 @@ function viewProfile() {
         onChange: (a) => { setProfile({ avatar: a }); renderHeader(); toast(`Nouvel avatar : ${avatarName(a)} ✅`, 'ok'); },
       })),
     h('a.card.todo-row.creator-cta', { href: '#/avatar' }, ico('🎨'), h('div', h('strong', '🧑‍🎨 Créateur d’avatar'), h('small.muted', 'Un avatar qui te ressemble : peau, visage, cheveux… et des tenues à acheter avec tes pièces')), h('span.chev', '›')),
+    h('section.card.privacy-note',
+      h('h2', '🔒 Mes données'),
+      h('p.small', 'CAP Études enregistre seulement : ton prénom (ou un pseudo), ta classe, ton avatar, tes pièces et tes objets, ta progression. Jamais de nom de famille, d’adresse, de photo, de date de naissance ni de message libre en Civisme.'),
+      h('p.small.muted', 'Tout reste sur cet appareil. Si tes parents relient leur appli, seul un résumé de ta progression leur est envoyé. Les pièces sont virtuelles : elles ne s’achètent pas et ne s’échangent pas.')),
     h('a.card.todo-row', { href: '#/boutique/tenue' }, ico('🛍️'), h('div', h('strong', 'Personnaliser dans la boutique'), h('small.muted', 'Tenues (couleur du cadre), accessoires, badges, titres et thèmes')), h('span.chev', '›')));
 }
 
@@ -295,6 +300,7 @@ function viewSubject(id) {
     sug.chapter ? h('a.card.start-card.slim', { href: `#/chapitre/${sug.chapter.id}`, style: { '--c': sug.chapter.color } },
       h('small', `▶️ Conseillé · ${sug.reason}`), h('strong', `${sug.chapter.emoji} ${sug.chapter.title}`)) : null,
     t.id !== 'perso' ? h('div.subject-links', h('a.btn.ghost.small-btn', { href: `#/graphe/${t.id}` }, '🗺️ Carte des notions')) : null,
+    t.id === 'civisme' ? civicCard() : null,
     mine.length ? h('div', t.id === 'perso' ? null : h('h2.grade-title', `🎒 Ma classe : ${gradeInfo(getState().profile.grade).label}`), ...byDomain(mine))
       : t.id === 'perso' ? null : h('p.muted', `Pas encore de chapitre de ${t.name} pour ta classe : révise les années précédentes ci-dessous, d’autres chapitres arrivent bientôt.`),
     before.length ? h('details.grade-group', { open: !mine.length || undefined }, h('summary', `🔁 Révisions des classes précédentes (${gradesIn(before)})`), ...byDomain(before)) : null,

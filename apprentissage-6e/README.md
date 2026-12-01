@@ -108,6 +108,20 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 - **Enregistrement** : la configuration est stockée dans `state.avatarConfig` et l'avatar du profil devient un code compact `c:` suivi de 18 caractères (un par réglage). Ce code suffit à redessiner l'avatar partout : en-tête, ligues, appli Parents. Les achats sont ajoutés à `state.inventory` (`ab-<réglage>-<option>`).
 - Le catalogue est dans `content/avatar-builder.js` (module pur et testé). Pour ajouter une option, l'ajouter **à la fin** de sa liste, pour ne pas changer les codes déjà enregistrés.
 
+## 🤝 Civisme, jetons et distinctions
+
+- **Matière Civisme** (`public/js/content/civisme/`) : 6 modules répartis de la 6e à la 3e. Chacun propose une leçon, des mises en situation réalistes et bienveillantes (`situation.js`), des vrai/faux justifiés, des remises en ordre et des tris.
+  1. Les règles de l'école (règlement intérieur, droits et devoirs, réparation)
+  2. Les valeurs de la République (devise, symboles, laïcité, neutralité, respect mutuel)
+  3. Respecter les différences (préjugés, humour ou moquerie, discriminations, Défenseur des droits)
+  4. Non au harcèlement (témoins, bons réflexes, **3018**, **119**)
+  5. Bien vivre avec les autres (adultes, camarades, messages en « je », médiation)
+  6. Citoyen numérique (droit à l'image, données personnelles, vérifier une information)
+- **Jetons** (`public/js/core/wallet.js`, module pur) : toutes les règles de gain sont réunies dans `COIN_RULES`. Un module de Civisme est validé avec **80 %** de réussite sur au moins 5 questions : **+25** pièces la première fois, +5 ensuite. Chaque mise en situation réussie du premier coup rapporte **+3**. **Aucun argent réel, aucun achat intégré, aucun échange entre élèves.**
+- **Distinctions** (badges) : *Citoyen en herbe*, *Bons réflexes*, *Médiateur* et *Ambassadeur du respect*. Les deux dernières débloquent des objets d'avatar **qui ne s'achètent pas** : le *Ruban du respect* et le décor *Fresque du vivre-ensemble* (`BADGE_ITEMS` dans `avatar-builder.js`).
+- **Avatar 3D** (`public/js/ui/avatar3d.js`) : point d'entrée unique avec des moteurs de rendu enregistrables. Le moteur SVG actuel ajoute un relief interactif (inclinaison et reflet). Les emplacements des futurs modèles `.glb` sont décrits dans `public/assets/avatar3d/manifest.json` et son README.
+- **Données sobres** : sont enregistrés le prénom ou un pseudo, la classe, l'avatar (code compact), les pièces, l'inventaire, la progression et les identifiants des modules validés. Rien d'autre : pas de nom de famille, d'adresse, de photo, de date de naissance, ni de texte libre en Civisme. Tout reste sur l'appareil. Seul un résumé de progression est envoyé à l'appli Parents si elle est reliée. Le détail est affiché à l'élève dans « Mon profil → Mes données ».
+
 ## 🛡️ Architecture v2 : sécurité, résilience, synchronisation
 
 | Domaine | Ce qui est en place | Fichiers |

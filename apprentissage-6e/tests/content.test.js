@@ -493,5 +493,49 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(lb.some((e) => !e.me && ab.isCustomRef(e.avatar)), 'ligue : joueurs simulés avec avatars créés');
 }
 
+// 14. Civisme, jetons et distinctions
+{
+  const civ = await import('../public/js/content/civisme/index.js');
+  const wallet = await import('../public/js/core/wallet.js');
+  const ab = await import('../public/js/content/avatar-builder.js');
+  const gam = await import('../public/js/core/gamification.js');
+  const { SUBJECTS } = await import('../public/js/content/index.js');
+  expect(SUBJECTS.some((x) => x.id === 'civisme' && x.chapters.length === 6) && civ.CIVISME_IDS.length === gam.CIVIC_TOTAL, 'civisme : matière et 6 modules');
+  const themes = civ.CIVISME_CHAPTERS.map((c) => c.domain);
+  expect(['Vivre ensemble', 'Valeurs de la République', 'Respect et diversité', 'Relations et communication'].every((d) => themes.includes(d)), 'civisme : les 4 thèmes demandés sont couverts');
+  let situations = 0;
+  for (const c of civ.CIVISME_CHAPTERS) {
+    const r = makeRng(11);
+    for (let i = 0; i < 200; i++) { const ex = c.generators[Math.floor(r() * c.generators.length)](r, 3); if (ex.notion === 'Mise en situation') situations++; }
+    expect(c.lesson.rules.length >= 3 && c.lesson.pitfalls.length >= 2, `civisme : leçon complète (${c.id})`);
+  }
+  expect(situations > 100, 'civisme : des mises en situation dans chaque module');
+  const allText = JSON.stringify(civ.CIVISME_CHAPTERS.map((c) => c.lesson));
+  expect(allText.includes('3018') && allText.includes('119') && allText.includes('adulte de confiance'), 'civisme : ressources d’aide (3018, 119, adulte de confiance)');
+  // Règles de gains
+  expect(wallet.isModuleValidated(4, 5) && !wallet.isModuleValidated(3, 5) && !wallet.isModuleValidated(2, 2), 'jetons : validation à 80 % sur au moins 5 questions');
+  const r1 = wallet.seriesReward({ score: 5, total: 5, validates: true });
+  const r2 = wallet.seriesReward({ score: 5, total: 5, validates: true, alreadyValidated: true });
+  expect(r1.coins === 15 + 25 && r1.firstValidation && r2.coins === 15 + 5 && !r2.firstValidation && wallet.seriesReward({ score: 9, total: 10, timed: true }).coins === 0, 'jetons : récompenses de validation de module');
+  // Parcours : réussir des modules de Civisme → pièces, distinctions, objet d'avatar débloqué
+  const g = st.getState();
+  g.badges = g.badges.filter((b) => !b.startsWith('civisme')); g.validatedModules = [];
+  const coins0 = g.coins;
+  const res = st.finishSeries({ chapterId: 'civ-regles', subject: 'civisme', score: 8, total: 10 });
+  expect(res.validation.firstValidation && g.coins === coins0 + 5 + 25 && g.validatedModules.includes('civ-regles') && g.badges.includes('civisme-premier'), 'civisme : module validé → pièces et distinction « Citoyen en herbe »');
+  const res2 = st.finishSeries({ chapterId: 'civ-regles', subject: 'civisme', score: 8, total: 10 });
+  expect(res2.validation.validated && !res2.validation.firstValidation && g.validatedModules.length === 1, 'civisme : revalidation sans doublon');
+  expect(!st.finishSeries({ chapterId: 'math-calcul', subject: 'maths', score: 10, total: 10 }).validation.validated, 'jetons : la validation de module concerne le Civisme');
+  const withRibbon = { ...ab.DEFAULT_CONFIG, neck: 'ruban' };
+  expect(!st.buyAvatarItems(withRibbon).ok && !st.saveCustomAvatar(withRibbon).ok, 'distinctions : le ruban ne s’achète pas');
+  for (const id of ['civ-valeurs', 'civ-diversite']) st.finishSeries({ chapterId: id, subject: 'civisme', score: 5, total: 5 });
+  expect(g.badges.includes('civisme-mediateur') && st.saveCustomAvatar(withRibbon).ok, 'distinctions : « Médiateur » débloque le ruban du respect');
+  expect(ab.missingItems(ab.randomConfig(makeRng(5)), [], []).length === 0, 'distinctions : jamais tirées au hasard');
+  st.recordAnswer({ chapterId: 'civ-regles', exercise: { type: 'qcm', notion: 'Mise en situation', question: 'S', choices: ['a', 'b'], answer: 0 }, attempt: 1, correct: true, score: 1, subject: 'civisme' });
+  expect((g.stats.situations || 0) >= 1, 'civisme : mises en situation comptées');
+  // Sobriété des données : rien de plus que des identifiants de modules
+  expect(g.validatedModules.every((id) => /^civ-[a-z]+$/.test(id)) && !('birthDate' in g.profile) && !('lastName' in g.profile), 'données : minimisation (ids de modules seulement, pas d’identité)');
+}
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);
