@@ -144,6 +144,21 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
   - `ui/arcade.js` : les écrans ;
   - `state.finishArcade` : fin de partie.
 
+## 🎓 Lycée : physique-chimie, SVT, histoire
+
+| Matière | 2nde | 1re | Terminale |
+|---|---|---|---|
+| ⚗️ **Physique-chimie** | L’atome et la mole ; Mouvement et forces | L’énergie mécanique | Lois de Newton et chute libre (spécialité) |
+| 🧬 **SVT** | La cellule, unité du vivant ; Biodiversité et évolution | ADN, réplication et mutations (spécialité) | Méiose et brassage génétique (spécialité) |
+| 🏛️ **Histoire** | Renaissance et grandes découvertes | La Révolution française et l’Empire ; La Première Guerre mondiale | La Seconde Guerre mondiale ; La guerre froide |
+
+- Les fichiers sont dans `public/js/content/lycee/{physique,svt,histoire}/`. Les outils communs sont dans `lycee/outils.js` : calcul à une case numérique, générateur de dates (« En quelle année… ? ») et de frises chronologiques.
+- **Exercices de calcul générés à l’infini** :
+  - physique-chimie : N = A − Z, n = m/M, v = d/t, P = mg, ½mv², mgh, conservation de l’énergie, P = E/t, ΣF = ma, chute libre ;
+  - SVT : brin d’ADN complémentaire, règle A = T et C = G, nombre de chromosomes d’un gamète, combinaisons 2ⁿ, taille réelle au microscope.
+- Les tests vérifient l’exactitude des réponses générées. Ils ont permis de corriger un arrondi caché (0,25 mol de NaCl).
+- Ces chapitres apparaissent dans la carte des notions, avec leurs prérequis du collège, dans l’arcade des matières et dans le suivi parents.
+
 ## 🛡️ Architecture v2 : sécurité, résilience, synchronisation
 
 | Domaine | Ce qui est en place | Fichiers |
