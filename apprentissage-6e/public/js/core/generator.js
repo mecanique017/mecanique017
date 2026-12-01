@@ -8,6 +8,7 @@ import { validateExercise } from './exercise.js';
 import { makeRng, shuffle, signature } from './utils.js';
 import { getState, poolGet, poolAdd, notion, reviewItems, dueReviewItems } from './state.js';
 import { levelFromMastery } from './gamification.js';
+import { pickFresh, topicKey, seenRank, markSeen } from './variety.js';
 import { SUPABASE_URL, SUPABASE_KEY } from './family-api.js';
 
 const rng = makeRng(Date.now());
@@ -42,18 +43,17 @@ export const resetGeneratorUsage = () => usage.clear();
 
 function fromGenerators(chapter, level, count) {
   const out = [];
-  const seen = new Set();
-  let guard = 0;
-  while (out.length < count && guard++ < count * 30) {
-    const { gen } = pickGenerator(chapter);
-    // Variation de difficulté autour du niveau cible.
-    const lv = Math.min(3, Math.max(1, level + (rng() < 0.2 ? (rng() < 0.5 ? -1 : 1) : 0)));
-    const ex = validateExercise(gen(rng, lv));
-    if (!ex) continue;
-    const sig = signature(ex);
-    if (seen.has(sig) || (recent.includes(sig) && guard < count * 20)) continue;
-    seen.add(sig);
-    out.push(ex);
+  const seen = new Set(); // empreintes déjà prises dans cette série : jamais deux fois la même question
+  for (let n = 0; n < count; n++) {
+    const c = pickFresh(() => {
+      const { gen } = pickGenerator(chapter);
+      // Variation de difficulté autour du niveau cible.
+      const lv = Math.min(3, Math.max(1, level + (rng() < 0.2 ? (rng() < 0.5 ? -1 : 1) : 0)));
+      return { ex: validateExercise(gen(rng, lv)), chapterId: chapter.id };
+    }, { exclude: seen, tries: 30 });
+    if (!c || seen.has(c.key)) continue;
+    seen.add(c.key);
+    out.push(c.ex);
   }
   return out;
 }
@@ -67,16 +67,16 @@ export function buildSeries(chapter, { count = 8, level } = {}) {
   if (chapter.series) {
     list = chapter.series(rng, level, count).map(validateExercise).filter(Boolean);
   } else if (chapter.generators?.length) {
-    const pool = poolGet(chapter.id).filter((e) => !recent.includes(signature(e)));
+    const pool = poolGet(chapter.id).filter((e) => seenRank(chapter.id, topicKey(e)) < 0);
     const fromPool = shuffle(rng, pool).slice(0, Math.min(pool.length, Math.floor(count / 4)));
     list = shuffle(rng, [...fromGenerators(chapter, level, count - fromPool.length), ...fromPool]);
   } else {
     // Module personnalisé : ses exercices + la réserve.
     const all = [...(chapter.exercises || []), ...poolGet(chapter.id)];
-    const fresh = all.filter((e) => !recent.includes(signature(e)));
-    list = shuffle(rng, fresh.length >= Math.min(count, all.length) ? fresh : all).slice(0, count);
+    // Les questions jamais vues d'abord, puis les plus anciennement vues.
+    list = shuffle(rng, all).sort((a, b) => seenRank(chapter.id, topicKey(a)) - seenRank(chapter.id, topicKey(b))).slice(0, count);
   }
-  list.forEach((e) => remember(signature(e)));
+  list.forEach((e) => { remember(signature(e)); markSeen(chapter.id, topicKey(e)); });
   return list;
 }
 
@@ -84,17 +84,16 @@ export function buildSeries(chapter, { count = 8, level } = {}) {
 export function timedProvider(chapter, level) {
   level = level || adaptiveLevel(chapter.id);
   const FAST = ['qcm', 'trous', 'vraifaux', 'identification'];
+  const used = new Set();
   return function next() {
-    for (let k = 0; k < 40; k++) {
+    const c = pickFresh(() => {
       const { gen } = pickGenerator(chapter);
       const ex = validateExercise(gen(rng, level));
-      if (!ex || !FAST.includes(ex.type) || ex.passage) continue;
-      const sig = signature(ex);
-      if (recent.includes(sig) && k < 30) continue;
-      remember(sig);
-      return ex;
-    }
-    return null;
+      return ex && FAST.includes(ex.type) && !ex.passage ? { ex, chapterId: chapter.id } : null;
+    }, { exclude: used, tries: 40 });
+    if (!c) return null;
+    used.add(c.key);
+    return c.ex;
   };
 }
 export const canChallenge = (chapter) => !!chapter?.generators?.length && !chapter.series && chapter.id !== 'dictees';
@@ -110,16 +109,13 @@ export function buildReviewSeries(chapterId, count = 8) {
 /** Un exercice du chapitre au niveau demandé (difficulté adaptative en cours de série). */
 export function oneExercise(chapter, level) {
   if (!chapter?.generators?.length || chapter.series) return null;
-  for (let k = 0; k < 20; k++) {
+  const c = pickFresh(() => {
     const { gen } = pickGenerator(chapter);
-    const ex = validateExercise(gen(rng, level));
-    if (!ex) continue;
-    const sig = signature(ex);
-    if (recent.includes(sig) && k < 15) continue;
-    remember(sig);
-    return ex;
-  }
-  return null;
+    return { ex: validateExercise(gen(rng, level)), chapterId: chapter.id };
+  }, { tries: 24 });
+  if (!c) return null;
+  remember(signature(c.ex));
+  return c.ex;
 }
 
 // --- Défi du jour : 60 secondes, chapitres tirés au sort selon la date (les mêmes toute la journée) ---

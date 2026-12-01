@@ -1,6 +1,6 @@
 // Service worker de CAP Études : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v49';
+const VERSION = 'mission6e-v51';
 const ASSETS = [
   './',
   './assets/avatar3d/README.md',
@@ -111,6 +111,9 @@ const ASSETS = [
   './js/content/avatar-builder.js',
   './js/content/avatars.js',
   './js/content/bank.js',
+  './js/content/banques-plus/civisme-svt.js',
+  './js/content/banques-plus/college.js',
+  './js/content/banques-plus/index.js',
   './js/content/civisme/diversite.js',
   './js/content/civisme/harcelement.js',
   './js/content/civisme/index.js',
@@ -194,6 +197,7 @@ const ASSETS = [
   './js/core/state.js',
   './js/core/theme.js',
   './js/core/utils.js',
+  './js/core/variety.js',
   './js/core/wallet.js',
   './js/ui/arcade.js',
   './js/ui/avatar-creator.js',
