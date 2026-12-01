@@ -1074,3 +1074,9 @@ dialog.av-modal.fallback { position: fixed; inset: 4vh 12px auto; margin: 0 auto
 .sw-update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 12px 10px 16px;border-radius:16px;background:#1d1b3a;color:#fff;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .sw-update button{font:inherit;border:0;border-radius:12px;padding:8px 14px;background:#6c47ff;color:#fff;font-weight:800;cursor:pointer}
 .sw-update .sw-update-x{background:transparent;padding:6px 8px;opacity:.8}
+
+/* Créateur : onglet « Portraits » (modèles) */
+.ac-portraits{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.ac-portrait{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:2px solid var(--line,#e4e1f5);border-radius:16px;text-align:center}
+.ac-portrait img{width:96px;height:96px;border-radius:50%;object-fit:cover}
+.ac-portrait .btn{width:100%}

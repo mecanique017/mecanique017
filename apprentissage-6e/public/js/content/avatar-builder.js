@@ -91,6 +91,23 @@ export const GROUPS = [
 
 /** @typedef {Record<string, string>} AvatarConfig  réglage → id d'option */
 
+/**
+ * Modèles « portraits » : point de départ du créateur, inspiré de chaque portrait de la catégorie Portraits
+ * (content/avatars.js). Seuls les réglages cités changent ; le reste garde la valeur par défaut.
+ * @type {Record<string, AvatarConfig>}
+ */
+export const PORTRAIT_PRESETS = {
+  'lyceen-lunettes': { skin: 'clair-rose', hair: 'boucles-courtes', hairColor: 'blond-fonce', eyeColor: 'brun', glasses: 'rondes', marks: 'rousseur', outfit: 'sweat', outfitColor: 'marine', mouth: 'sourire' },
+  'frange-lilas': { skin: 'porcelaine', hair: 'long-lisse', hairColor: 'noir', eyeColor: 'brun-fonce', eyes: 'amande', outfit: 'sweat', outfitColor: 'violet', mouth: 'sourire', background: 'lavande' },
+  'boucles-rousses': { skin: 'clair-rose', hair: 'long-ondule', hairColor: 'roux', eyeColor: 'vert', marks: 'rousseur', outfit: 'jean', outfitColor: 'bleu', mouth: 'grand-sourire' },
+  'sweat-prune': { skin: 'clair-dore', hair: 'carre', hairColor: 'brun-fonce', eyeColor: 'ambre', eyes: 'ronds', marks: 'rousseur', outfit: 'sweat', outfitColor: 'violet', mouth: 'sourire' },
+  'blouson-cuir': { skin: 'clair-dore', hair: 'court', hairColor: 'brun-fonce', eyeColor: 'ambre', marks: 'rousseur', earrings: 'creoles', outfit: 'cuir', outfitColor: 'noir', mouth: 'sourire' },
+  'veste-jean': { skin: 'brun', hair: 'crepus-courts', hairColor: 'noir', eyeColor: 'brun-fonce', facial: 'barbe', outfit: 'jean', outfitColor: 'bleu', mouth: 'sourire' },
+  'sweat-noir': { skin: 'brun', hair: 'degrade', hairColor: 'noir', eyeColor: 'brun-fonce', facial: 'barbe', neck: 'chaine', outfit: 'sweat', outfitColor: 'noir', mouth: 'sourire' },
+  'col-roule': { skin: 'olive', hair: 'court', hairColor: 'noir', eyeColor: 'brun-fonce', brows: 'epais', facial: 'barbe-courte', outfit: 'polo', outfitColor: 'noir', mouth: 'fine' },
+};
+
+
 const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
 export const CODE_RE = new RegExp(`^c:[0-9a-z]{${FIELDS.length}}$`);
 /** @param {string} id */

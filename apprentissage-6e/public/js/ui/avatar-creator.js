@@ -2,8 +2,9 @@
 // avec des tenues et accessoires achetés grâce aux pièces gagnées en révisant. Essayage libre avant achat ;
 // l'avatar validé est enregistré dans le profil (code compact) et s'affiche partout.
 import { h, mount, toast, confetti } from './dom.js';
-import { getState, level, buyAvatarItems, saveCustomAvatar } from '../core/state.js';
-import { FIELDS, GROUPS, DEFAULT_CONFIG, normalizeConfig, decodeConfig, missingItems, isOwned, randomConfig } from '../content/avatar-builder.js';
+import { getState, level, buyAvatarItems, saveCustomAvatar, setAvatar } from '../core/state.js';
+import { FIELDS, GROUPS, DEFAULT_CONFIG, normalizeConfig, decodeConfig, missingItems, isOwned, randomConfig, PORTRAIT_PRESETS } from '../content/avatar-builder.js';
+import { avatarById } from '../content/avatars.js';
 import { renderAvatar } from './avatar-render.js';
 import { avatar3D } from './avatar3d.js';
 
@@ -20,7 +21,7 @@ export function viewAvatarCreator(app, { onSaved } = {}) {
   const saved = s.avatarConfig || decodeConfig(s.avatar?.base) || null;
   const initial = normalizeConfig(saved || DEFAULT_CONFIG);
   let draft = { ...initial };
-  let group = 'visage';
+  let group = 'modeles'; // onglet « Modèles » : les portraits 3D en premier
 
   const previewBox = h('div.ac-preview');
   // Mobile : mini-aperçu collant au-dessus des options (toucher = remonter vers l'aperçu et le bouton Enregistrer).
@@ -91,11 +92,29 @@ export function viewAvatarCreator(app, { onSaved } = {}) {
     return h('button.ac-option', { type: 'button', 'aria-pressed': String(on), 'aria-label': label, title: label, onclick: () => choose(field.id, o.id) },
       h('span.ac-thumb', mini), h('span.ac-label', o.label), tag);
   }
+  /** Onglet « Modèles » : chaque portrait sert de point de départ (ou peut être utilisé tel quel). */
+  function portraitsPanel() {
+    const current = getState().avatar?.base;
+    return h('section.ac-field',
+      h('h3', 'Partir d’un portrait'),
+      h('p.small.muted', 'Touche « M’en inspirer » : l’avatar reprend sa coiffure, ses couleurs et sa tenue, puis tu modifies ce que tu veux. Ou garde le portrait tel quel.'),
+      h('div.ac-portraits', Object.keys(PORTRAIT_PRESETS).map((id) => {
+        const a = avatarById(`p:${id}`);
+        if (!a) return null;
+        const inUse = current === `p:${id}`;
+        return h('div.ac-portrait',
+          h('img', { src: a.src, alt: '', loading: 'lazy', width: 96, height: 96 }),
+          h('strong', a.label),
+          h('button.btn.secondary.small', { type: 'button', onclick: () => { draft = normalizeConfig({ ...DEFAULT_CONFIG, background: draft.background, ...PORTRAIT_PRESETS[id] }); group = 'visage'; refresh(); previewBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast(`Avatar inspiré de « ${a.label} » : personnalise-le !`, 'ok'); } }, '✨ M’en inspirer'),
+          h('button.btn.ghost.small', { type: 'button', disabled: inUse || null, onclick: () => { setAvatar(`p:${id}`); toast(`Portrait « ${a.label} » choisi ✅`, 'ok'); onSaved?.(); refresh(); } }, inUse ? '✅ Utilisé' : 'Utiliser tel quel'));
+      })));
+  }
   function renderPanel() {
-    tabs.replaceChildren(...GROUPS.map((g) => h('button.chip', {
+    tabs.replaceChildren(...[{ id: 'modeles', label: 'Portraits', emoji: '🧑' }, ...GROUPS].map((g) => h('button.chip', {
       type: 'button', role: 'tab', 'aria-selected': String(g.id === group), class: g.id === group ? 'selected' : '',
       onclick: () => { group = g.id; renderPanel(); },
     }, `${g.emoji} ${g.label}`)));
+    if (group === 'modeles') { panel.replaceChildren(portraitsPanel()); return; }
     panel.replaceChildren(...FIELDS.filter((f) => f.group === group).map((f) => h('section.ac-field',
       h('h3', f.label),
       h('div', { class: f.color ? 'ac-swatches' : 'ac-options', role: 'group', 'aria-label': f.label }, f.options.map((o) => optionTile(f, o))))));
