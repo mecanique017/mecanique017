@@ -448,7 +448,7 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(av.sanitizeAvatar('p:renard') === 'p:renard' && av.sanitizeAvatar('p:inconnu') === '🦊' && av.sanitizeAvatar('p:../x') === '🦊' && av.sanitizeAvatar('🐉') === '🐉' && av.sanitizeAvatar('<img src=x>') === '🦊', 'avatars : valeurs inconnues ou dangereuses refusées');
   expect(av.avatarName('p:einstein') === 'Albert Einstein' && av.avatarCollection('p:panda') === 'animaux' && av.avatarCollection('🦊') === 'emoji', 'avatars : nom et collection');
   const cats = new Set(av.AVATAR_CATEGORIES.map((c) => c.id));
-  expect(['animaux', 'super-heros', 'football', 'histoire-sciences', 'concepts', 'pop-culture'].every((c) => cats.has(c) && av.AVATARS.some((a) => a.category === c)), 'avatars : 6 catégories remplies');
+  expect(['portraits', 'animaux', 'super-heros', 'football', 'histoire-sciences', 'concepts', 'pop-culture'].every((c) => cats.has(c) && av.AVATARS.some((a) => a.category === c)), 'avatars : 7 catégories remplies');
   expect(av.AVATARS.every((a) => a.id && a.label && cats.has(a.category) && Array.isArray(a.roles) && a.roles.every((r) => r === 'eleve' || r === 'parent')), 'avatars : métadonnées complètes (id, label, category, src, roles)');
   expect(av.featuredFor('eleve').length >= 8 && av.featuredFor('parent').length >= 8 && av.isPortrait(av.DEFAULT_AVATARS.eleve) && av.isPortrait(av.DEFAULT_AVATARS.parent), 'avatars : suggestions et avatar par défaut pour élève et parent');
   expect(av.searchAvatars('einstein')[0]?.id === 'einstein' && av.searchAvatars('heros').some((a) => a.category === 'super-heros') && av.searchAvatars('zzz').length === 0, 'avatars : recherche sans accents');

@@ -145,7 +145,7 @@ export interface AppState {
 
 // ─── Avatars (public/assets/avatars/<catégorie>/<id>.webp) ─────────────────
 export type AccountRole = 'eleve' | 'parent';
-export type AvatarCategory = 'animaux' | 'super-heros' | 'football' | 'histoire-sciences' | 'concepts' | 'pop-culture';
+export type AvatarCategory = 'portraits' | 'animaux' | 'super-heros' | 'football' | 'histoire-sciences' | 'concepts' | 'pop-culture';
 export interface Avatar {
   /** Identifiant unique (nom du fichier sans extension) ; enregistré dans le profil sous la forme « p:<id> ». */
   id: string;
