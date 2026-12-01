@@ -34,6 +34,7 @@ const DATA = {
     ['lyceen-lunettes', 'Lycéen curieux', ['eleve']], ['frange-lilas', 'Frange & pull lilas', ['eleve']],
     ['boucles-rousses', 'Boucles rousses', ['eleve', 'parent']], ['sweat-prune', 'Sweat prune', ['eleve']],
     ['veste-jean', 'Veste en jean', ['parent']], ['col-roule', 'Col roulé', ['parent']],
+    ['blouson-cuir', 'Blouson de cuir', ['eleve']], ['sweat-noir', 'Sweat noir', ['eleve', 'parent']],
   ],
   animaux: [
     ['renard', 'Renard', ['eleve']], ['chat', 'Chat bleu', ['eleve']], ['hibou', 'Hibou', ['eleve', 'parent']],
