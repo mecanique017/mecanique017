@@ -46,6 +46,19 @@ import l1Suites from './lycee/suites.js';
 import ltLimites from './lycee/limites.js';
 import { META } from './graph-meta.js';
 import { CIVISME_SUBJECT } from './civisme/index.js';
+import pcMatiere from './lycee/physique/matiere.js';
+import pcMouvement from './lycee/physique/mouvement.js';
+import pcEnergie from './lycee/physique/energie.js';
+import pcNewton from './lycee/physique/newton.js';
+import svtCellule from './lycee/svt/cellule.js';
+import svtBiodiversite from './lycee/svt/biodiversite.js';
+import svtGenetique from './lycee/svt/genetique.js';
+import svtMeiose from './lycee/svt/meiose.js';
+import hRenaissance from './lycee/histoire/renaissance.js';
+import hRevolution from './lycee/histoire/revolution.js';
+import hGuerre14 from './lycee/histoire/guerre14.js';
+import hGuerre39 from './lycee/histoire/guerre39.js';
+import hGuerreFroide from './lycee/histoire/guerre-froide.js';
 
 // --- Niveaux scolaires (collège → lycée) -----------------------------------------------
 export const GRADES = [
@@ -61,7 +74,7 @@ export const CYCLES = [{ id: 'college', label: 'Collège' }, { id: 'lycee', labe
 export const gradeInfo = (id) => GRADES.find((g) => g.id === id) || GRADES[0];
 /** Matières annoncées pour la suite (affichées « bientôt » au lycée). */
 export const UPCOMING_SUBJECTS = [
-  { name: 'Physique-chimie', emoji: '⚗️' }, { name: 'SVT', emoji: '🧬' }, { name: 'SES', emoji: '📊' }, { name: 'Philosophie', emoji: '🦉' },
+  { name: 'SES', emoji: '📊' }, { name: 'Philosophie', emoji: '🦉' },
 ];
 
 export const SUBJECTS = [
@@ -95,7 +108,7 @@ export const SUBJECTS = [
     emoji: '🏛️',
     color: '#b9770e',
     domains: ['Histoire', 'Géographie'],
-    chapters: [hPrehistoire, hAntiquite, hEmpire, gReperes, gHabiter, c5MoyenAge],
+    chapters: [hPrehistoire, hAntiquite, hEmpire, gReperes, gHabiter, c5MoyenAge, hRenaissance, hRevolution, hGuerre14, hGuerre39, hGuerreFroide],
   },
   {
     id: 'anglais',
@@ -104,6 +117,23 @@ export const SUBJECTS = [
     color: '#e74c3c',
     domains: ['Vocabulaire', 'Grammaire'],
     chapters: [aVocab, aNombres, aGrammaire, c5Preterit],
+  },
+  // Lycée : physique-chimie et SVT (2nde → Terminale), dans le prolongement des sciences du collège.
+  {
+    id: 'physique-chimie',
+    name: 'Physique-chimie',
+    emoji: '⚗️',
+    color: '#8e44ad',
+    domains: ['Constitution de la matière', 'Mouvement et interactions', 'Énergie'],
+    chapters: [pcMatiere, pcMouvement, pcEnergie, pcNewton],
+  },
+  {
+    id: 'svt',
+    name: 'SVT',
+    emoji: '🧬',
+    color: '#27ae60',
+    domains: ['Le vivant et son évolution', 'Génétique'],
+    chapters: [svtCellule, svtBiodiversite, svtGenetique, svtMeiose],
   },
   // Civisme : vivre ensemble, valeurs de la République, respect de la diversité, relations, citoyenneté numérique.
   CIVISME_SUBJECT,
@@ -124,7 +154,7 @@ for (const subject of SUBJECTS) {
 export const subjectOf = (chapter) => SUBJECTS.find((s) => s.id === chapter.subject) || null;
 
 // Matières proposées pour les modules créés par l'IA (extension à d'autres disciplines de 6e).
-export const AI_SUBJECTS = ['Français', 'Mathématiques', 'Histoire-Géographie', 'Sciences et technologie', 'Anglais', 'Enseignement moral et civique'];
+export const AI_SUBJECTS = ['Français', 'Mathématiques', 'Histoire-Géographie', 'Sciences et technologie', 'Physique-chimie', 'SVT', 'Anglais', 'Enseignement moral et civique'];
 
 export const DOMAIN_ORDER = [...new Set(SUBJECTS.flatMap((s) => s.domains)), 'Mes modules'];
 

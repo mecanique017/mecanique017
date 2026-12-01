@@ -573,5 +573,49 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(g.badges.includes('arcade-tous') && g.badges.includes('arcade-escape'), 'arcade : badges « Pilier de l’arcade » et « Évadé du labo »');
 }
 
+// 16. Lycée : physique-chimie, SVT, histoire — exactitude des calculs générés
+{
+  const { SUBJECTS } = await import('../public/js/content/index.js');
+  const ar = await import('../public/js/core/arcade.js');
+  const by = (id) => SUBJECTS.find((x) => x.id === id);
+  expect(by('physique-chimie')?.chapters.length === 4 && by('svt')?.chapters.length === 4, 'lycée : matières Physique-chimie et SVT');
+  const hist = by('histoire-geo').chapters.filter((c) => ['2nde', '1re', 'Tle'].includes(c.grade));
+  expect(hist.length === 5, 'lycée : 5 chapitres d’histoire (2nde → Terminale)');
+  for (const g of ['2nde', '1re', 'Tle']) expect(['physique-chimie', 'svt', 'histoire-geo'].every((sid) => by(sid).chapters.some((c) => c.grade === g)), `lycée : chaque matière a un chapitre en ${g}`);
+  const chap = (id) => SUBJECTS.flatMap((x) => x.chapters).find((c) => c.id === id);
+  const num = (s) => Number(String(s).replace(',', '.').replace(/\s/g, ''));
+  const r = makeRng(21);
+  let ok = true;
+  for (let i = 0; i < 300; i++) {
+    // Atome : N = A − Z, électrons = Z
+    const ex = chap('pc-matiere').generators[0](r, 1 + (i % 3));
+    const Z = num(/Z = (\d+)/.exec(ex.question)[1]), A = num(/A = (\d+)/.exec(ex.question)[1]), v = num(ex.answers[0][0]);
+    if (/neutrons/.test(ex.text) && v !== A - Z) ok = false;
+    if (/électrons/.test(ex.text) && v !== Z) ok = false;
+    if (/nucléons/.test(ex.text) && v !== A) ok = false;
+  }
+  expect(ok, 'physique : nombres de neutrons, électrons et nucléons exacts');
+  let okMole = true;
+  for (let i = 0; i < 300; i++) {
+    const ex = chap('pc-matiere').generators[1](r, 1 + (i % 3));
+    const m = num(/masse m = ([\d,]+) g/.exec(ex.question)?.[1] ?? NaN), M = num(/M = ([\d,]+) g\/mol/.exec(ex.question)[1]), v = num(ex.answers[0][0]);
+    if (ex.text.startsWith('n') && Math.abs(v - m / M) > 1e-6) okMole = false;
+  }
+  expect(okMole, 'physique : quantité de matière n = m / M exacte');
+  let okAdn = true;
+  for (let i = 0; i < 200; i++) {
+    const ex = chap('svt-genetique').generators[0](r, 1 + (i % 3));
+    const brin = /: ([ATCG]+)$/.exec(ex.question)[1], comp = ex.answers[0][0];
+    if ([...brin].some((b, k) => ({ A: 'T', T: 'A', C: 'G', G: 'C' })[b] !== comp[k])) okAdn = false;
+  }
+  expect(okAdn, 'SVT : brin complémentaire exact (A–T, C–G)');
+  let okFrise = true;
+  for (const id of ['hg-renaissance', 'hg-revolution', 'hg-guerre14', 'hg-guerre39', 'hg-guerre-froide']) {
+    for (let i = 0; i < 50; i++) { const ex = chap(id).generators[1](r, 2); if (ex.type !== 'ordre' || new Set(ex.items).size !== ex.items.length || ex.items.length < 4) okFrise = false; }
+  }
+  expect(okFrise, 'histoire : frises chronologiques sans doublon');
+  expect(['physique-chimie', 'svt', 'histoire-geo'].every((sid) => ar.arcadeChapters(SUBJECTS.flatMap((x) => x.chapters), { subject: sid, grade: 'Tle' }).some((c) => c.grade === 'Tle')), 'arcade : chapitres de Terminale en physique, SVT et histoire');
+}
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);

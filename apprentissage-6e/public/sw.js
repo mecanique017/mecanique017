@@ -1,6 +1,6 @@
 // Service worker de CAP Études : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v44';
+const VERSION = 'mission6e-v46';
 const ASSETS = [
   './',
   './assets/avatar3d/README.md',
@@ -145,9 +145,23 @@ const ASSETS = [
   './js/content/jeux/mots.js',
   './js/content/lycee/derivation.js',
   './js/content/lycee/fonctions-reference.js',
+  './js/content/lycee/histoire/guerre-froide.js',
+  './js/content/lycee/histoire/guerre14.js',
+  './js/content/lycee/histoire/guerre39.js',
+  './js/content/lycee/histoire/renaissance.js',
+  './js/content/lycee/histoire/revolution.js',
   './js/content/lycee/limites.js',
+  './js/content/lycee/outils.js',
+  './js/content/lycee/physique/energie.js',
+  './js/content/lycee/physique/matiere.js',
+  './js/content/lycee/physique/mouvement.js',
+  './js/content/lycee/physique/newton.js',
   './js/content/lycee/second-degre.js',
   './js/content/lycee/suites.js',
+  './js/content/lycee/svt/biodiversite.js',
+  './js/content/lycee/svt/cellule.js',
+  './js/content/lycee/svt/genetique.js',
+  './js/content/lycee/svt/meiose.js',
   './js/content/math-tex.js',
   './js/content/maths/calcul.js',
   './js/content/maths/fractions.js',
