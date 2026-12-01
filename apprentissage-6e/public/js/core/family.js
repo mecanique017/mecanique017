@@ -15,6 +15,7 @@ const KEY = 'app6e.family.v1';
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O, 1/I/L : facile à recopier
 const MIN_INTERVAL = 15000; // pas plus d'un envoi toutes les 15 s
 const DEBOUNCE = 4000;
+const MAX_BACKOFF = 10 * 60 * 1000; // réessai au plus tard toutes les 10 min en cas d'échec
 
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
@@ -22,6 +23,20 @@ const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } cat
 export const familyLink = () => read();
 export const isLinked = () => !!read().code;
 export { prettyCode, linkUrl };
+
+/** Identifiant stable de CET appareil (Safari, appli installée, tablette… ont chacun le leur). */
+export function deviceId() {
+  const f = read();
+  if (f.deviceId) return f.deviceId;
+  const id = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
+  write({ ...f, deviceId: id });
+  return id;
+}
+/** Délai avant le prochain essai après n échecs : exponentiel (5 s, 10 s, 20 s…), plafonné, avec aléa. */
+export function backoffDelay(failures, rand = Math.random) {
+  const base = Math.min(MAX_BACKOFF, 5000 * 2 ** Math.max(0, failures - 1));
+  return Math.round(base * (0.8 + 0.4 * rand()));
+}
 
 export function newCode(rand = (n) => crypto.getRandomValues(new Uint32Array(n))) {
   return Array.from(rand(20), (x) => ALPHABET[x % ALPHABET.length]).join('');
@@ -55,7 +70,9 @@ export function buildSnapshot(state = getState()) {
   const wm = weekMission();
   const lastLog = Object.keys(state.log).sort().pop() || null;
   return {
-    v: 1,
+    v: 2,
+    deviceId: read().deviceId || 'inconnu',
+    seq: read().seq || 0,
     sentAt: new Date().toISOString(),
     lastActive: read().lastActive || null,
     profile: { name: state.profile.name || 'Mon enfant', avatar: state.profile.avatar, foot: state.settings.theme === 'foot' },
@@ -102,12 +119,22 @@ export function markRead(id) {
   schedulePush(500);
 }
 
-/** Envoie le résumé maintenant (renvoie les messages des parents). */
+/**
+ * Envoie le résumé maintenant (renvoie les messages des parents, ou null en cas d'échec).
+ * File d'attente persistante : l'état « à envoyer » (pending) est enregistré sur l'appareil ; en cas
+ * d'échec (hors ligne, serveur indisponible), un réessai est planifié avec un délai croissant, et
+ * reprend au retour du réseau, au retour dans l'appli ou au prochain lancement.
+ * Conflits : chaque envoi porte l'identifiant de l'appareil et un numéro croissant (seq) ; le serveur
+ * ignore un envoi plus ancien que le dernier reçu pour cet appareil, et garde un résumé par appareil.
+ */
 export async function pushNow() {
   const f = read();
   if (!f.code) return null;
   if (pushing) return pushing;
   pushing = (async () => {
+    deviceId();
+    const seq = (read().seq || 0) + 1;
+    write({ ...read(), seq, pending: true });
     try {
       const messages = await rpc('m6_push', { p_code: f.code, p_snapshot: buildSnapshot() });
       lastPush = Date.now();
@@ -117,12 +144,23 @@ export async function pushNow() {
       cur.messages = Array.isArray(messages) ? messages : [];
       cur.lastSync = new Date().toISOString();
       cur.error = '';
+      cur.failures = 0;
+      // Une nouvelle activité a pu arriver pendant l'envoi : on ne retire « pending » que si rien n'a changé.
+      if (cur.seq === seq) cur.pending = false;
       write(cur);
       if (cur.messages.some((m) => !before.has(m.id))) listeners.forEach((fn) => fn(unreadMessages()));
+      if (cur.pending) schedulePush();
       return cur.messages;
     } catch (e) {
       const cur = read();
-      if (cur.code) { cur.error = navigator.onLine === false ? 'hors ligne' : e.message; write(cur); }
+      if (cur.code) {
+        cur.error = navigator.onLine === false ? 'hors ligne' : e.message;
+        cur.failures = (cur.failures || 0) + 1;
+        cur.pending = true;
+        write(cur);
+        clearTimeout(timer);
+        timer = setTimeout(pushNow, backoffDelay(cur.failures));
+      }
       return null;
     } finally { pushing = null; }
   })();
@@ -131,6 +169,8 @@ export async function pushNow() {
 
 export function schedulePush(delay = DEBOUNCE) {
   if (!isLinked()) return;
+  const f = read();
+  if (!f.pending) write({ ...f, pending: true }); // mémorisé même si l'appli est fermée avant l'envoi
   clearTimeout(timer);
   const wait = Math.max(delay, MIN_INTERVAL - (Date.now() - lastPush));
   timer = setTimeout(pushNow, wait);
@@ -139,7 +179,7 @@ export function schedulePush(delay = DEBOUNCE) {
 /** Crée le lien (nouveau code) et envoie un premier résumé. */
 export async function createLink() {
   const code = newCode();
-  write({ code, createdAt: new Date().toISOString(), messages: [], read: [] });
+  write({ deviceId: read().deviceId, code, createdAt: new Date().toISOString(), messages: [], read: [], seq: 0 });
   const res = await pushNow();
   if (res === null && read().error) { const e = read().error; write({}); throw new Error(e); }
   return code;
@@ -160,7 +200,7 @@ export async function accountLink(login, password, reset = false) {
 export async function unlink() {
   const f = read();
   if (f.code) await rpc('m6_unlink', { p_code: f.code }).catch(() => {});
-  write({});
+  write({ deviceId: f.deviceId });
 }
 
 /** À appeler une fois au démarrage de l'appli. */
@@ -176,8 +216,11 @@ export function startFamilySync() {
       schedulePush();
     }
   });
-  if (isLinked()) setTimeout(pushNow, 1500); // récupère les messages au lancement
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') schedulePush(1000); });
+  if (isLinked()) setTimeout(pushNow, 1500); // récupère les messages et vide la file d'attente au lancement
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') schedulePush(1000);
+    else if (read().pending) pushNow(); // l'élève quitte l'appli : on tente d'envoyer tout de suite
+  });
   window.addEventListener('online', () => schedulePush(1000));
   setInterval(() => { if (document.visibilityState === 'visible') pushNow(); }, 5 * 60 * 1000);
 }

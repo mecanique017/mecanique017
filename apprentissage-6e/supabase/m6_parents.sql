@@ -102,3 +102,19 @@ alter table public.m6_accounts enable row level security;
 revoke all on public.m6_accounts from anon, authenticated;
 -- public.m6_account_link(p_login, p_password, p_code, p_reset) : appelée par l'appli enfant (crée / relie / réinitialise).
 -- public.m6_login(p_login, p_password) : appelée par l'appli parents, renvoie {"ok": true, "codes": [...]}.
+
+-- ---------------------------------------------------------------------------------------------
+-- v2 (migration « m6_v2_devices_ai_backups ») :
+-- * m6_family.devices : un résumé PAR APPAREIL ; m6_push ignore un envoi dont « seq » est inférieur au dernier
+--   reçu pour le même appareil (résolution de conflits), garde 4 appareils max ; l'appli parents fusionne.
+-- * m6_ai_usage + m6_ai_allow(code) : quota du relais IA (20/heure, 80/jour par famille), réservé à la clé de service.
+-- * m6_backups + m6_backup_put/list/get : sauvegardes CHIFFRÉES côté appareil (AES-GCM), 7 conservées par famille.
+-- * m6_unlink efface aussi sauvegardes et quota.
+alter table public.m6_family add column if not exists devices jsonb not null default '{}'::jsonb;
+create table if not exists public.m6_ai_usage (code_hash text not null, at timestamptz not null default now());
+create table if not exists public.m6_backups (
+  id bigint generated always as identity primary key, code_hash text not null, blob text not null, created_at timestamptz not null default now()
+);
+alter table public.m6_ai_usage enable row level security;
+alter table public.m6_backups enable row level security;
+revoke all on public.m6_ai_usage, public.m6_backups from anon, authenticated;

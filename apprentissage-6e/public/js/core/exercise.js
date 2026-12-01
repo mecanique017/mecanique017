@@ -36,7 +36,7 @@ export function validateExercise(raw) {
   // Audio (synthèse vocale) : texte court et langue autorisée.
   if (raw.audio && isStr(raw.audio.text, 200) && LANGS.includes(raw.audio.lang)) ex.audio = { text: raw.audio.text.trim(), lang: raw.audio.lang };
   if (LANGS.includes(raw.lang)) ex.lang = raw.lang;
-  const fig = validateFigure(raw.figure);
+  const fig = sanitizeFigure(raw.figure);
   if (fig) ex.figure = fig;
 
   switch (raw.type) {
@@ -106,19 +106,49 @@ export function validateExercise(raw) {
 }
 
 // --- Figures (géométrie, fractions) : description structurée, jamais de SVG brut ---------
-const num = (v, min, max) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
-const FIGURES = {
-  angle: (f) => num(f.degrees, 1, 360) && (f.rotation === undefined || num(f.rotation, -360, 360)),
-  fraction: (f) => ['bar', 'disc'].includes(f.shape) && Number.isInteger(f.parts) && num(f.parts, 1, 24) && Number.isInteger(f.shaded) && num(f.shaded, 0, f.parts),
-  rect: (f) => num(f.w, 1, 1000) && num(f.h, 1, 1000) && (f.labels === undefined || typeof f.labels === 'boolean') && (f.unit === undefined || (typeof f.unit === 'string' && f.unit.length < 6)),
-  righttriangle: (f) => num(f.a, 1, 1000) && num(f.b, 1, 1000) && (f.unit === undefined || (typeof f.unit === 'string' && f.unit.length < 6)),
-  lines: (f) => ['parallel', 'perpendicular', 'secant'].includes(f.kind2),
-  circle: (f) => ['radius', 'diameter'].includes(f.show) && num(f.value, 0.1, 1000) && (f.unit === undefined || (typeof f.unit === 'string' && f.unit.length < 6)),
+// Chaque type de figure déclare ses champs autorisés. sanitizeFigure() ne garde QUE ces champs,
+// vérifie types et bornes, arrondit les nombres (2 décimales) et renvoie un objet neuf (aucun
+// champ inconnu, aucune donnée exécutable). Utilisé pour TOUTES les sources : moteur local, IA, imports.
+const UNIT = { type: 'unit' };
+const FIGURE_SPECS = {
+  angle: { degrees: { type: 'num', min: 1, max: 360, required: true }, rotation: { type: 'num', min: -360, max: 360 } },
+  fraction: { shape: { type: 'enum', values: ['bar', 'disc'], required: true }, parts: { type: 'int', min: 1, max: 24, required: true }, shaded: { type: 'int', min: 0, max: 24, required: true } },
+  rect: { w: { type: 'num', min: 1, max: 1000, required: true }, h: { type: 'num', min: 1, max: 1000, required: true }, labels: { type: 'bool' }, unit: UNIT },
+  righttriangle: { a: { type: 'num', min: 1, max: 1000, required: true }, b: { type: 'num', min: 1, max: 1000, required: true }, unit: UNIT },
+  lines: { kind2: { type: 'enum', values: ['parallel', 'perpendicular', 'secant'], required: true } },
+  circle: { show: { type: 'enum', values: ['radius', 'diameter'], required: true }, value: { type: 'num', min: 0.1, max: 1000, required: true }, unit: UNIT },
 };
-export function validateFigure(f) {
-  if (!f || typeof f !== 'object' || !FIGURES[f.kind]) return null;
-  try { return FIGURES[f.kind](f) ? JSON.parse(JSON.stringify(f)) : null; } catch { return null; }
+const UNITS = ['mm', 'cm', 'dm', 'm', 'dam', 'hm', 'km'];
+const CROSS_CHECKS = { fraction: (f) => f.shaded <= f.parts };
+
+function cleanField(v, spec) {
+  switch (spec.type) {
+    case 'num': return typeof v === 'number' && Number.isFinite(v) && v >= spec.min && v <= spec.max ? Math.round(v * 100) / 100 : undefined;
+    case 'int': return Number.isInteger(v) && v >= spec.min && v <= spec.max ? v : undefined;
+    case 'enum': return spec.values.includes(v) ? v : undefined;
+    case 'bool': return typeof v === 'boolean' ? v : undefined;
+    case 'unit': return typeof v === 'string' && UNITS.includes(v.trim()) ? v.trim() : undefined;
+    default: return undefined;
+  }
 }
+
+/** Renvoie une figure propre (champs autorisés uniquement) ou null si elle est invalide. */
+export function sanitizeFigure(f) {
+  if (!f || typeof f !== 'object' || Array.isArray(f)) return null;
+  const spec = Object.prototype.hasOwnProperty.call(FIGURE_SPECS, f.kind) ? FIGURE_SPECS[f.kind] : null;
+  if (!spec) return null;
+  const out = { kind: f.kind };
+  for (const [key, fs] of Object.entries(spec)) {
+    if (f[key] === undefined) { if (fs.required) return null; continue; }
+    const v = cleanField(f[key], fs);
+    if (v === undefined) { if (fs.required) return null; continue; } // champ facultatif invalide : ignoré
+    out[key] = v;
+  }
+  if (CROSS_CHECKS[f.kind] && !CROSS_CHECKS[f.kind](out)) return null;
+  return out;
+}
+/** Alias conservé pour compatibilité. */
+export const validateFigure = sanitizeFigure;
 
 /** Compare deux réponses : texte normalisé, ou valeur numérique (3,5 = 3.5 = 3,50). */
 export function sameAnswer(expected, given) {

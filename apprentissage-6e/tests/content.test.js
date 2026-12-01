@@ -142,5 +142,165 @@ const psw = fs.readFileSync(pub + 'parents/sw.js', 'utf8');
 for (const m of psw.matchAll(/'(\.{1,2}\/[^']*)'/g)) if (m[1] !== './' && !fs.existsSync(path.join(pub, 'parents', m[1]))) fail(`parents/sw.js : fichier inexistant ${m[1]}`);
 for (const f of walk(pub + 'parents')) { const rel = './' + path.relative(pub + 'parents', f); if (rel !== './sw.js' && !psw.includes(`'${rel}'`)) fail(`parents/sw.js : fichier absent du cache : ${rel}`); }
 
+
+// =====================================================================================
+// 9) Refonte : sécurité, état, moteur, synchronisation, pédagogie, sauvegardes
+// =====================================================================================
+const expect = (cond, msg) => { if (!cond) fail(msg); };
+const { validateRequest } = await import('../public/js/core/ai-prompts.js');
+const { makeGenerator, friendlyError } = await import('../lib/ai-core.js');
+const { sanitizeFigure } = await import('../public/js/core/exercise.js');
+const gen = await import('../public/js/core/generator.js');
+const { createAdaptive } = await import('../public/js/core/adaptive.js');
+const st = await import('../public/js/core/state.js');
+const { mergeSnapshots } = await import('../public/js/core/merge.js');
+const { encryptText, decryptText } = await import('../public/js/core/backup.js');
+const { backoffDelay } = await import('../public/js/core/family.js');
+const { todayKey: tk, addDays: ad } = await import('../public/js/core/utils.js');
+
+// 9.1 Relais IA : validation stricte des requêtes
+const okReq = { mode: 'exercises', subject: 'Maths', level: 2, count: 6, chapter: { title: 'Fractions', summary: 's', lesson: 'l' } };
+expect(validateRequest(okReq).ok, 'requête valide refusée');
+expect(!validateRequest({ ...okReq, apiKey: 'x' }).ok, 'champ inconnu accepté');
+expect(!validateRequest({ ...okReq, mode: 'shell' }).ok, 'mode inconnu accepté');
+expect(!validateRequest({ ...okReq, text: 'x'.repeat(4000) }).ok, 'texte trop long accepté');
+expect(!validateRequest({ ...okReq, count: 500 }).ok, 'nombre d’exercices abusif accepté');
+expect(!validateRequest({ ...okReq, chapter: { title: 't', evil: 1 } }).ok, 'chapitre avec champ inconnu accepté');
+expect(!validateRequest([okReq]).ok && !validateRequest(null).ok, 'requête non-objet acceptée');
+expect(!validateRequest({ mode: 'exercises' }).ok, 'génération sans chapitre acceptée');
+expect(!validateRequest({ mode: 'redaction', topic: 'x', text: 'trop court' }).ok, 'rédaction trop courte acceptée');
+expect(validateRequest({ mode: 'redaction', topic: 'Un match', text: 'Samedi nous avons joué un match très serré contre une belle équipe.' }).ok, 'rédaction valide refusée');
+
+// 9.2 Relais IA : appel du SDK (client simulé) — reprise sans schéma, fallbacks, refus
+class APIError extends Error {} class BadRequestError extends APIError {} class AuthenticationError extends APIError {}
+class PermissionDeniedError extends APIError {} class RateLimitError extends APIError {} class APIConnectionError extends APIError {}
+const FakeAnthropic = { APIError, BadRequestError, AuthenticationError, PermissionDeniedError, RateLimitError, APIConnectionError };
+const calls = [];
+const goodQcm = { type: 'qcm', question: 'Combien font 2 + 2 ?', choices: ['3', '4', '5'], answer: 1, hint: 'Compte.', explanation: '2 + 2 = 4.', notion: 'Addition' };
+const fakeClient = { beta: { messages: { create: async (p) => { calls.push(p); if (calls.length === 1) throw new BadRequestError('schéma'); return { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ exercises: [goodQcm] }) }] }; } } } };
+const generate = makeGenerator({ client: fakeClient, Anthropic: FakeAnthropic, model: 'claude-opus-5-5', effort: 'low' });
+const out = await generate(validateRequest(okReq).body);
+expect(out.exercises?.length === 1, 'relais : exercices non renvoyés');
+expect(calls.length === 2 && calls[0].output_config.format && !calls[1].output_config.format, 'relais : pas de reprise sans schéma après 400');
+expect(calls[0].betas?.includes('server-side-fallback-2026-07-01') && calls[0].fallbacks === 'default', 'relais : fallbacks absents');
+expect(calls[0].output_config.effort === 'low' && calls[0].model === 'claude-opus-5-5', 'relais : modèle/effort incorrects');
+const refusing = makeGenerator({ client: { beta: { messages: { create: async () => ({ stop_reason: 'refusal', content: [] }) } } }, Anthropic: FakeAnthropic, model: 'claude-opus-5-5' });
+let refused = null; try { await refusing(validateRequest(okReq).body); } catch (e) { refused = e; }
+expect(refused?.status === 422, 'relais : refus non signalé');
+expect(friendlyError(new RateLimitError('x'), FakeAnthropic)[0] === 429 && !/sk-ant/.test(friendlyError(new AuthenticationError('sk-ant-secret'), FakeAnthropic)[1]), 'relais : erreurs mal traduites');
+const bundle = fs.readFileSync(new URL('../public/js/core/generator.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
+expect(!/api\.anthropic\.com|x-api-key|anthropic-dangerous-direct-browser-access/.test(bundle), 'SÉCURITÉ : appel direct de l’API Claude depuis le navigateur');
+expect(!fs.existsSync(new URL('../public/js/core/ai-core.js', import.meta.url)), 'SÉCURITÉ : module serveur de l’IA exposé dans public/');
+
+// 9.3 Figures : nettoyage standardisé
+const f1 = sanitizeFigure({ kind: 'rect', w: 3.14159, h: 2, unit: 'cm', onclick: 'alert(1)', labels: 'oui' });
+expect(JSON.stringify(f1) === JSON.stringify({ kind: 'rect', w: 3.14, h: 2, unit: 'cm' }), 'figure : champs non nettoyés ' + JSON.stringify(f1));
+expect(sanitizeFigure({ kind: 'fraction', shape: 'bar', parts: 3, shaded: 5 }) === null, 'figure : fraction incohérente acceptée');
+expect(sanitizeFigure({ kind: '__proto__' }) === null && sanitizeFigure({ kind: 'toString' }) === null, 'figure : type piégé accepté');
+expect(sanitizeFigure({ kind: 'circle', show: 'radius', value: 4, unit: '<b>' }).unit === undefined, 'figure : unité invalide conservée');
+
+// 9.4 Moteur : sélection équilibrée des générateurs
+const fakeChapter = { id: 'test-equilibre', generators: [0, 1, 2, 3, 4].map((i) => () => ({ type: 'vraifaux', statement: 'Énoncé ' + i, answer: true })) };
+for (let k = 0; k < 53; k++) gen.pickGenerator(fakeChapter);
+const use = gen.generatorUsage('test-equilibre');
+expect(Math.max(...use) - Math.min(...use) <= 1, 'moteur : générateurs déséquilibrés ' + use.join(','));
+for (const ch of BUILTIN_CHAPTERS.filter((c) => c.generators?.length > 2 && !c.series).slice(0, 10)) {
+  gen.resetGeneratorUsage();
+  gen.buildSeries(ch, { count: 8, level: 2 });
+  const u = gen.generatorUsage(ch.id);
+  expect(Math.max(...u) - Math.min(...u) <= 2, `moteur : ${ch.id} déséquilibré (${u.join(',')})`);
+}
+expect(gen.oneExercise(BUILTIN_CHAPTERS.find((c) => c.id === 'math-calcul'), 3) !== null, 'moteur : question adaptative non produite');
+
+// 9.5 Difficulté adaptative en temps réel
+const ad1 = createAdaptive(1);
+ad1.record({ correct: true, attempt: 1 });
+expect(ad1.record({ correct: true, attempt: 1 }) === 'up' && ad1.level === 2, 'adaptatif : pas de montée après 2 réussites');
+expect(ad1.record({ correct: false, attempt: 2 }) === 'down' && ad1.level === 1, 'adaptatif : pas de descente après une erreur');
+const ad2 = createAdaptive(3);
+ad2.record({ correct: true, attempt: 2 });
+expect(ad2.record({ correct: true, attempt: 2 }) === 'down', 'adaptatif : 2 réussites au 2e essai sans effet');
+
+// 9.6 État : migration de schéma, normalisation, badges, import
+const v1 = { version: 1, profile: { name: 'Léo' }, xp: 50, badges: ['premier-pas', 'premier-pas', 'inconnu'], review: [{ sig: '1', chapterId: 'math-calcul', exercise: goodQcm, date: '2026-01-01' }], notions: {}, stats: {} };
+const mig = st.normalizeState(st.migrate(v1));
+expect(mig.version === st.SCHEMA_VERSION && mig.review[0].box === 1 && mig.review[0].due === '2026-01-01', 'migration v1 → v2 incorrecte');
+expect(JSON.stringify(mig.badges) === '["premier-pas"]', 'badges non dédupliqués : ' + mig.badges);
+let threw = null; try { st.migrate({ version: 99 }); } catch (e) { threw = e; } expect(threw, 'version future acceptée');
+const bad = (json, label) => { let e = null; try { st.validateImport(json); } catch (err) { e = err; } expect(e, 'import accepté à tort : ' + label); };
+bad('pas du json', 'JSON invalide');
+bad(JSON.stringify({ app: 'autre', progression: v1 }), 'autre application');
+bad(JSON.stringify({ app: 'apprentissage-6e', progression: { ...v1, version: 7 } }), 'version future');
+bad(JSON.stringify({ app: 'apprentissage-6e', progression: { ...v1, notions: [] } }), 'notions de mauvais type');
+bad(JSON.stringify({ app: 'apprentissage-6e', progression: { ...v1, review: {} } }), 'review de mauvais type');
+bad('x'.repeat(6 * 1024 * 1024), 'fichier géant');
+const imp = st.validateImport('{"app":"apprentissage-6e","progression":' + JSON.stringify({ ...v1, xp: -5, profile: { name: 'Léo'.repeat(20), __proto__: { admin: true } } }) + '}');
+expect(imp.progression.xp === 0 && imp.progression.profile.name.length <= 20 && !({}).admin, 'import : valeurs non bornées / pollution de prototype');
+st.importData(JSON.stringify({ app: 'apprentissage-6e', progression: v1 }));
+expect(st.getState().version === st.SCHEMA_VERSION && st.getState().badges.length === 1, 'import v1 non migré');
+const fresh = st.addBadges(['premier-pas', 'serie-parfaite', 'serie-parfaite', 'n-existe-pas']);
+expect(fresh.length === 1 && st.getState().badges.filter((b) => b === 'serie-parfaite').length === 1, 'addBadges : doublon ou badge inconnu');
+
+// 9.7 Révisions espacées des erreurs (Leitner) + erreurs fréquentes
+const exA = { ...goodQcm, question: 'Question A', notion: 'Addition' };
+st.recordAnswer({ chapterId: 'math-calcul', exercise: exA, attempt: 2, correct: false, score: 0 });
+const itA = st.reviewItems().find((r) => r.exercise.question === 'Question A');
+expect(itA && itA.box === 1 && itA.due === ad(tk(), 1), 'Leitner : erreur mal planifiée');
+expect(st.dueReviewItems(null, tk()).every((r) => r.exercise.question !== 'Question A') && st.dueReviewItems(null, ad(tk(), 1)).some((r) => r.exercise.question === 'Question A'), 'Leitner : échéance non respectée');
+const fixedBefore = st.getState().stats.reviewFixed;
+st.recordAnswer({ chapterId: 'math-calcul', exercise: exA, attempt: 1, correct: true, score: 1, fromReview: true });
+expect(st.reviewItems().find((r) => r.exercise.question === 'Question A')?.box === 2, 'Leitner : pas de passage en boîte 2');
+st.recordAnswer({ chapterId: 'math-calcul', exercise: exA, attempt: 1, correct: true, score: 1, fromReview: true });
+expect(!st.reviewItems().some((r) => r.exercise.question === 'Question A') && st.getState().stats.reviewFixed === fixedBefore + 1, 'Leitner : erreur non retirée après 2 réussites espacées');
+expect(st.frequentErrors(3)[0]?.notion === 'Addition', 'erreurs fréquentes non détectées');
+
+// 9.8 Défi du jour
+const x0 = st.getState().xp;
+const r1 = st.recordDailyChallenge(3);
+const r2 = st.recordDailyChallenge(7);
+const r3 = st.recordDailyChallenge(9);
+expect(!r1.rewarded && r2.rewarded && !r3.rewarded && st.getState().xp === x0 + st.DAILY_CHALLENGE.reward && r3.best === 9, 'défi du jour : récompense incorrecte');
+const dA = gen.dailyChallengeChapters('2026-12-01').map((c) => c.id).join(), dB = gen.dailyChallengeChapters('2026-12-01').map((c) => c.id).join();
+expect(dA === dB && dA.split(',').length === 3, 'défi du jour : tirage non reproductible');
+const dp = gen.dailyChallengeProvider('2026-12-01');
+expect([1, 2, 3, 4, 5, 6].every(() => !!dp.next()), 'défi du jour : questions non produites');
+
+// 9.9 Synchronisation : fusion multi-appareils et réessais
+const sA = { deviceId: 'A', sentAt: '2026-12-01T10:00:00Z', xp: 100, stats: { answered: 10, bestChallenge: 4 }, log: { '2026-12-01': { answered: 10, correct: 8, ms: 1000, xp: 100, subjects: { maths: 10 } } }, chapters: [{ id: 'c1', attempts: 10, mastery: 80 }], badges: [{ name: 'Premier pas' }], profile: { name: 'Léo' }, daily: { xp: 30, goal: 60 } };
+const sB = { deviceId: 'B', sentAt: '2026-12-01T12:00:00Z', xp: 40, stats: { answered: 5, bestChallenge: 9 }, log: { '2026-12-01': { answered: 5, correct: 5, ms: 500, xp: 40, subjects: { francais: 5 } } }, chapters: [{ id: 'c1', attempts: 3, mastery: 20 }, { id: 'c2', attempts: 2, mastery: 50 }], badges: [{ name: 'Premier pas' }, { name: 'Sans faute' }], profile: { name: 'Léo' }, daily: { xp: 40, goal: 60 } };
+const m = mergeSnapshots({ A: sA, B: sB });
+expect(m.xp === 140 && m.stats.answered === 15 && m.stats.bestChallenge === 9, 'fusion : totaux incorrects');
+expect(m.log['2026-12-01'].answered === 15 && m.log['2026-12-01'].subjects.maths === 10 && m.log['2026-12-01'].subjects.francais === 5, 'fusion : journal incorrect');
+expect(m.chapters.find((c) => c.id === 'c1').mastery === 80 && m.chapters.length === 2, 'fusion : maîtrise non résolue');
+expect(m.badges.length === 2 && m.deviceCount === 2 && m.daily.xp === 70 && m.daily.reached, 'fusion : badges / appareils / objectif incorrects');
+expect(mergeSnapshots({}, { xp: 5 }).xp === 5 && mergeSnapshots({ A: sA }).xp === 100, 'fusion : cas simples incorrects');
+const delays = [1, 2, 3, 4, 10, 30].map((n) => backoffDelay(n, () => 0.5));
+expect(delays.every((d, i) => i === 0 || d >= delays[i - 1]) && delays[5] <= 10 * 60 * 1000 && delays[0] >= 4000, 'réessais : délais incorrects ' + delays);
+
+// 9.10 Sauvegardes chiffrées
+const secret = JSON.stringify({ app: 'apprentissage-6e', progression: v1 });
+const blob = await encryptText(secret, 'phrase très secrète');
+expect(!blob.includes('Léo') && JSON.parse(blob).v === 1, 'sauvegarde : contenu non chiffré');
+expect((await decryptText(blob, 'phrase très secrète')) === secret, 'sauvegarde : déchiffrement incorrect');
+let wrong = null; try { await decryptText(blob, 'mauvaise phrase'); } catch (e) { wrong = e; } expect(wrong, 'sauvegarde : mauvaise phrase acceptée');
+const tampered = JSON.parse(blob); tampered.ct = tampered.ct.slice(0, -4) + 'AAAA';
+let tam = null; try { await decryptText(JSON.stringify(tampered), 'phrase très secrète'); } catch (e) { tam = e; } expect(tam, 'sauvegarde : modification non détectée');
+
+// 9.11 Serveur : en-têtes de sécurité, méthodes, sortie du dossier public
+const { spawn } = await import('node:child_process');
+const port = 3900 + Math.floor(Math.random() * 90);
+const srv = spawn(process.execPath, ['server.js'], { cwd: new URL('..', import.meta.url).pathname, env: { ...process.env, PORT: String(port), ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '' }, stdio: 'ignore' });
+try {
+  let up = false;
+  for (let i = 0; i < 40 && !up; i++) { await new Promise((r) => setTimeout(r, 100)); up = await fetch(`http://127.0.0.1:${port}/api/health`).then((r) => r.ok).catch(() => false); }
+  expect(up, 'serveur : ne démarre pas');
+  const home = await fetch(`http://127.0.0.1:${port}/`);
+  expect(home.headers.get('content-security-policy')?.includes("frame-ancestors 'none'") && home.headers.get('x-content-type-options') === 'nosniff', 'serveur : en-têtes de sécurité absents');
+  expect((await fetch(`http://127.0.0.1:${port}/api/generate`)).status === 405, 'serveur : GET accepté sur /api/generate');
+  const trav = await fetch(`http://127.0.0.1:${port}/..%2fserver.js`);
+  expect(trav.status === 403 || trav.status === 404, 'serveur : sortie du dossier public possible');
+  expect((await fetch(`http://127.0.0.1:${port}/js/core/ai-core.js`)).status === 404, 'serveur : module IA servi au navigateur');
+} finally { srv.kill(); }
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);

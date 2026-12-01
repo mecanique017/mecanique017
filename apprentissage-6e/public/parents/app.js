@@ -4,6 +4,10 @@
 import { h, mount, add, toast } from '../js/ui/dom.js';
 import { rpc, cleanCode, prettyCode, linkUrl, isValidCode } from '../js/core/family-api.js';
 import qrcode from '../js/vendor/qrcode.js';
+import { mergeSnapshots } from '../js/core/merge.js';
+
+/** Résumé fusionné de tous les appareils de l'enfant (Safari, appli installée, tablette…). */
+const view = (data) => mergeSnapshots(data?.devices, data?.snapshot) || data?.snapshot || {};
 
 const app = document.getElementById('app');
 const KEY = 'm6parents.v1';
@@ -163,7 +167,7 @@ function advice(s, week, weak) {
 
 let range = 7;
 function viewDashboard(child, data) {
-  const s = data.snapshot || {};
+  const s = view(data);
   const log = s.log || {};
   const t = todayKey();
   const days = Array.from({ length: range }, (_, i) => addDays(t, -(range - 1) + i));
@@ -195,6 +199,8 @@ function viewDashboard(child, data) {
         ? 'La liaison a été faite dans Safari. Or sur iPhone, Safari et l’appli installée sur l’écran d’accueil ne partagent pas leurs données. Si votre enfant travaille avec l’icône « Mission 6e », ouvrez cette icône → 👪 Parents → 📡 Application parents et reliez-la à votre compte (même identifiant et mot de passe).'
         : 'Vérifiez sur le téléphone de l’enfant que la liaison a été faite dans l’appli qu’il utilise vraiment (l’icône sur l’écran d’accueil) : 👪 Parents → 📡 Application parents. Les exercices apparaîtront ici quelques secondes après sa prochaine série.'),
       s.device ? h('p.small.muted', `Appareil relié : ${s.device.kind} · ${s.device.standalone ? 'appli installée' : 'navigateur (Safari)'}`) : null) : null,
+    s.deviceCount > 1 ? h('section.card.muted-card', h('p.small', `📱 Données fusionnées de ${s.deviceCount} appareils : `,
+      s.devicesInfo.map((d) => `${d.kind} (${d.standalone ? 'appli installée' : 'navigateur'}, ${d.answered} exercices)`).join(' · '))) : null,
     inactiveDays !== null && inactiveDays >= 2 ? h('section.card.alert', `⚠️ Pas d’entraînement depuis ${inactiveDays} jours.`, h('a', { href: '#messages' }, ' Envoyer un encouragement →')) : null,
     h('section.card',
       h('h2', '☀️ Aujourd’hui'),
@@ -265,7 +271,7 @@ const PRESETS = ['Bravo pour ton travail ! 👏', 'Je suis fier(e) de toi ❤️
 function messagesSection(child, data) {
   const from = h('input.text', { type: 'text', value: db.from || '', placeholder: 'Papa, Maman…', maxlength: 30 });
   const text = h('textarea.text', { rows: 3, maxlength: 280, placeholder: 'Écrivez un petit mot… Il s’affichera sur l’accueil de son appli.' });
-  const read = new Set(data.snapshot?.readMessages || []);
+  const read = new Set(view(data).readMessages || []);
   const sent = (data.messages || []).slice().reverse();
   const send = async (msg) => {
     const m = (msg ?? text.value).trim();

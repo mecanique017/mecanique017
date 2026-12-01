@@ -1,10 +1,12 @@
-// Orchestration de la génération : moteur local paramétrable + moteur IA (via /api/generate) + réserve locale.
+// Orchestration de la génération : moteur local paramétrable + moteur IA (relais serveur) + réserve locale.
+// SÉCURITÉ : le navigateur n'appelle JAMAIS l'API Claude directement et ne détient aucune clé.
+// L'IA passe par un relais serveur : server.js (/api/generate) ou l'Edge Function Supabase « m6-ai ».
 import { BUILTIN_CHAPTERS } from '../content/index.js';
 import { validateExercise } from './exercise.js';
 import { makeRng, shuffle, signature } from './utils.js';
-import { getState, poolGet, poolAdd, notion, reviewItems } from './state.js';
+import { getState, poolGet, poolAdd, notion, reviewItems, dueReviewItems } from './state.js';
 import { levelFromMastery } from './gamification.js';
-import { SCHEMAS, SYSTEM, buildPrompt, parseJson, postProcess, sanitizeBody, AI_MODES, FALLBACK_MODELS } from './ai-prompts.js';
+import { SUPABASE_URL, SUPABASE_KEY } from './family-api.js';
 
 const rng = makeRng(Date.now());
 const recent = []; // signatures récemment vues (évite les répétitions)
@@ -19,14 +21,29 @@ export const getChapter = (id) => allChapters().find((c) => c.id === id);
 export const adaptiveLevel = (chapterId) => levelFromMastery(notion(chapterId).mastery);
 
 // --- Moteur local --------------------------------------------------------------
+// Sélection ÉQUILIBRÉE des générateurs : on choisit toujours parmi les moins utilisés (compteurs par
+// chapitre, conservés pendant la session), avec un tirage au hasard entre ex aequo. Résultat : sur une
+// série, chaque type de question revient le même nombre de fois (± 1), sans motif répétitif.
+const usage = new Map(); // chapterId -> compteurs par index de générateur
+export function pickGenerator(chapter, r = rng) {
+  const gens = chapter.generators;
+  let counts = usage.get(chapter.id);
+  if (!counts || counts.length !== gens.length) { counts = new Array(gens.length).fill(0); usage.set(chapter.id, counts); }
+  const min = Math.min(...counts);
+  const candidates = counts.map((c, i) => (c === min ? i : -1)).filter((i) => i >= 0);
+  const i = candidates[Math.floor(r() * candidates.length)];
+  counts[i]++;
+  return { gen: gens[i], index: i };
+}
+export const generatorUsage = (chapterId) => [...(usage.get(chapterId) || [])];
+export const resetGeneratorUsage = () => usage.clear();
+
 function fromGenerators(chapter, level, count) {
   const out = [];
   const seen = new Set();
-  let gens = shuffle(rng, chapter.generators);
   let guard = 0;
   while (out.length < count && guard++ < count * 30) {
-    if (!gens.length) gens = shuffle(rng, chapter.generators);
-    const gen = gens.pop();
+    const { gen } = pickGenerator(chapter);
     // Variation de difficulté autour du niveau cible.
     const lv = Math.min(3, Math.max(1, level + (rng() < 0.2 ? (rng() < 0.5 ? -1 : 1) : 0)));
     const ex = validateExercise(gen(rng, lv));
@@ -67,7 +84,7 @@ export function timedProvider(chapter, level) {
   const FAST = ['qcm', 'trous', 'vraifaux', 'identification'];
   return function next() {
     for (let k = 0; k < 40; k++) {
-      const gen = chapter.generators[Math.floor(rng() * chapter.generators.length)];
+      const { gen } = pickGenerator(chapter);
       const ex = validateExercise(gen(rng, level));
       if (!ex || !FAST.includes(ex.type) || ex.passage) continue;
       const sig = signature(ex);
@@ -80,8 +97,52 @@ export function timedProvider(chapter, level) {
 }
 export const canChallenge = (chapter) => !!chapter?.generators?.length && !chapter.series && chapter.id !== 'dictees';
 
+/** Série « À revoir » : d'abord les erreurs dues aujourd'hui (les plus fréquentes en tête), puis les autres. */
 export function buildReviewSeries(chapterId, count = 8) {
-  return reviewItems(chapterId).slice(0, count).map((r) => ({ ...r.exercise, _review: true, _chapterId: r.chapterId }));
+  const due = dueReviewItems(chapterId);
+  const dueSigs = new Set(due.map((r) => r.sig));
+  const rest = reviewItems(chapterId).filter((r) => !dueSigs.has(r.sig));
+  return [...due, ...rest].slice(0, count).map((r) => ({ ...r.exercise, _review: true, _chapterId: r.chapterId }));
+}
+
+/** Un exercice du chapitre au niveau demandé (difficulté adaptative en cours de série). */
+export function oneExercise(chapter, level) {
+  if (!chapter?.generators?.length || chapter.series) return null;
+  for (let k = 0; k < 20; k++) {
+    const { gen } = pickGenerator(chapter);
+    const ex = validateExercise(gen(rng, level));
+    if (!ex) continue;
+    const sig = signature(ex);
+    if (recent.includes(sig) && k < 15) continue;
+    remember(sig);
+    return ex;
+  }
+  return null;
+}
+
+// --- Défi du jour : 60 secondes, chapitres tirés au sort selon la date (les mêmes toute la journée) ---
+export function dailyChallengeChapters(day, { foot = false } = {}) {
+  let h = 0;
+  for (const c of day) h = (Math.imul(31, h) + c.charCodeAt(0)) | 0;
+  const r = makeRng(h >>> 0);
+  const pool = BUILTIN_CHAPTERS.filter((c) => canChallenge(c) && (!c.onlyFoot || foot) && c.subject !== '5e');
+  const worked = pool.filter((c) => notion(c.id).attempts > 0);
+  const base = worked.length >= 3 ? worked : pool;
+  return shuffle(r, base).slice(0, 3);
+}
+export function dailyChallengeProvider(day, opts = {}) {
+  const chapters = dailyChallengeChapters(day, opts);
+  const providers = chapters.map((c) => ({ c, next: timedProvider(c, adaptiveLevel(c.id)) }));
+  let i = 0;
+  const next = () => {
+    for (let k = 0; k < providers.length; k++) {
+      const p = providers[i++ % providers.length];
+      const ex = p.next();
+      if (ex) return { ...ex, _chapterId: p.c.id };
+    }
+    return null;
+  };
+  return { chapters, next };
 }
 
 /** Suggestion du jour : la notion la plus fragile déjà travaillée, sinon une nouvelle. */
@@ -98,28 +159,18 @@ export function suggestChapter(subjectId) {
 }
 
 // --- Moteur IA -----------------------------------------------------------------
-// Deux transports possibles :
-//  1. « server » : le serveur Node (server.js) détient la clé → mode recommandé sur ordinateur.
-//  2. « device » : la clé est enregistrée sur l'appareil (ex. iPhone, site statique sans serveur)
-//     et l'API Claude est appelée directement depuis le navigateur.
-const DEVICE_KEY = 'app6e.ai-device.v1';
-export const DEFAULT_DEVICE_MODEL = 'claude-opus-5-5';
-export const DEVICE_MODELS = [
-  ['claude-opus-5-5', 'Claude Opus 5.5 (meilleure qualité)'],
-  ['claude-sonnet-5-5', 'Claude Sonnet 5.5 (équilibré)'],
-  ['claude-haiku-5-5', 'Claude Haiku 5.5 (le plus économique)'],
-];
+// Deux relais possibles, tous deux côté serveur :
+//  1. « server » : le serveur Node (server.js) lancé sur l'ordinateur familial ;
+//  2. « relay »  : l'Edge Function Supabase « m6-ai » (site publié), réservée aux familles liées.
+export const RELAY_URL = `${SUPABASE_URL}/functions/v1/m6-ai`;
+const LEGACY_DEVICE_KEY = 'app6e.ai-device.v1';
 
-export function getDeviceAi() {
-  try { return JSON.parse(localStorage.getItem(DEVICE_KEY)) || {}; } catch { return {}; }
+/** Supprime une éventuelle clé API enregistrée par une ancienne version (elle ne doit plus exister côté client). */
+export function purgeLegacyKeys() {
+  try { localStorage.removeItem(LEGACY_DEVICE_KEY); } catch { /* stockage indisponible */ }
 }
-export function setDeviceAi(cfg) {
-  try {
-    if (!cfg) localStorage.removeItem(DEVICE_KEY);
-    else localStorage.setItem(DEVICE_KEY, JSON.stringify(cfg));
-  } catch { /* stockage indisponible */ }
-  statusCache = null;
-}
+
+const familyCode = () => { try { return JSON.parse(localStorage.getItem('app6e.family.v1'))?.code || ''; } catch { return ''; } };
 
 let statusCache = null;
 export async function aiStatus(force = false) {
@@ -129,10 +180,15 @@ export async function aiStatus(force = false) {
     const r = await fetch('api/health', { cache: 'no-store' });
     if (r.ok && (r.headers.get('content-type') || '').includes('json')) server = await r.json();
   } catch { /* pas de serveur : site statique ou hors ligne */ }
-  const device = getDeviceAi();
-  if (server.ai) statusCache = { ai: true, mode: 'server', model: server.model };
-  else if (device.key) statusCache = { ai: true, mode: 'device', model: device.model || DEFAULT_DEVICE_MODEL };
-  else statusCache = { ai: false, offline: !server.ok };
+  if (server.ai) return (statusCache = { ai: true, mode: 'server', model: server.model });
+  let relay = { ai: false };
+  try {
+    const r = await fetch(RELAY_URL, { headers: { apikey: SUPABASE_KEY }, cache: 'no-store' });
+    if (r.ok) relay = await r.json();
+  } catch { /* hors ligne */ }
+  const linked = !!familyCode();
+  if (relay.ai && linked) statusCache = { ai: true, mode: 'relay', model: relay.model };
+  else statusCache = { ai: false, offline: !server.ok && !relay.ok, needsLink: relay.ai && !linked, relayReady: !!relay.ai };
   return statusCache;
 }
 
@@ -142,68 +198,21 @@ function withTimeout(ms) {
   return { signal: ctrl.signal, done: () => clearTimeout(timer) };
 }
 
-async function callServer(body, signal) {
-  const r = await fetch('api/generate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal,
-  });
+async function post(url, body, signal, headers = {}) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || `Erreur ${r.status}`);
   return data;
 }
 
-/** Appel direct de l'API Claude depuis le navigateur (clé enregistrée sur l'appareil). */
-async function callDevice(rawBody, signal) {
-  const { key, model = DEFAULT_DEVICE_MODEL } = getDeviceAi();
-  const b = sanitizeBody(rawBody);
-  const mode = AI_MODES.includes(b.mode) ? b.mode : 'exercises';
-  if (mode === 'module' && b.request.trim().length < 3) throw new Error('Décris le sujet du module.');
-  const prompt = buildPrompt({ ...b, mode });
-  const fallback = FALLBACK_MODELS.includes(model);
-
-  async function ask(useSchema) {
-    const headers = {
-      'content-type': 'application/json',
-      'x-api-key': key,
-      'anthropic-version': '2026-10-21',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    };
-    // Reprise automatique sur un autre modèle si la requête est refusée par les filtres de sécurité.
-    if (fallback) headers['anthropic-beta'] = 'server-side-fallback-2026-07-01';
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers,
-      signal,
-      body: JSON.stringify({
-        model,
-        max_tokens: 16000,
-        system: SYSTEM,
-        messages: [{ role: 'user', content: prompt + (useSchema ? '' : '\nRéponds uniquement avec un objet JSON valide, sans texte autour.') }],
-        output_config: { effort: mode === 'module' ? 'medium' : 'low', ...(useSchema ? { format: { type: 'json_schema', schema: SCHEMAS[mode] } } : {}) },
-        ...(fallback ? { fallbacks: 'default' } : {}),
-      }),
-    });
-    const data = await r.json().catch(() => ({}));
-    if (r.status === 400 && useSchema) return ask(false); // schéma refusé : on retente en JSON libre
-    if (r.status === 401) throw new Error('Clé API invalide : vérifie-la dans l’espace parents.');
-    if (r.status === 403) throw new Error('Cette clé API n’a pas accès au modèle choisi.');
-    if (r.status === 429) throw new Error('L’IA est très sollicitée (ou le crédit API est épuisé). Réessaie plus tard.');
-    if (!r.ok) throw new Error(`Erreur de l’API Claude (${r.status}).`);
-    if (data.stop_reason === 'refusal') throw new Error('La demande a été refusée par l’IA. Reformule-la autrement.');
-    if (data.stop_reason === 'max_tokens') throw new Error('La réponse de l’IA était trop longue. Réessaie.');
-    return parseJson((data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join(''));
-  }
-  return postProcess(mode, await ask(true));
-}
-
 async function callApi(body, timeoutMs = 180000) {
   const st = await aiStatus();
-  if (!st.ai) throw new Error('La génération IA n’est pas configurée (voir l’espace parents).');
+  if (!st.ai) throw new Error(st.needsLink ? 'Pour utiliser l’IA, un parent doit d’abord relier l’appli (espace Parents → Application parents).' : 'La génération IA n’est pas disponible pour le moment.');
   const t = withTimeout(timeoutMs);
   try {
-    return st.mode === 'device' ? await callDevice(body, t.signal) : await callServer(body, t.signal);
+    return st.mode === 'relay'
+      ? await post(RELAY_URL, { ...body, familyCode: familyCode() }, t.signal, { apikey: SUPABASE_KEY })
+      : await post('api/generate', body, t.signal);
   } catch (e) {
     if (e.name === 'AbortError') throw new Error('La génération a pris trop de temps. Réessaie dans un instant.');
     if (e instanceof TypeError) throw new Error('Pas de connexion internet : les exercices hors ligne restent disponibles !');
@@ -211,13 +220,6 @@ async function callApi(body, timeoutMs = 180000) {
   } finally {
     t.done();
   }
-}
-
-/** Petit test de la clé enregistrée sur l'appareil (requête minimale). */
-export async function testDeviceKey() {
-  const data = await callApi({ mode: 'exercises', subject: 'Français', level: 1, count: 3,
-    chapter: { title: 'Les homophones a / à', summary: 'a / à', lesson: 'a = avait ; à = préposition' } }, 120000);
-  return (data.exercises || []).length;
 }
 
 function lessonText(chapter) {

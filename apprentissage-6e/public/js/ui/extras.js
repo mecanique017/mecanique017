@@ -2,7 +2,7 @@
 // rédaction, brevets et diplômes, rapport parents, code parent, lecture à voix haute des leçons.
 import { h, md, mount, add, clear, toast, confetti, speak, canSpeak } from './dom.js';
 import {
-  getState, setProfile, setSetting, notion, weekMission, dueChapterIds, activityLog, addRedaction, checkBadges,
+  getState, setProfile, setSetting, notion, weekMission, dueChapterIds, dueReviewItems, activityLog, addRedaction, checkBadges,
 } from '../core/state.js';
 import { MISSION_REWARD, AVATAR_UNLOCKS, JERSEYS, jerseyOf } from '../core/missions.js';
 import { getChapter, allChapters, aiStatus, aiRedaction, weaknesses } from '../core/generator.js';
@@ -12,6 +12,7 @@ import { isFoot, unit, badgeView } from '../core/theme.js';
 import { masteryLabel } from '../core/gamification.js';
 import { familyLink, pushNow, unlink, linkUrl, prettyCode, unreadMessages, markRead, accountLink, deviceInfo } from '../core/family.js';
 import { PARENT_APP_URL } from '../core/family-api.js';
+import { backupConfig, setupBackup, disableBackup, backupNow, listBackups, restoreBackup, encryptedFile, importEncryptedFile } from '../core/backup.js';
 import qrcode from '../vendor/qrcode.js';
 
 // ---------------------------------------------------------------------------------------------
@@ -49,9 +50,12 @@ export function missionCard() {
 
 /** Série « révision du jour » : 2 ou 3 exercices de chaque chapitre à réviser. */
 export function buildTodaySeries(buildSeries) {
+  // 1) Erreurs dues aujourd'hui (Leitner), les plus fréquentes d'abord — au plus 4.
+  const errors = dueReviewItems().slice(0, 4).map((r) => ({ ...r.exercise, _review: true, _chapterId: r.chapterId }));
+  // 2) Chapitres dont la révision espacée tombe aujourd'hui.
   const due = dueChapterIds().map(getChapter).filter((c) => c && (c.generators?.length || c.exercises?.length)).slice(0, 4);
   const per = due.length <= 2 ? 4 : due.length === 3 ? 3 : 2;
-  return due.flatMap((c) => buildSeries(c, { count: per }).slice(0, per).map((e) => ({ ...e, _chapterId: c.id })));
+  return [...errors, ...due.flatMap((c) => buildSeries(c, { count: per }).slice(0, per).map((e) => ({ ...e, _chapterId: c.id })))];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -458,6 +462,64 @@ export function parentMessagesCard() {
       h('p.msg-text', m.text),
       h('button.btn.primary', { type: 'button', onclick: () => { msgs.forEach((x) => markRead(x.id)); confetti(30); card.replaceWith(parentMessagesCard() || h('span')); } }, 'Merci ❤️')));
   return card;
+}
+
+// ---------------------------------------------------------------------------------------------
+// 🛡️ Sauvegardes chiffrées (cloud personnel) — espace parents
+export function backupSection() {
+  const box = h('section.card.backup');
+  const render = async () => {
+    const cfg = backupConfig();
+    const pass = h('input.text', { type: 'password', autocomplete: 'new-password', placeholder: 'Phrase secrète (8 caractères minimum)', 'aria-label': 'Phrase secrète de sauvegarde', maxlength: 100 });
+    const fileIn = h('input', { type: 'file', accept: '.m6bak,application/octet-stream,application/json', hidden: true, onchange: async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const p = prompt('Phrase secrète de cette sauvegarde :');
+      if (!p) return;
+      try { await importEncryptedFile(await f.text(), p); toast('Progression restaurée ✅', 'ok'); location.hash = '#/'; } catch (err) { toast(err.message, 'warn', 6000); }
+    } });
+    const restoreFile = h('button.btn.ghost', { type: 'button', onclick: () => fileIn.click() }, '📂 Restaurer un fichier .m6bak');
+    if (!cfg.enabled) {
+      mount(box,
+        h('h2', '🛡️ Sauvegardes chiffrées'),
+        h('p', 'Une copie de la progression est chiffrée sur ce téléphone puis envoyée chaque jour dans votre espace famille. Sans votre phrase secrète, personne ne peut la lire (pas même le serveur).'),
+        h('label', 'Choisissez une phrase secrète (à noter, elle sert à restaurer)'), pass,
+        h('div.actions',
+          h('button.btn.primary', { type: 'button', onclick: async (e) => {
+            e.target.disabled = true;
+            try { await setupBackup(pass.value); toast('Sauvegardes activées 🛡️', 'ok'); await backupNow().catch(() => {}); render(); } catch (err) { toast(err.message, 'warn'); e.target.disabled = false; }
+          } }, '🛡️ Activer les sauvegardes'),
+          restoreFile, fileIn));
+      return;
+    }
+    let list = [];
+    try { list = await listBackups(); } catch { /* hors ligne */ }
+    mount(box,
+      h('h2', '🛡️ Sauvegardes chiffrées : activées ✅'),
+      h('p.small.muted', `Dernière sauvegarde : ${cfg.lastAt ? new Date(cfg.lastAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'jamais'}${cfg.lastError ? ' · ⚠️ ' + cfg.lastError : ''} · automatique chaque jour, 7 conservées.`),
+      list.length ? h('ul.list', list.map((b) => h('li',
+        h('span', `${new Date(b.at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} · ${Math.round(b.size / 1024)} Ko`),
+        h('button.btn.ghost.small-btn', { type: 'button', onclick: async () => {
+          const p = prompt('Phrase secrète pour restaurer cette sauvegarde :');
+          if (!p) return;
+          if (!confirm('Remplacer la progression actuelle par cette sauvegarde ?')) return;
+          try { await restoreBackup(b.id, p); toast('Progression restaurée ✅', 'ok'); location.hash = '#/'; } catch (err) { toast(err.message, 'warn', 6000); }
+        } }, 'Restaurer')))) : h('p.small.muted', 'Aucune sauvegarde en ligne pour l’instant (l’appli doit être liée à l’espace parents).'),
+      h('div.actions',
+        h('button.btn.secondary', { type: 'button', onclick: async () => { try { await backupNow(); toast('Sauvegarde envoyée ✅', 'ok'); render(); } catch (err) { toast(err.message, 'warn'); } } }, '☁️ Sauvegarder maintenant'),
+        h('button.btn.secondary', { type: 'button', onclick: async () => {
+          try {
+            const blob = await encryptedFile();
+            const a = h('a', { href: URL.createObjectURL(blob), download: `mission6e-${new Date().toISOString().slice(0, 10)}.m6bak` });
+            document.body.append(a); a.click(); a.remove();
+            toast('Fichier chiffré prêt : enregistrez-le dans iCloud Drive ou Google Drive.', 'ok', 5000);
+          } catch (err) { toast(err.message, 'warn'); }
+        } }, '💾 Fichier chiffré (iCloud / Drive)'),
+        restoreFile, fileIn,
+        h('button.btn.ghost.danger', { type: 'button', onclick: () => { if (confirm('Désactiver les sauvegardes automatiques sur cet appareil ?')) { disableBackup(); render(); } } }, 'Désactiver')));
+  };
+  render();
+  return box;
 }
 
 export { add, md };

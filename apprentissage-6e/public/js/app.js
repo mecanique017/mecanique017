@@ -3,20 +3,24 @@ import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
 import { runSeries } from './ui/player.js';
 import {
   getState, onChange, setProfile, setSetting, notion, record, currentStreak, reviewItems, addCustomChapter, dueChapterIds, weekMission,
+  dueReviewItems, dailyChallenge, recordDailyChallenge, DAILY_CHALLENGE, wasRecovered, storageHealth,
   removeCustomChapter, checkBadges, exportData, importData, resetAll, poolCount, poolGet,
 } from './core/state.js';
 import { masteryLabel, DAILY_GOAL, levelFromMastery } from './core/gamification.js';
 import {
   allChapters, getChapter, buildSeries, buildReviewSeries, suggestChapter, aiStatus, aiSeries, aiModule, weaknesses,
-  getDeviceAi, setDeviceAi, testDeviceKey, DEVICE_MODELS, DEFAULT_DEVICE_MODEL, timedProvider, canChallenge,
+  purgeLegacyKeys, timedProvider, canChallenge, oneExercise, adaptiveLevel, dailyChallengeProvider,
 } from './core/generator.js';
 import { DOMAIN_ORDER, AI_SUBJECTS, SUBJECTS } from './content/index.js';
 import { todayKey } from './core/utils.js';
 import { startFamilySync, onMessages } from './core/family.js';
+import { viewProgression } from './ui/progression.js';
+import { autoBackup } from './core/backup.js';
+import { logError, errorLog, clearErrorLog } from './core/errors.js';
 import { isFoot, levelView, unit, buts, badgesView, applyTheme } from './core/theme.js';
 import {
   avatarEl, reviewTodayCard, missionCard, buildTodaySeries, lockerSection, shareChallenge, viewFriendChallenge,
-  lessonSpeech, readButton, viewRedaction, viewDiploma, diplomasSection, parentUnlocked, viewPinGate, pinSettings, reportSection, familySection, parentMessagesCard,
+  lessonSpeech, readButton, viewRedaction, viewDiploma, diplomasSection, parentUnlocked, viewPinGate, pinSettings, reportSection, familySection, parentMessagesCard, backupSection,
 } from './ui/extras.js';
 import { viewJeux, viewPendu, viewCroises, viewTables, viewMemory, viewCarte, viewFiches, viewVacances, vacationPlan, finishVacationDay } from './ui/jeux.js';
 
@@ -166,8 +170,11 @@ function viewHome() {
   // « À faire » : seulement ce qui est utile aujourd'hui.
   const due = dueChapterIds().map(getChapter).filter(Boolean);
   const w = weekMission();
+  const dueErr = dueReviewItems().length;
+  const chal = dailyChallenge();
   const todo = [
-    due.length ? todoRow('#/jouer/__jour', '📅', 'Révision du jour', `${due.length} chapitre${due.length > 1 ? 's' : ''} à revoir pour bien retenir · 5 min`) : null,
+    due.length || dueErr ? todoRow('#/jouer/__jour', '📅', 'Révision du jour', `${dueErr ? `${dueErr} erreur${dueErr > 1 ? 's' : ''} à retravailler` : ''}${dueErr && due.length ? ' + ' : ''}${due.length ? `${due.length} chapitre${due.length > 1 ? 's' : ''} à revoir` : ''} · 5 min`) : null,
+    todoRow('#/jouer/__defi', chal.rewarded ? '✅' : '⚡', 'Défi du jour (60 s)', chal.plays ? `Ton meilleur score aujourd’hui : ${chal.best}${chal.rewarded ? ' · bonus gagné' : ` · ${DAILY_CHALLENGE.rewardScore} bonnes réponses pour le bonus`}` : `Les mêmes questions pour tout le monde aujourd’hui · +${DAILY_CHALLENGE.reward} ${isFoot() ? 'points' : 'XP'}`),
     s.review.length ? todoRow('#/revoir', '🔁', `Corriger mes erreurs (${s.review.length})`, 'Refais les exercices ratés') : null,
     todoRow('#/matieres', w.done ? '✅' : w.mission.emoji, isFoot() ? 'Objectif du coach' : 'Mission de la semaine', w.done ? 'Accomplie, bravo !' : w.mission.text,
       w.done ? null : h('div.mbar.thin', h('i', { style: { width: Math.round((w.progress / w.mission.target) * 100) + '%' } }))),
@@ -320,8 +327,24 @@ function viewChapter(id) {
 async function viewPlay(id, params) {
   const isAllReview = id === '__revoir';
   const isToday = id === '__jour';
-  const ch = isAllReview ? { id: '__revoir', title: 'À revoir', emoji: '🔁' } : isToday ? { id: '__jour', title: 'Révision du jour', emoji: '📅' } : id === '__vac' ? { id: '__vac', title: 'Cahier de vacances', emoji: '☀️' } : getChapter(id);
+  const ch = isAllReview ? { id: '__revoir', title: 'À revoir', emoji: '🔁' } : isToday ? { id: '__jour', title: 'Révision du jour', emoji: '📅' } : id === '__vac' ? { id: '__vac', title: 'Cahier de vacances', emoji: '☀️' } : id === '__defi' ? { id: '__defi', title: 'Défi du jour', emoji: '⚡' } : getChapter(id);
   if (!ch) return notFound();
+  if (id === '__defi') {
+    const dp = dailyChallengeProvider(todayKey(), { foot: isFoot() });
+    if (!dp.chapters.length) { toast('Le défi du jour n’est pas disponible.', 'warn'); return go('#/'); }
+    return runSeries(app, {
+      chapter: { ...ch, title: `Défi du jour : ${dp.chapters.map((c) => c.emoji).join(' ')}` },
+      timed: { seconds: DAILY_CHALLENGE.seconds, next: dp.next },
+      subjectOf: (cid) => getChapter(cid)?.subject || '',
+      mode: 'defi-jour',
+      onFinish: (results) => {
+        const r = recordDailyChallenge(results.filter((x) => x.correct).length);
+        if (r.rewarded) toast(`⚡ Défi du jour réussi : +${DAILY_CHALLENGE.reward} ${isFoot() ? 'points' : 'XP'} !`, 'ok', 5000);
+        else if (r.isRecord) toast(`Nouveau record du jour : ${r.best} !`, 'ok');
+      },
+      onExit: () => go('#/'), onLesson: () => go('#/progression'), onReplay: () => go('#/jouer/__defi', true),
+    });
+  }
   const src = params.get('src') || 'local';
   const level = Number(params.get('niveau')) || undefined;
   const subjectOf = (cid) => getChapter(cid)?.subject || '';
@@ -407,10 +430,13 @@ async function viewPlay(id, params) {
   }
   if (!exercises.length) { toast('Aucun exercice disponible pour ce module.', 'warn'); return go(`#/chapitre/${ch.id}`); }
 
+  const adaptiveOk = src === 'local' && !level && !isAllReview && ch.generators?.length && !ch.series;
   runSeries(app, {
     chapter: ch,
     exercises,
     subjectOf,
+    adapt: adaptiveOk ? (lv) => oneExercise(ch, lv) : null,
+    startLevel: adaptiveOk ? adaptiveLevel(ch.id) : null,
     mode: isAllReview || src === 'review' ? 'review' : 'series',
     onExit: () => go(isAllReview ? '#/' : `#/chapitre/${ch.id}`),
     onLesson: () => go(isAllReview ? '#/' : `#/chapitre/${ch.id}`),
@@ -457,6 +483,7 @@ function viewBadges() {
         const got = s.badges.includes(b.id);
         return h('div.badge', { class: got ? 'unlocked' : 'locked' }, h('span.emoji', got ? b.emoji : '🔒'), h('strong', b.name), h('small', b.desc));
       }))),
+    h('a.card.todo-row.progress-link', { href: '#/progression' }, h('span.emoji', '📈'), h('div', h('strong', 'Ma progression'), h('small.muted', 'Activité, maîtrise par matière, erreurs fréquentes, défi du jour')), h('span.chev', '›')),
     diplomasSection(),
     lockerSection(() => { renderHeader(); viewBadges(); }),
   );
@@ -551,6 +578,7 @@ function viewParent() {
       return h('li', h('span', `${r.date} · ${c ? c.emoji + ' ' + c.title : 'À revoir'}`), h('span.pill', `${r.score}/${r.total} du 1er coup`));
     }))) : null,
     familySection(),
+    backupSection(),
     reportSection(),
     h('section.card.share',
       h('h2', '📲 Partager / installer l’application'),
@@ -573,45 +601,39 @@ function viewParent() {
         h('button.btn.secondary', { type: 'button', onclick: () => fileInput.click() }, '📂 Importer'), fileInput,
         h('button.btn.ghost.danger', { type: 'button', onclick: () => { if (confirm('Effacer toute la progression ? Cette action est définitive.')) { resetAll(); go('#/', true); } } }, '🗑️ Tout réinitialiser')),
       pinSettings()),
+    healthSection(),
   );
+}
+
+/** 🩺 État de l'application : stockage, copie de secours, journal des erreurs d'interface. */
+function healthSection() {
+  const st = storageHealth();
+  const errs = errorLog();
+  const box = h('section.card',
+    h('h2', '🩺 État de l’application'),
+    h('ul.small',
+      h('li', st.error ? `⚠️ Problème d’enregistrement : ${st.error}` : '✅ Enregistrement local : normal'),
+      h('li', st.hasBackup ? '✅ Copie de secours locale : présente (mise à jour chaque jour)' : 'ℹ️ Copie de secours locale : créée à la prochaine activité'),
+      h('li', `🔢 Format des données : version ${getState().version}`)),
+    errs.length ? h('details',
+      h('summary', `Journal des incidents (${errs.length})`),
+      h('ul.small', errs.map((e) => h('li', `${new Date(e.at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} · ${e.where || 'accueil'} · ${e.message}`))),
+      h('button.btn.ghost.small-btn', { type: 'button', onclick: () => { clearErrorLog(); box.replaceWith(healthSection()); } }, 'Vider le journal')) : h('p.small.muted', 'Aucun incident enregistré.'));
+  return box;
 }
 /** Bloc « Génération IA » de l'espace parents : état + clé enregistrée sur l'appareil. */
 async function renderAiBox(box) {
   const st = await aiStatus(true);
-  const dev = getDeviceAi();
-  const keyInput = h('input.text', { type: 'password', placeholder: 'sk-ant-…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Clé API' });
-  const model = h('select.text', DEVICE_MODELS.map(([id, label]) => h('option', { value: id, selected: (dev.model || DEFAULT_DEVICE_MODEL) === id }, label)));
-  const result = h('div');
-  const save = async () => {
-    const key = keyInput.value.trim() || dev.key;
-    if (!key || !/^sk-ant-/.test(key)) { toast('Colle une clé qui commence par « sk-ant- ».', 'warn'); return; }
-    setDeviceAi({ key, model: model.value });
-    mount(result, h('p.muted', '⏳ Test de la clé en cours (quelques secondes)…'));
-    try {
-      const n = await testDeviceKey();
-      mount(result, h('p.ok-text', `✅ Clé valide : ${n} exercices de test générés. L’IA est active sur cet appareil.`));
-      toast('IA activée ✨', 'ok');
-    } catch (e) {
-      mount(result, h('p.error', '😕 ', e.message));
-    }
-  };
-  const deviceForm = h('div.device-ai',
-    h('h3', '📱 Clé API sur cet appareil'),
-    h('p.small.muted', 'Pour utiliser l’IA sur iPhone ou iPad sans serveur. La clé reste uniquement dans ce téléphone (jamais incluse dans l’export de progression). Conseil : créez une clé dédiée avec une limite de dépenses mensuelle sur platform.claude.com.'),
-    dev.key ? h('p.small', `Clé enregistrée : ${dev.key.slice(0, 10)}…${dev.key.slice(-4)}`) : null,
-    h('label', dev.key ? 'Remplacer la clé (facultatif)' : 'Clé API Claude'), keyInput,
-    h('label', 'Modèle'), model,
-    h('div.actions',
-      h('button.btn.primary', { type: 'button', onclick: save }, dev.key ? 'Enregistrer et tester' : 'Activer l’IA'),
-      dev.key ? h('button.btn.ghost.danger', { type: 'button', onclick: () => { setDeviceAi(null); toast('Clé supprimée de cet appareil.'); renderAiBox(box); } }, 'Supprimer la clé') : null),
-    result);
+  const where = st.mode === 'server' ? 'via le serveur de l’ordinateur' : 'via le relais sécurisé du site';
   mount(box,
     st.ai
-      ? h('p.ok-text', `✅ Génération IA active (${st.mode === 'server' ? 'via le serveur' : 'clé sur cet appareil'}, modèle ${st.model}). ${poolCount()} exercices IA en réserve locale.`)
-      : h('p.warn', '⚠️ Génération IA désactivée : aucune clé API configurée. Les exercices hors ligne restent illimités.'),
-    st.mode === 'server' ? null : deviceForm,
-    st.mode === 'server' ? null : h('details.small',
-      h('summary', 'Sur ordinateur : utiliser plutôt le serveur Node'),
+      ? h('p.ok-text', `✅ Génération IA active (${where}, modèle ${st.model}). ${poolCount()} exercices IA en réserve locale.`)
+      : st.needsLink
+        ? h('p.warn', '🔗 L’IA est disponible : reliez d’abord l’appli à l’espace parents (section « Application parents » ci-dessus) pour l’activer.')
+        : h('p.warn', '⚠️ Génération IA indisponible pour le moment. Les exercices hors ligne restent illimités.'),
+    h('p.small.muted', '🔒 Sécurité : la clé de l’IA est conservée uniquement sur le serveur. Elle n’est jamais enregistrée dans ce téléphone ni envoyée au navigateur. Chaque famille dispose d’un quota quotidien.'),
+    h('details.small',
+      h('summary', 'Sur ordinateur : utiliser le serveur Node'),
       h('ol',
         h('li', 'Copiez le fichier « .env.example » en « .env » à la racine du projet.'),
         h('li', 'Collez la clé : ANTHROPIC_API_KEY=sk-ant-…'),
@@ -635,7 +657,37 @@ function go(hash, force = false) {
   else location.hash = hash;
 }
 
+/** « Error boundary » : une vue qui plante n'emporte pas l'application, on affiche un écran de secours. */
 function route() {
+  try {
+    routeUnsafe();
+    focusPage();
+  } catch (e) {
+    showCrash(e);
+  }
+}
+function showCrash(e) {
+  logError(e, location.hash);
+  console.error(e);
+  try { renderHeader(); renderTabbar(); } catch { /* en-tête indisponible : on continue */ }
+  mount(app, h('section.card.crash', { role: 'alert' },
+    h('h1', { tabindex: '-1' }, '😵 Oups, cette page a eu un souci'),
+    h('p', 'Pas de panique : ta progression est bien enregistrée. Tu peux revenir à l’accueil et continuer.'),
+    h('div.actions',
+      h('a.btn.primary', { href: '#/' }, '🏠 Retour à l’accueil'),
+      h('button.btn.secondary', { type: 'button', onclick: () => location.reload() }, '🔄 Recharger'))));
+  app.querySelector('h1')?.focus();
+}
+/** Accessibilité : à chaque changement de page, le lecteur d'écran est placé sur le titre. */
+let firstRoute = true;
+function focusPage() {
+  if (firstRoute) { firstRoute = false; return; }
+  if (/^#\/jouer/.test(location.hash)) return; // le moteur de séries gère son propre focus
+  const t = app.querySelector('h1, h2');
+  if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
+  document.title = `${t ? t.textContent.trim().slice(0, 50) + ' · ' : ''}Mission 6e`;
+}
+function routeUnsafe() {
   applyTheme();
   renderHeader();
   renderTabbar();
@@ -649,6 +701,7 @@ function route() {
   switch (parts[0]) {
     case undefined: return viewHome();
     case 'matieres': return viewSubjects();
+    case 'progression': return viewProgression(app);
     case 'matiere': return viewSubject(parts[1]);
     case 'chapitre': return viewChapter(parts[1]);
     case 'jouer': return viewPlay(parts[1], params);
@@ -683,8 +736,20 @@ onChange((_, ev) => {
   if (ev.type !== 'profile') renderHeader();
   if (ev.type === 'mission-done') { confetti(); toast(`🗓️ ${isFoot() ? 'Objectif du coach' : 'Mission de la semaine'} accomplie : bravo !`, 'ok', 5000); }
 });
+// Erreurs non rattrapées (promesses, scripts) : journalisées, l'appli reste utilisable.
+window.addEventListener('error', (e) => logError(e.error || e.message, location.hash));
+window.addEventListener('unhandledrejection', (e) => logError(e.reason, location.hash));
+// Sécurité : suppression de toute clé API laissée par une ancienne version (l'IA passe par le serveur).
+purgeLegacyKeys();
+// Demande au navigateur de ne pas effacer les données de l'appli (progression, journal) en cas de manque de place.
+navigator.storage?.persist?.().catch(() => {});
+if (wasRecovered()) setTimeout(() => toast('Ta progression a été restaurée depuis la copie de secours ✅', 'ok', 6000), 800);
+onChange((_, ev) => { if (ev.type === 'storage-error') toast('⚠️ Mémoire du téléphone pleine : libère de la place pour que ta progression soit bien enregistrée.', 'warn', 8000); });
 // Synchronisation avec l'application parents + messages d'encouragement reçus.
 startFamilySync();
+// Sauvegarde chiffrée automatique (une fois par jour si activée et liée).
+setTimeout(() => autoBackup(), 8000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') autoBackup(); });
 onMessages((msgs) => {
   if (!msgs.length) return;
   toast(`💌 Nouveau message de ${msgs[msgs.length - 1].from || 'tes parents'} !`, 'ok', 5000);
