@@ -617,5 +617,20 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(['physique-chimie', 'svt', 'histoire-geo'].every((sid) => ar.arcadeChapters(SUBJECTS.flatMap((x) => x.chapters), { subject: sid, grade: 'Tle' }).some((c) => c.grade === 'Tle')), 'arcade : chapitres de Terminale en physique, SVT et histoire');
 }
 
+// 17. Figures : toute question qui parle d'une figure en fournit une, et l'arcade les affiche
+{
+  const { SUBJECTS } = await import('../public/js/content/index.js');
+  const RX = /ces deux droites|cet angle|ci-dessous|cette figure|sur la figure|ce triangle|ce rectangle|ce cercle/i;
+  const r = makeRng(17); const missing = new Set();
+  for (const sub of SUBJECTS) for (const c of sub.chapters) for (const g of c.generators || []) for (let i = 0; i < 40; i++) {
+    let ex; try { ex = g(r, 1 + (i % 3)); } catch { continue; }
+    const txt = [ex.question, ex.text].filter(Boolean).join(' ');
+    if (RX.test(txt) && !ex.figure) missing.add(`${c.id} : ${txt.slice(0, 60)}`);
+  }
+  expect(!missing.size, `figures : aucune question ne renvoie à une figure absente ${[...missing].slice(0, 3).join(' | ')}`);
+  const arcadeSrc = fs.readFileSync(new URL('../public/js/ui/arcade.js', import.meta.url), 'utf8');
+  expect((arcadeSrc.match(/fig\((?:ex|it\.ex)\)/g) || []).length >= 4 && arcadeSrc.includes("renderFigure"), 'figures : affichées dans les 4 jeux à exercices de l’arcade');
+}
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);

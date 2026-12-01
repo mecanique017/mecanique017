@@ -17,6 +17,10 @@ import {
   aValues, targetParabola, parabola, compareParabola, formatParabola,
 } from '../core/arcade.js';
 import { exerciseWidget } from './player.js';
+import { renderFigure } from './figure.js';
+
+/** Figure de l'exercice (angle, droites, fraction…), indispensable quand la question y fait référence. */
+const fig = (ex) => (ex.figure ? renderFigure(ex.figure) : null);
 
 const rng = makeRng(Date.now() ^ 0xa4cade);
 const stars = (l) => '★'.repeat(l) + '☆'.repeat(3 - l);
@@ -136,7 +140,7 @@ function quizGame(app, subject) {
     busy = false;
     const buttons = options.map((c, i) => h('button.choice.arcade-choice', { type: 'button', onclick: () => answer(i) }, md(c)));
     mount(stage, h('article.card.arcade-q', h('small.muted', `${ch.emoji} ${ch.title}`),
-      h('p.question', md(isVF ? `Vrai ou faux ? ${ex.statement}` : ex.question)), h('div.choices', buttons)));
+      h('p.question', md(isVF ? `Vrai ou faux ? ${ex.statement}` : ex.question)), fig(ex), h('div.choices', buttons)));
     function answer(i) {
       if (busy || over) return;
       busy = true;
@@ -219,7 +223,7 @@ function triGame(app, subject) {
       setTimeout(next, ok ? 280 : 1000);
     };
     mount(stage, h('article.card.tri-zone',
-      h('p.tri-criterion', md(it.criterion)), h('small.muted', `${it.ch.emoji} ${it.ch.title}`), card,
+      h('p.tri-criterion', md(it.criterion)), h('small.muted', `${it.ch.emoji} ${it.ch.title}`), fig(it.ex), card,
       h('div.tri-bins', h('button.btn.tri-bin.yes', { type: 'button', onclick: () => sortTo(true) }, it.left), h('button.btn.tri-bin.no', { type: 'button', onclick: () => sortTo(false) }, it.right)),
       h('p.small.muted.center', 'Astuce : flèches ← et → du clavier. Une erreur coûte 3 secondes.')));
     current.sortTo = sortTo;
@@ -296,7 +300,7 @@ function escapeGame(app, subject) {
     mount(stage, h('article.card.escape-room',
       h('div.escape-doors', [0, 1, 2].map((i) => h('span', { class: i < room ? 'open' : i === room ? 'current' : '' }, i < room ? '🚪✅' : i === room ? '🚪🔒' : '🚪'))),
       h('h2', `Salle ${room + 1} : ${r.name}`), h('p.muted', r.story), h('small.muted', `${ch.emoji} ${ch.title}`),
-      h('p.question', md(ex.question || '')), w.el, h('div.actions', btn), fb));
+      h('p.question', md(ex.question || '')), fig(ex), w.el, h('div.actions', btn), fb));
     w.focus?.();
   };
   const finish = () => {
@@ -365,6 +369,7 @@ function detectiveGame(app, subject) {
     mount(stage, h('article.card.detective-case',
       h('small.muted', `${ch.emoji} ${ch.title}`),
       h('p.question', md(ex.question)),
+      fig(ex),
       h('div.detective-claim', h('span.who', `🧑‍🎓 ${who} répond :`), h('strong', md(ex.choices[proposed]))),
       h('p.muted', 'Analyse sa réponse : est-elle correcte ?'), verdictBox, fb));
   };
