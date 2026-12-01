@@ -1,6 +1,6 @@
 // Service worker de CAP Études : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v46';
+const VERSION = 'mission6e-v47';
 const ASSETS = [
   './',
   './assets/avatar3d/README.md',
@@ -99,6 +99,7 @@ const ASSETS = [
   './img/icons3d/trophees-or.webp',
   './index.html',
   './js/app.js',
+  './js/boot.js',
   './js/content/5e/calculs-triangles.js',
   './js/content/5e/moyen-age.js',
   './js/content/5e/passe-compose.js',
@@ -239,7 +240,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))  /* jamais de copie HTTP périmée dans le cache hors ligne */));
   self.skipWaiting();
 });
 
@@ -258,7 +259,9 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
   e.respondWith(
-    fetch(req)
+    // cache: 'no-cache' : on revalide toujours auprès du serveur (le cache HTTP de GitHub Pages garde 10 min),
+    // sinon des fichiers de deux versions différentes peuvent se mélanger juste après une mise à jour.
+    (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' }))
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
