@@ -1013,3 +1013,56 @@ dialog.av-modal.fallback { position: fixed; inset: 4vh 12px auto; margin: 0 auto
 .av3d-glare { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: soft-light; }
 .ac-preview .av3d-card svg { width: min(240px, 70vw); height: auto; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 14px 34px rgb(0 0 0 / .22), 0 0 0 6px var(--surface-2); }
 @media (max-width: 859px) { .ac-preview .av3d-card svg { width: 170px; } }
+
+/* ─── Arcade des matières ───────────────────────────────────────────────── */
+.arcade-cta { display: flex; align-items: center; gap: 14px; color: var(--text); background: linear-gradient(135deg, color-mix(in srgb, #6c5ce7 14%, var(--surface)), color-mix(in srgb, #0e7c86 12%, var(--surface))); border: 2px solid color-mix(in srgb, #6c5ce7 30%, transparent); }
+.arcade-cta-emoji { font-size: 2.4rem; }
+.arcade-cta p { margin: 4px 0 0; }
+.arcade-hero p { margin: 6px 0; }
+.arcade-subjects { margin: 12px 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.arcade-subjects .chip { flex: none; }
+.arcade-tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.arcade-card[aria-disabled="true"] { opacity: .6; }
+.arcade-head { margin-bottom: 8px; }
+.arcade-hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 800; margin: 4px 0 8px; }
+.arcade-hud > span { padding: 4px 10px; border-radius: 99px; background: var(--surface-2); }
+.arcade-hud > span:empty { display: none; }
+.arcade-combo { background: #fff1d6 !important; color: #b35c00; }
+.arcade-head .progress { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.arcade-head .progress i { display: block; height: 100%; background: linear-gradient(90deg, #6c5ce7, #e4559a); transition: width .1s linear; }
+.arcade-q .question, .escape-room .question, .detective-case .question { font-size: 1.1rem; font-weight: 700; }
+.arcade-choice { font-size: 1.05rem; }
+.choice.correct { border-color: var(--ok); background: var(--ok-bg); }
+.choice.wrong { border-color: var(--ko); background: color-mix(in srgb, var(--ko) 12%, var(--surface)); }
+.tri-zone { text-align: center; }
+.tri-criterion { font-weight: 800; color: var(--primary); }
+.tri-card { margin: 14px auto; max-width: 420px; min-height: 90px; display: grid; place-items: center; padding: 18px; border-radius: 18px; background: var(--surface-2); font-size: 1.15rem; font-weight: 700; box-shadow: var(--shadow); transition: transform .25s, opacity .25s; }
+.tri-card.ok { background: var(--ok-bg); }
+.tri-card.ko { background: color-mix(in srgb, var(--ko) 14%, var(--surface)); }
+.tri-card.ok.to-left { transform: translateX(-30px) rotate(-4deg); }
+.tri-card.ok.to-right { transform: translateX(30px) rotate(4deg); }
+.tri-fix { display: block; margin-top: 6px; color: var(--ko); }
+.tri-bins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 0 auto; }
+.tri-bin { min-height: 56px; font-size: 1.05rem; }
+.tri-bin.yes { background: var(--ok-bg); color: var(--ok); border: 2px solid var(--ok); }
+.tri-bin.no { background: color-mix(in srgb, var(--ko) 10%, var(--surface)); color: var(--ko); border: 2px solid var(--ko); }
+.escape-doors { display: flex; justify-content: center; gap: 14px; font-size: 1.6rem; margin-bottom: 6px; }
+.escape-doors span { opacity: .45; }
+.escape-doors span.open, .escape-doors span.current { opacity: 1; }
+.detective-claim { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; border-left: 5px solid #0e7c86; background: color-mix(in srgb, #0e7c86 8%, var(--surface)); margin: 10px 0; }
+.detective-claim .who { font-weight: 700; color: var(--muted); }
+.detective-verdict { justify-content: center; }
+.detective-step2 { margin-top: 10px; }
+.labo-layout { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .labo-layout { grid-template-columns: 300px 1fr; align-items: start; } }
+.labo-plot { width: 100%; max-width: 320px; aspect-ratio: 1; margin: 0 auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.labo-plot .grid { stroke: var(--border); stroke-width: .6; }
+.labo-plot .axis { stroke: var(--muted); stroke-width: 1.2; }
+.labo-plot .target { stroke: #f07a24; stroke-width: 3; stroke-dasharray: 6 5; }
+.labo-plot .mine { stroke: var(--primary); stroke-width: 3; }
+.labo-plot .vertex { fill: var(--primary); }
+.labo-controls { display: flex; flex-direction: column; gap: 10px; }
+.labo-step { display: flex; align-items: center; gap: 8px; }
+.labo-step span { flex: 1; font-weight: 700; }
+.labo-formula { font-weight: 800; font-size: 1.1rem; }
+.arcade-end .big-score { margin: 4px 0; }

@@ -354,7 +354,7 @@ function scheduleReviewSuccess(sig) {
  * @param {object} p { chapterId, exercise, attempt (1|2), correct, score, combo, fromReview }
  * @returns {{xp:number, events:object[]}}
  */
-export function recordAnswer({ chapterId, exercise, attempt, correct, score, combo = 0, fromReview = false, ms = 0, subject = '' }) {
+export function recordAnswer({ chapterId, exercise, attempt, correct, score, combo = 0, fromReview = false, ms = 0, subject = '', source = '' }) {
   touchStreak();
   logActivity({ answered: 1, correct: correct ? 1 : 0, ms: Math.min(ms, 180000), subject });
   trackMission({ kind: 'day' });
@@ -378,7 +378,7 @@ export function recordAnswer({ chapterId, exercise, attempt, correct, score, com
   let xp = correct ? (attempt === 1 ? XP.firstTry : XP.secondTry) : XP.effort;
   if (correct && combo > 0 && combo % 3 === 0) xp += XP.streakBonus;
 
-  state.coins += correct ? (attempt === 1 ? COIN_RULES.correctFirstTry : 1) : 0;
+  if (source !== 'arcade') state.coins += correct ? (attempt === 1 ? COIN_RULES.correctFirstTry : 1) : 0; // en arcade : pièces données en fin de partie
   if (correct && attempt === 1 && isSituation(exercise)) { state.stats.situations = (state.stats.situations || 0) + 1; state.coins += COIN_RULES.situation; }
   questEvent({ type: 'answer', correct, firstTry: correct && attempt === 1, subject });
 
@@ -624,6 +624,24 @@ export function rewardGame({ game, xp = 10, score = null }) {
   save();
   emit({ type: 'game' });
   return { events, badges, isRecord, best: state.records['jeu:' + game] || 0 };
+}
+/**
+ * Fin d'une partie d'arcade : pièces (plafonnées), XP, record, statistiques et badges.
+ * Les réponses elles-mêmes sont déjà comptées dans la progression via recordAnswer(…, source: 'arcade').
+ * @param {{ game: string, score: number, coins: number, xp?: number, stats?: Record<string, number>, best?: Record<string, number> }} p
+ *   stats : compteurs à additionner ; best : valeurs dont on garde le maximum
+ */
+export function finishArcade({ game, score, coins, xp = 10, stats = {}, best = {}, bit = 0 }) {
+  const r = rewardGame({ game: 'arcade-' + game, xp, score });
+  state.coins += Math.max(0, Math.round(coins));
+  state.stats.arcadeGames = (state.stats.arcadeGames || 0) + 1;
+  state.stats.arcadeKinds = (state.stats.arcadeKinds || 0) | bit;
+  for (const [k, v] of Object.entries(stats)) if (/^arcade[A-Za-z]{1,20}$/.test(k)) state.stats[k] = (state.stats[k] || 0) + v;
+  for (const [k, v] of Object.entries(best)) if (/^arcade[A-Za-z]{1,20}$/.test(k)) state.stats[k] = Math.max(state.stats[k] || 0, v);
+  const badges = [...r.badges, ...awardBadges()];
+  save();
+  emit({ type: 'game' });
+  return { ...r, badges, coins };
 }
 export const flashBox = (id) => state.flash[id] || 1;
 export function flashAnswer(id, known) {

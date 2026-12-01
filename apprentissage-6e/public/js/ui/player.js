@@ -236,6 +236,8 @@ export function exerciseSpeech(ex) {
   return parts.filter(Boolean).join('. ');
 }
 
+/** Widget d'exercice réutilisable (escape game de l'arcade…). */
+export const exerciseWidget = (ex, onChange) => (WIDGETS[ex.type] || WIDGETS.qcm)(ex, onChange);
 const WIDGETS = { qcm: qcmWidget, trous: trousWidget, ordre: ordreWidget, identification: identificationWidget, vraifaux: vraiFauxWidget, dictee: dicteeWidget };
 
 // --- Série ------------------------------------------------------------------------

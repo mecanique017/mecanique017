@@ -63,6 +63,13 @@ export const BADGES = [
   { id: 'ecrivain', emoji: '✍️', name: 'Écrivain', desc: 'Écrire une rédaction.', test: (s) => (s.stats.redactions || 0) >= 1 },
   { id: 'joueur', emoji: '🎮', name: 'Joueur malin', desc: 'Terminer 10 mini-jeux.', test: (s) => (s.stats.games || 0) >= 10 },
   { id: 'centurion', emoji: '🏛️', name: 'Centurion', desc: 'Répondre à 100 exercices.', test: (s) => s.stats.answered >= 100 },
+  // Arcade des matières
+  { id: 'arcade-eclair', emoji: '⚡', name: 'Réflexe éclair', desc: 'Donner 15 bonnes réponses dans un même Quiz éclair.', test: (s) => (s.stats.arcadeQuizBest || 0) >= 15 },
+  { id: 'arcade-tri', emoji: '🗂️', name: 'Maître du tri', desc: 'Bien trier 20 cartes dans un même Tri express.', test: (s) => (s.stats.arcadeTriBest || 0) >= 20 },
+  { id: 'arcade-escape', emoji: '🔓', name: 'Évadé du labo', desc: 'Sortir d’un Escape game (3 salles).', test: (s) => (s.stats.arcadeEscapes || 0) >= 1 },
+  { id: 'arcade-detective', emoji: '🔎', name: 'Fin limier', desc: 'Démasquer 15 erreurs dans « Détective de l’erreur ».', test: (s) => (s.stats.arcadeDetective || 0) >= 15 },
+  { id: 'arcade-labo', emoji: '📈', name: 'As des courbes', desc: 'Ajuster 10 paraboles dans le Labo des courbes.', test: (s) => (s.stats.arcadeLabo || 0) >= 10 },
+  { id: 'arcade-tous', emoji: '🕹️', name: 'Pilier de l’arcade', desc: 'Jouer aux 5 jeux de l’arcade des matières.', test: (s) => ((s.stats.arcadeKinds || 0) & 31) === 31 },
   // Distinctions civiques (matière Civisme) : modules validés à 80 % et mises en situation réussies.
   { id: 'civisme-premier', emoji: '🤝', name: 'Citoyen en herbe', desc: 'Valider un module de Civisme (80 % de réussite).', test: (s) => civicCount(s) >= 1 },
   { id: 'bons-reflexes', emoji: '🎭', name: 'Bons réflexes', desc: 'Réussir 15 mises en situation du premier coup.', test: (s) => (s.stats.situations || 0) >= 15 },

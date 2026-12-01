@@ -537,5 +537,41 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(g.validatedModules.every((id) => /^civ-[a-z]+$/.test(id)) && !('birthDate' in g.profile) && !('lastName' in g.profile), 'données : minimisation (ids de modules seulement, pas d’identité)');
 }
 
+// 15. Arcade des matières : sélection par classe, difficulté, récompenses, progression
+{
+  const ar = await import('../public/js/core/arcade.js');
+  const { SUBJECTS } = await import('../public/js/content/index.js');
+  const all = SUBJECTS.flatMap((x) => x.chapters);
+  const grades = ['6e', '5e', '4e', '3e', '2nde', '1re', 'Tle'];
+  expect(grades.every((g) => ar.arcadeChapters(all, { grade: g }).length > 0), 'arcade : des jeux pour chaque classe, de la 6e à la Terminale');
+  expect(SUBJECTS.every((x) => ar.arcadeChapters(all, { subject: x.id, grade: '3e' }).length > 0), 'arcade : toutes les matières couvertes');
+  const tle = ar.arcadeChapters(all, { subject: 'maths', grade: 'Tle' });
+  expect(tle.filter((c) => c.grade === 'Tle').length > tle.filter((c) => c.grade === '6e').length, 'arcade : la classe de l’élève est privilégiée');
+  // Chaque matière fournit des questions rapides (QCM / vrai-faux) et des cartes à trier.
+  for (const x of SUBJECTS) {
+    const types = new Set(); const r = makeRng(9);
+    for (const c of x.chapters.filter((c) => c.generators?.length)) for (let i = 0; i < 40; i++) { try { types.add(c.generators[Math.floor(r() * c.generators.length)](r, 2).type); } catch { /* */ } }
+    expect(types.has('qcm') || types.has('vraifaux'), `arcade : questions rapides disponibles en ${x.name}`);
+  }
+  expect(ar.cycleOf('3e') === 'college' && ar.cycleOf('2nde') === 'lycee', 'arcade : cycles collège / lycée');
+  expect(ar.ARCADE_GAMES.filter((g) => g.cycle === 'college').length >= 2 && ar.ARCADE_GAMES.filter((g) => g.cycle === 'lycee').length >= 3, 'arcade : formats dynamiques au collège, problèmes et analyse au lycée');
+  expect(ar.startLevel([10, 20], { grade: '6e', game: 'quiz' }) === 1 && ar.startLevel([90], { grade: '6e' }) === 3 && ar.startLevel([0], { grade: '1re', game: 'escape' }) === 2 && ar.startLevel([0], { grade: '1re', game: 'quiz' }) === 1, 'arcade : niveau de départ adapté (et plus exigeant au lycée pour l’analyse)');
+  expect(ar.comboMultiplier(0) === 1 && ar.comboMultiplier(3) === 2 && ar.comboMultiplier(6) === 3, 'arcade : combos');
+  expect(ar.arcadeReward({ game: 'quiz', good: 100 }) === 20 && ar.arcadeReward({ game: 'quiz', good: 10, level: 3 }) === 8 && ar.arcadeReward({ game: 'escape', rooms: 3, won: true }) === 36 && ar.arcadeReward({ game: 'labo', curves: 5, firstTry: 5 }) === 20, 'arcade : pièces plafonnées et bonus de niveau');
+  const rp = makeRng(4); let okP = true;
+  for (let i = 0; i < 200; i++) { const t = ar.targetParabola(rp, 1 + (i % 3)); if (!ar.aValues(1 + (i % 3)).includes(t.a) || Math.abs(t.alpha) > 4 || Math.abs(t.beta) > 5) okP = false; }
+  expect(okP && ar.compareParabola({ a: 1, alpha: 2, beta: -1 }, { a: 1, alpha: 2, beta: -1 }).ok && !ar.compareParabola({ a: -1, alpha: 2, beta: -1 }, { a: 1, alpha: 2, beta: -1 }).a, 'labo : paraboles cibles et comparaison');
+  expect(ar.formatParabola({ a: 2, alpha: 3, beta: -1 }) === '2(x − 3)² − 1' && ar.formatParabola({ a: -1, alpha: -2, beta: 0 }) === '−(x + 2)²' && ar.parabola({ a: 2, alpha: 3, beta: -1 }, 4) === 1, 'labo : écriture et calcul de la forme canonique');
+  // Partie : progression, pièces, badges
+  const g = st.getState();
+  const c0 = g.coins;
+  st.recordAnswer({ chapterId: 'math-calcul', exercise: { type: 'qcm', question: 'Arcade ?', choices: ['a', 'b'], answer: 0 }, attempt: 1, correct: true, score: 1, subject: 'maths', source: 'arcade' });
+  expect(g.coins === c0 && st.notion('math-calcul').attempts > 0, 'arcade : réponse comptée dans la progression (pièces données en fin de partie)');
+  const res = st.finishArcade({ game: 'quiz', score: 16, coins: 12, best: { arcadeQuizBest: 16 }, bit: ar.gameBit('quiz') });
+  expect(g.coins === c0 + 12 && g.stats.arcadeQuizBest === 16 && g.stats.arcadeGames >= 1 && res.badges.some((b) => b.id === 'arcade-eclair'), 'arcade : fin de partie → pièces, record et badge « Réflexe éclair »');
+  for (const id of ['tri', 'escape', 'detective', 'labo']) st.finishArcade({ game: id, score: 1, coins: 0, bit: ar.gameBit(id), stats: id === 'escape' ? { arcadeEscapes: 1 } : {} });
+  expect(g.badges.includes('arcade-tous') && g.badges.includes('arcade-escape'), 'arcade : badges « Pilier de l’arcade » et « Évadé du labo »');
+}
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);
