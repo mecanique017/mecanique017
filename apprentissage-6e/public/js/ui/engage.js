@@ -1,6 +1,7 @@
 // Interface d'engagement : avatar personnalisé, choix de la classe (collège → lycée), série avec gels,
 // quêtes du jour et de la semaine, boutique (pièces gagnées en révisant), ligue hebdomadaire.
 import { h, mount, toast, confetti } from './dom.js';
+import { ico } from './icons3d.js';
 import {
   getState, quests, claimQuest, buyItem, equipItem, setGrade, league, streakInfo, level,
 } from '../core/state.js';
@@ -67,7 +68,7 @@ function questRow(q, rerender) {
   const pct = Math.round((q.progress / q.target) * 100);
   const reward = `+${q.reward.xp} XP · +${q.reward.coins} 🪙${q.reward.freezes ? ' · +1 🧊' : ''}`;
   return h('li.quest', { class: q.claimed ? 'claimed' : done ? 'ready' : '' },
-    h('span.emoji', { 'aria-hidden': 'true' }, q.claimed ? '✅' : q.emoji),
+    ico(q.claimed ? '✅' : q.emoji),
     h('div',
       h('strong', q.title),
       h('div.mbar.thin', { role: 'progressbar', 'aria-valuenow': String(Math.min(q.progress, q.target)), 'aria-valuemin': '0', 'aria-valuemax': String(q.target), 'aria-label': q.title }, h('i', { style: { width: pct + '%' } })),
@@ -100,7 +101,7 @@ export function leagueCard() {
   const lg = league();
   const rank = lg.entries.findIndex((e) => e.me) + 1;
   return h('a.card.todo-row.league-card', { href: '#/ligue' },
-    h('span.emoji', { 'aria-hidden': 'true' }, TIER_EMOJI[lg.tier]),
+    ico(TIER_EMOJI[lg.tier]),
     h('div', h('strong', `Ligue ${TIERS[lg.tier]} · ${rank}${rank === 1 ? 'er' : 'e'} sur ${lg.entries.length}`),
       h('small.muted', lg.lastResult === 'promu' ? '🎉 Promu(e) la semaine dernière !' : rank <= 3 ? 'Zone de promotion : garde ta place !' : 'Les 3 premiers montent de ligue dimanche soir.')),
     h('span.chev', '›'));

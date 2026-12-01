@@ -1,5 +1,6 @@
 // Mini-jeux : pendu, mots croisés, course aux tables, memory, carte interactive, flashcards ; cahier de vacances.
 import { h, md, mount, add, clear, toast, confetti, speak, canSpeak } from './dom.js';
+import { ico } from './icons3d.js';
 import { getState, rewardGame, flashBox, flashAnswer, markVacationDay, record } from '../core/state.js';
 import { makeRng, shuffle, sample, pick } from '../core/utils.js';
 import { buildCrossword } from '../core/crossword.js';
@@ -39,8 +40,8 @@ export function viewJeux(app) {
   mount(app,
     h('section.card', h('h1', '🎮 Jeux'), h('p.muted', 'Des jeux pour réviser autrement. Chaque partie rapporte des points !'),
       h('div.grid.games', JEUX.map((j) => h('a.chapter.game', { href: `#/jeux/${j.id}`, style: { '--c': '#6c5ce7' } },
-        h('span.emoji', j.emoji), h('div', h('h3', j.title), h('p.muted', j.desc), record('jeu:' + j.id) ? h('small', `🏅 Record : ${record('jeu:' + j.id)}`) : null))))),
-    h('a.card.atelier-cta', { href: '#/vacances' }, h('span.emoji', '☀️'),
+        ico(j.emoji), h('div', h('h3', j.title), h('p.muted', j.desc), record('jeu:' + j.id) ? h('small', `🏅 Record : ${record('jeu:' + j.id)}`) : null))))),
+    h('a.card.atelier-cta', { href: '#/vacances' }, ico('☀️'),
       h('div', h('strong', 'Cahier de vacances'), h('p.muted', '30 jours de petites séances pour l’été : révisions de 6e, jeux, et un avant-goût de la 5e.'))));
 }
 
@@ -363,7 +364,7 @@ export function viewFiches(app, deckId) {
 }
 function deckCard(d) {
   const mastered = d.cards.filter((_, i) => flashBox(`${d.id}#${i}`) >= 4).length;
-  return h('a.chapter.game', { href: `#/jeux/fiches/${d.id}`, style: { '--c': '#00b894' } }, h('span.emoji', d.emoji),
+  return h('a.chapter.game', { href: `#/jeux/fiches/${d.id}`, style: { '--c': '#00b894' } }, ico(d.emoji),
     h('div', h('h3', d.title), h('p.muted', `${d.cards.length} cartes · ${mastered} maîtrisée${mastered > 1 ? 's' : ''}`)));
 }
 

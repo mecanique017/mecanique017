@@ -427,5 +427,18 @@ const down = rw.settleLeague({ tier: 1, week: '2026-W48' }, '2026-W49', () => 0,
 expect(up.tier === 2 && up.lastResult === 'promu' && down.tier === 0 && down.lastResult === 'relegue', 'ligue : promotion et relégation');
 expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { name: 'M', avatar: '🦊' }).tier === 3, 'ligue : pas de changement en cours de semaine');
 
+// 11. Icônes 3D : chaque icône du catalogue a son fichier, chaque correspondance pointe vers le catalogue
+{
+  const src = fs.readFileSync(new URL('../public/js/ui/icons3d.js', import.meta.url), 'utf8');
+  const block = (name) => src.slice(src.indexOf(`const ${name} = {`), src.indexOf('};', src.indexOf(`const ${name} = {`)));
+  const keys = [...block('ICONS').matchAll(/'([a-z0-9-]+)': \[/g)].map((m) => m[1]);
+  const dir = new URL('../public/img/icons3d/', import.meta.url);
+  expect(keys.length >= 30 && keys.every((k) => fs.existsSync(new URL(k + '.webp', dir))), `icônes 3D : ${keys.length} fichiers présents`);
+  const targets = [...block('BY_EMOJI').matchAll(/: '([a-z0-9-]+)'/g), ...block('SUBJECT_ICON').matchAll(/: '([a-z0-9-]+)'/g)].map((m) => m[1]);
+  expect(targets.length > 40 && targets.every((t) => keys.includes(t)), 'icônes 3D : correspondances emoji/matière valides');
+  const sw = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+  expect(keys.every((k) => sw.includes(`img/icons3d/${k}.webp`)), 'icônes 3D : disponibles hors ligne (service worker)');
+}
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);
