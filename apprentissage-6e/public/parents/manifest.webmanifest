@@ -1,7 +1,7 @@
 {
-  "name": "Mission 6e · Parents",
-  "short_name": "6e Parents",
-  "description": "Suivre à distance la progression de son enfant dans Mission 6e.",
+  "name": "Cap Étude · Parents",
+  "short_name": "Cap Étude Parents",
+  "description": "Suivre à distance la progression de son enfant dans Cap Étude.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,8 +10,23 @@
   "background_color": "#eefaf7",
   "theme_color": "#0f9d8a",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

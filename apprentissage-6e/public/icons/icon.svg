@@ -11,5 +11,5 @@
   <path d="M256 170v196" stroke="#7c5cff" stroke-width="8"/>
   <!-- étoile -->
   <path d="M256 66l17 36 39 5-29 27 8 39-35-19-35 19 8-39-29-27 39-5z" fill="#fdcb6e"/>
-  <text x="256" y="455" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="92" fill="#fff" text-anchor="middle">6e</text>
+  <text x="256" y="455" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="84" fill="#fff" text-anchor="middle">Cap</text>
 </svg>

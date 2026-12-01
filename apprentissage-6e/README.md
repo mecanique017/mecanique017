@@ -1,4 +1,4 @@
-# 📚 Mission 6e : toutes les matières de 6e en s'amusant
+# 📚 Cap Étude : toutes les matières de 6e en s'amusant
 
 Application web d'apprentissage pour un élève de **6e** (programmes officiels du cycle 3) : **français**, **mathématiques**, **sciences et technologie**, **histoire-géographie** et **anglais**. Elle propose des leçons courtes et visuelles, des exercices variés **générés à l'infini**, de la progression façon jeu (XP, niveaux, badges, série de jours) et un retour toujours bienveillant.
 
@@ -20,19 +20,19 @@ Dans `.env`, mettez `HOST=0.0.0.0`, relancez, puis ouvrez `http://<IP-de-l-ordin
 
 ## 📱 Installer sur iPhone / iPad
 
-📷 **QR code** : `qr-code-mission6e.png` (affiche à imprimer) — il est aussi affiché dans l'espace Parents de l'application.
+📷 **QR code** : `qr-code-cap-etude.png` (affiche à imprimer) — il est aussi affiché dans l'espace Parents de l'application.
 
 L'application est une **PWA** (application web installable) : elle s'installe depuis Safari, s'ouvre en plein écran et fonctionne **hors ligne**.
 
 1. **Publier** : une fois cette branche fusionnée dans `main`, GitHub Pages la sert à l'adresse
    **https://garage-mecanique17.fr/apprentissage-6e/** (la page n'est pas indexée par Google : `noindex`).
-2. **Installer** : sur l'iPhone, ouvrez cette adresse dans **Safari** → bouton **Partager** (carré avec flèche ⬆︎) → **« Sur l'écran d'accueil »** → **Ajouter**. L'icône « Mission 6e » apparaît comme une vraie appli.
+2. **Installer** : sur l'iPhone, ouvrez cette adresse dans **Safari** → bouton **Partager** (carré avec flèche ⬆︎) → **« Sur l'écran d'accueil »** → **Ajouter**. L'icône « Cap Étude » apparaît comme une vraie appli.
 3. **Activer l'IA (facultatif)** : un administrateur ajoute la clé **uniquement côté serveur** : tableau de bord Supabase → *Edge Functions* → *Secrets* → `ANTHROPIC_API_KEY = sk-ant-…`. Les téléphones liés à l'espace parents utilisent alors l'IA via le relais sécurisé `m6-ai` (quota : 20 générations/heure, 80/jour par famille). **Aucune clé n'est jamais saisie ni stockée sur un téléphone.**
 
 > La progression est stockée dans l'iPhone. Pensez à l'**exporter** de temps en temps (espace Parents) pour la sauvegarder.
 > Après une mise à jour du code, lancez `npm run sw` : la version du cache est incrémentée et les appareils installés se mettent à jour.
 
-## 👪 Application sœur « Mission 6e · Parents »
+## 👪 Application sœur « Cap Étude · Parents »
 
 Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 **https://garage-mecanique17.fr/apprentissage-6e/public/parents/** (QR code : `qr-code-parents.png`).
@@ -208,7 +208,7 @@ apprentissage-6e/
 │   ├── manifest.webmanifest   # PWA : nom, icônes, plein écran
 │   ├── sw.js                  # service worker : fonctionnement hors ligne
 │   ├── icons/                 # icônes (dont apple-touch-icon pour iPhone)
-│   ├── parents/               # appli sœur « Mission 6e · Parents » (PWA séparée : index, app.js, sw.js, icônes)
+│   ├── parents/               # appli sœur « Cap Étude · Parents » (PWA séparée : index, app.js, sw.js, icônes)
 │   ├── css/styles.css         # interface responsive, thème clair/sombre, zones sûres iPhone
 │   └── js/
 │       ├── app.js             # routeur (#/…) et vues : accueil, leçon, atelier IA, parents…
