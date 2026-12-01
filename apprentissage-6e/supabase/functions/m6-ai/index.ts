@@ -4,8 +4,8 @@
 // Modules partagés importés depuis le dépôt, ÉPINGLÉS sur un commit (code immuable, identique à server.js testé).
 // `npm run edge` met à jour le commit épinglé (après un push), puis redéployer la fonction.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
-import { validateRequest } from 'https://raw.githubusercontent.com/mecanique017/mecanique017/a1f1a917a06bcee8cdadb4b4cf6542b4882a8871/apprentissage-6e/public/js/core/ai-prompts.js';
-import { makeGenerator, friendlyError } from 'https://raw.githubusercontent.com/mecanique017/mecanique017/a1f1a917a06bcee8cdadb4b4cf6542b4882a8871/apprentissage-6e/lib/ai-core.js';
+import { validateRequest } from 'https://raw.githubusercontent.com/mecanique017/mecanique017/a71fb37598e9276e12ed1ee77213d192e5690a2a/apprentissage-6e/public/js/core/ai-prompts.js';
+import { makeGenerator, friendlyError } from 'https://raw.githubusercontent.com/mecanique017/mecanique017/a71fb37598e9276e12ed1ee77213d192e5690a2a/apprentissage-6e/lib/ai-core.js';
 
 const ALLOWED_ORIGINS = ['https://garage-mecanique17.fr', 'https://www.garage-mecanique17.fr', 'http://127.0.0.1:3000', 'http://localhost:3000'];
 const MODEL = Deno.env.get('AI_MODEL') || 'claude-opus-5-5';
