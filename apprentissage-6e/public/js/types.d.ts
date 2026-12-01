@@ -142,3 +142,17 @@ export interface AppState {
   stats: Record<string, number>;
   [key: string]: unknown;
 }
+
+// ─── Avatars (public/assets/avatars/<catégorie>/<id>.webp) ─────────────────
+export type AccountRole = 'eleve' | 'parent';
+export type AvatarCategory = 'animaux' | 'super-heros' | 'football' | 'histoire-sciences' | 'concepts' | 'pop-culture';
+export interface Avatar {
+  /** Identifiant unique (nom du fichier sans extension) ; enregistré dans le profil sous la forme « p:<id> ». */
+  id: string;
+  label: string;
+  category: AvatarCategory;
+  /** Chemin relatif à public/ (ex. « assets/avatars/animaux/renard.webp »). */
+  src: string;
+  /** Types de compte pour lesquels l'avatar est mis en avant (tous restent sélectionnables). */
+  roles: AccountRole[];
+}

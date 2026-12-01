@@ -441,13 +441,18 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
 // 12. Avatars 3D : portraits présents, valeurs sûres, enregistrement dans le profil
 {
   const av = await import('../public/js/content/avatars.js');
-  const dir = new URL('../public/img/avatars/', import.meta.url);
   expect(av.PORTRAIT_KEYS.length >= 40 && new Set(av.PORTRAIT_KEYS).size === av.PORTRAIT_KEYS.length, `avatars : ${av.PORTRAIT_KEYS.length} portraits, clés uniques`);
-  expect(av.PORTRAIT_KEYS.every((k) => fs.existsSync(new URL(k + '.webp', dir))), 'avatars : chaque portrait a son image');
+  expect(av.AVATARS.every((a) => a.src === `assets/avatars/${a.category}/${a.id}.webp` && fs.existsSync(new URL('../public/' + a.src, import.meta.url))), 'avatars : chaque portrait a son image');
   const sw = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-  expect(av.PORTRAIT_KEYS.every((k) => sw.includes(`img/avatars/${k}.webp`)), 'avatars : disponibles hors ligne');
+  expect(av.AVATARS.every((a) => sw.includes(a.src)), 'avatars : disponibles hors ligne');
   expect(av.sanitizeAvatar('p:renard') === 'p:renard' && av.sanitizeAvatar('p:inconnu') === '🦊' && av.sanitizeAvatar('p:../x') === '🦊' && av.sanitizeAvatar('🐉') === '🐉' && av.sanitizeAvatar('<img src=x>') === '🦊', 'avatars : valeurs inconnues ou dangereuses refusées');
   expect(av.avatarName('p:einstein') === 'Albert Einstein' && av.avatarCollection('p:panda') === 'animaux' && av.avatarCollection('🦊') === 'emoji', 'avatars : nom et collection');
+  const cats = new Set(av.AVATAR_CATEGORIES.map((c) => c.id));
+  expect(['animaux', 'super-heros', 'football', 'histoire-sciences', 'concepts', 'pop-culture'].every((c) => cats.has(c) && av.AVATARS.some((a) => a.category === c)), 'avatars : 6 catégories remplies');
+  expect(av.AVATARS.every((a) => a.id && a.label && cats.has(a.category) && Array.isArray(a.roles) && a.roles.every((r) => r === 'eleve' || r === 'parent')), 'avatars : métadonnées complètes (id, label, category, src, roles)');
+  expect(av.featuredFor('eleve').length >= 8 && av.featuredFor('parent').length >= 8 && av.isPortrait(av.DEFAULT_AVATARS.eleve) && av.isPortrait(av.DEFAULT_AVATARS.parent), 'avatars : suggestions et avatar par défaut pour élève et parent');
+  expect(av.searchAvatars('einstein')[0]?.id === 'einstein' && av.searchAvatars('heros').some((a) => a.category === 'super-heros') && av.searchAvatars('zzz').length === 0, 'avatars : recherche sans accents');
+  expect(av.sanitizeAvatar('p:foot-coach') === 'p:foot-coach', 'avatars : catégorie football disponible');
   st.setProfile({ avatar: 'p:panda' });
   expect(st.getState().profile.avatar === 'p:panda' && st.getState().avatar.base === 'p:panda', 'avatars : portrait enregistré (profil + avatar affiché)');
   st.setProfile({ avatar: 'p:nimporte-quoi' });

@@ -1,7 +1,7 @@
 // Application : routeur (#/...), en-tête, et toutes les vues.
 import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
-import { avatarPicker } from './ui/avatar-picker.js';
-import { DEFAULT_AVATAR, avatarName } from './content/avatars.js';
+import { avatarField } from './ui/avatar-picker.js';
+import { DEFAULT_AVATARS, avatarName } from './content/avatars.js';
 import { SHOP } from './core/rewards.js';
 import { ico, chapterIco, iconPicker, iconGallery, applyIconStyle, ICON_STYLES, iconStyle, iconKey, SUBJECT_ICON } from './ui/icons3d.js';
 import { runSeries } from './ui/player.js';
@@ -119,16 +119,18 @@ function viewProfile() {
       h('label', 'Prénom'), h('div.row', name, h('button.btn.secondary', { type: 'button', onclick: saveName }, 'Enregistrer'))),
     h('section.card',
       h('h2', 'Mon avatar'),
-      h('p.small.muted', 'Choisis un portrait dans les collections. Ton avatar s’affiche en haut de l’écran, dans les ligues et dans l’appli de tes parents.'),
-      avatarPicker(s.avatar?.base || s.profile.avatar, (a) => { setProfile({ avatar: a }); renderHeader(); toast(`Nouvel avatar : ${avatarName(a)} ✅`, 'ok'); }, { extraEmojis: owned })),
+      h('p.small.muted', 'Ton avatar s’affiche en haut de l’écran, dans les ligues et dans l’appli de tes parents. Choisis-le, regarde l’aperçu, puis valide.'),
+      avatarField({
+        value: s.avatar?.base || s.profile.avatar, role: 'eleve', label: 'Avatar actuel', extraEmojis: owned,
+        onChange: (a) => { setProfile({ avatar: a }); renderHeader(); toast(`Nouvel avatar : ${avatarName(a)} ✅`, 'ok'); },
+      })),
     h('a.card.todo-row', { href: '#/boutique/tenue' }, ico('🛍️'), h('div', h('strong', 'Personnaliser dans la boutique'), h('small.muted', 'Tenues (couleur du cadre), accessoires, badges, titres et thèmes')), h('span.chev', '›')));
 }
 
 function viewOnboarding() {
-  let avatar = DEFAULT_AVATAR;
   const input = h('input.text', { type: 'text', maxlength: 20, placeholder: 'Ton prénom', 'aria-label': 'Ton prénom' });
-  // Avatars 3D par collections (animaux, héros, aventuriers, grands esprits, emblèmes) + emojis.
-  const grid = avatarPicker(avatar, (a) => { avatar = a; });
+  // Avatar attribué d'office (renard) ; l'élève peut en choisir un autre dans la modale avant de commencer.
+  const avatar = avatarField({ value: DEFAULT_AVATARS.eleve, role: 'eleve', label: 'Ton avatar' });
   let grade = '6e';
   const gradeBox = h('div.grade-chips.onboarding-grades', { role: 'radiogroup', 'aria-label': 'Ta classe' }, GRADES.map((g) => h('button.chip.grade-chip', {
     type: 'button', role: 'radio', 'aria-checked': String(g.id === grade), class: g.id === grade ? 'selected' : '',
@@ -137,7 +139,7 @@ function viewOnboarding() {
   const go = () => {
     const name = input.value.trim();
     if (!name) { input.focus(); toast('Écris ton prénom pour commencer 🙂'); return; }
-    setProfile({ name, avatar });
+    setProfile({ name, avatar: avatar.value });
     setGrade(grade);
     toast(`Bienvenue ${name} ! C’est parti 🚀`, 'ok');
     route();
@@ -148,7 +150,7 @@ function viewOnboarding() {
     h('h1', 'Bienvenue dans CAP Études !'),
     h('p', 'Ici, tu apprends les matières du collège et du lycée en jouant : des leçons courtes, des exercices variés, des points, des badges… et le droit de se tromper ! Chaque erreur t’aide à progresser.'),
     h('label', 'Comment t’appelles-tu ?'), input,
-    h('label', 'Choisis ton avatar (tu pourras le changer quand tu veux) :'), grid,
+    h('label', 'Ton avatar (tu pourras le changer quand tu veux) :'), avatar,
     h('label', 'Ta classe :'), gradeBox,
     h('button.btn.primary.big', { type: 'button', onclick: go }, 'Commencer l’aventure')));
   input.focus();
