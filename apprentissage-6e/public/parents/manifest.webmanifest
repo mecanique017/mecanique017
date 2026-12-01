@@ -1,7 +1,7 @@
 {
-  "name": "Cap Étude · Parents",
-  "short_name": "Cap Étude Parents",
-  "description": "Suivre à distance la progression de son enfant dans Cap Étude.",
+  "name": "CAP Études · Parents",
+  "short_name": "CAP Études Parents",
+  "description": "Suivre à distance la progression de son enfant dans CAP Études.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",

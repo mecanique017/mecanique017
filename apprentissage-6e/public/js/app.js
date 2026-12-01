@@ -39,7 +39,7 @@ function renderHeader() {
   const streak = currentStreak();
   const dailyPct = Math.min(100, Math.round((s.daily.date === todayKey() ? s.daily.xp : 0) / DAILY_GOAL * 100));
   mount(header, 
-    h('a.brand', { href: '#/' }, h('span.logo', '📚'), h('span', 'Cap Étude')),
+    h('a.brand', { href: '#/', 'aria-label': 'CAP Études, accueil' }, h('img.logo-img', { src: 'icons/favicon-64.png', alt: '', width: 32, height: 32 }), h('span', 'CAP Études')),
     h('div.stats',
       h('span.stat', { title: `Série : ${streak} jour(s) d’affilée` }, streak ? '🔥' : '🌑', h('b', String(streak))),
       h('span.stat.goal', { title: `Objectif du jour : ${DAILY_GOAL} XP`, style: { '--pct': dailyPct + '%' } }, '🎯', h('b', dailyPct + '%')),
@@ -123,7 +123,7 @@ function viewOnboarding() {
   input.addEventListener('keydown', (e) => e.key === 'Enter' && go());
   mount(app, h('section.card.onboarding',
     h('div.hero-emoji', '🚀'),
-    h('h1', 'Bienvenue dans Cap Étude !'),
+    h('h1', 'Bienvenue dans CAP Études !'),
     h('p', 'Ici, tu apprends les matières du collège et du lycée en jouant : des leçons courtes, des exercices variés, des points, des badges… et le droit de se tromper ! Chaque erreur t’aide à progresser.'),
     h('label', 'Comment t’appelles-tu ?'), input,
     h('label', 'Choisis ton avatar :'), grid,
@@ -299,7 +299,7 @@ function installCard() {
   const card = h('section.card.install-card',
     h('span.emoji', '📲'),
     h('div',
-      h('strong', 'Installe Cap Étude sur ton écran d’accueil'),
+      h('strong', 'Installe CAP Études sur ton écran d’accueil'),
       h('p.small', 'Dans Safari, touche ', h('span.share', '⬆︎ Partager'), ' puis « Sur l’écran d’accueil ». L’appli s’ouvrira en plein écran et marchera même sans internet.')),
     h('button.btn.ghost.icon', { type: 'button', 'aria-label': 'Masquer', onclick: () => {
       try { localStorage.setItem('app6e.install-dismissed', '1'); } catch { /* ignore */ }
@@ -625,9 +625,9 @@ function viewParent() {
     h('section.card.share',
       h('h2', '📲 Partager / installer l’application'),
       h('div.share-row',
-        h('img.qr', { src: 'icons/qr-code.png', alt: 'QR code vers Cap Étude', width: 180, height: 180 }),
+        h('img.qr', { src: 'icons/qr-code.png', alt: 'QR code vers CAP Études', width: 180, height: 180 }),
         h('div',
-          h('p', 'Scanne ce QR code avec l’appareil photo d’un iPhone, d’un iPad ou d’un téléphone Android pour ouvrir Cap Étude.'),
+          h('p', 'Scanne ce QR code avec l’appareil photo d’un iPhone, d’un iPad ou d’un téléphone Android pour ouvrir CAP Études.'),
           h('p', h('strong', 'garage-mecanique17.fr/apprentissage-6e')),
           h('p.small.muted', 'Sur iPhone : dans Safari, Partager ⬆︎ → « Sur l’écran d’accueil » → Ajouter.')))),
     h('section.card',
@@ -727,7 +727,7 @@ function focusPage() {
   if (/^#\/jouer/.test(location.hash)) return; // le moteur de séries gère son propre focus
   const t = app.querySelector('h1, h2');
   if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
-  document.title = `${t ? t.textContent.trim().slice(0, 50) + ' · ' : ''}Cap Étude`;
+  document.title = `${t ? t.textContent.trim().slice(0, 50) + ' · ' : ''}CAP Études`;
 }
 function routeUnsafe() {
   applyTheme();

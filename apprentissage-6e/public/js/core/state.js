@@ -692,7 +692,7 @@ export function validateImport(json) {
   if (typeof json !== 'string' || json.length > MAX_IMPORT_BYTES) throw new Error('Fichier trop volumineux ou illisible.');
   let data;
   try { data = safeParse(json); } catch { throw new Error('Ce fichier n’est pas un JSON valide.'); }
-  if (!isObj(data) || data.app !== 'apprentissage-6e') throw new Error('Fichier non reconnu (ce n’est pas une sauvegarde Cap Étude).');
+  if (!isObj(data) || data.app !== 'apprentissage-6e') throw new Error('Fichier non reconnu (ce n’est pas une sauvegarde CAP Études).');
   const p = data.progression;
   if (!isObj(p) || !isObj(p.profile)) throw new Error('Sauvegarde incomplète : progression absente.');
   const v = Number(p.version);

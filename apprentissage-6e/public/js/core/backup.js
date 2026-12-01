@@ -38,7 +38,7 @@ export async function encryptText(text, passphrase) {
 export async function decryptText(blob, passphrase) {
   let o;
   try { o = typeof blob === 'string' ? JSON.parse(blob) : blob; } catch { throw new Error('Fichier de sauvegarde illisible.'); }
-  if (!o || o.v !== 1 || !o.salt || !o.iv || !o.ct) throw new Error('Ce n’est pas une sauvegarde chiffrée Cap Étude.');
+  if (!o || o.v !== 1 || !o.salt || !o.iv || !o.ct) throw new Error('Ce n’est pas une sauvegarde chiffrée CAP Études.');
   const key = await deriveKeyBytes(passphrase, unb64(o.salt), Number(o.iter) || ITERATIONS);
   try {
     return dec.decode(await subtle().decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, await aesKey(key, 'decrypt'), unb64(o.ct)));

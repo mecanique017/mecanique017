@@ -45,5 +45,5 @@ export const footPhrase = { praise: () => r(PRAISE_FOOT), retry: () => r(RETRY_F
 /** Applique (ou retire) l'habillage foot sur la page. */
 export function applyTheme() {
   document.documentElement.classList.toggle('theme-foot', isFoot());
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isFoot() ? '#1e8e3e' : '#7c5cff');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isFoot() ? '#1e8e3e' : '#0a4a9c');
 }

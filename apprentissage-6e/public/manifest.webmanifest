@@ -1,6 +1,6 @@
 {
-  "name": "Cap Étude – Collège et lycée",
-  "short_name": "Cap Étude",
+  "name": "CAP Études – Collège et lycée",
+  "short_name": "CAP Études",
   "description": "Réviser du collège au lycée en s'amusant : leçons, exercices illimités, formules lues à voix haute, quêtes et badges.",
   "lang": "fr",
   "start_url": "./index.html",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f6f4ff",
-  "theme_color": "#7c5cff",
+  "theme_color": "#0a4a9c",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -23,7 +23,7 @@
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

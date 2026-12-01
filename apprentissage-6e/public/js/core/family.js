@@ -1,4 +1,4 @@
-// Lien avec l'application « Cap Étude · Parents ».
+// Lien avec l'application « CAP Études · Parents ».
 // L'appli de l'enfant envoie un RÉSUMÉ de sa progression vers une petite base Supabase, sous un code famille
 // secret (20 caractères aléatoires, ~100 bits). Les parents lisent ce résumé depuis leur propre téléphone.
 // - Le code n'est jamais stocké en clair côté serveur (empreinte SHA-256 uniquement).
