@@ -59,6 +59,7 @@ import hRevolution from './lycee/histoire/revolution.js';
 import hGuerre14 from './lycee/histoire/guerre14.js';
 import hGuerre39 from './lycee/histoire/guerre39.js';
 import hGuerreFroide from './lycee/histoire/guerre-froide.js';
+import { addExtraBanks } from './banques-plus/index.js';
 
 // --- Niveaux scolaires (collège → lycée) -----------------------------------------------
 export const GRADES = [
@@ -151,6 +152,9 @@ for (const subject of SUBJECTS) {
     c.prerequisites = c.prerequisites || m.prerequisites || [];
   }
 }
+// Questions supplémentaires (variété) pour les chapitres aux banques les plus courtes.
+addExtraBanks(SUBJECTS.flatMap((x) => x.chapters));
+
 export const subjectOf = (chapter) => SUBJECTS.find((s) => s.id === chapter.subject) || null;
 
 // Matières proposées pour les modules créés par l'IA (extension à d'autres disciplines de 6e).

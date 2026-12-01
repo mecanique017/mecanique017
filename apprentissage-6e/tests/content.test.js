@@ -632,5 +632,26 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect((arcadeSrc.match(/fig\((?:ex|it\.ex)\)/g) || []).length >= 4 && arcadeSrc.includes("renderFigure"), 'figures : affichées dans les 4 jeux à exercices de l’arcade');
 }
 
+// 18. Variété : pas de doublon dans une série, rotation complète avant de revoir une question
+{
+  const V = await import('../public/js/core/variety.js');
+  const G = await import('../public/js/core/generator.js');
+  V.resetVariety();
+  const q = { type: 'qcm', question: 'Capitale ?', choices: ['Paris', 'Lyon', 'Nice'], answer: 0 };
+  expect(V.topicKey(q) === V.topicKey({ ...q, choices: ['Nice', 'Paris', 'Lyon'], answer: 1 }) && V.topicKey(q) !== V.topicKey({ ...q, question: 'Autre ?' }), 'variété : même question reconnue quel que soit l’ordre des choix');
+  let dupInSeries = 0, firstRepeat = Infinity;
+  for (const id of ['svt-biodiversite', 'civ-harcelement', 'hg-prehistoire', 'math-calcul', 'conj-present']) {
+    const ch = G.getChapter(id); const all = new Set(); let n = 0;
+    for (let k = 0; k < 3; k++) {
+      const keys = new Set();
+      for (const ex of G.buildSeries(ch, { count: 8 })) { const key = V.topicKey(ex); n++; if (keys.has(key)) dupInSeries++; keys.add(key); if (all.has(key)) firstRepeat = Math.min(firstRepeat, n); all.add(key); }
+    }
+  }
+  expect(dupInSeries === 0, 'variété : aucune question en double dans une même série');
+  expect(firstRepeat > 16, `variété : au moins 2 séries complètes sans revoir une question (1re répétition : ${firstRepeat})`);
+  const { EXTRA_BANKS } = await import('../public/js/content/banques-plus/index.js');
+  expect(Object.keys(EXTRA_BANKS).length >= 20 && Object.values(EXTRA_BANKS).every((b) => b.qcm.length >= 5 && b.vf.length >= 3), 'variété : questions supplémentaires pour les chapitres les plus courts');
+}
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);

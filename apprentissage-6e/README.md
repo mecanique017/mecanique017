@@ -159,6 +159,16 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 - Les tests vérifient l’exactitude des réponses générées. Ils ont permis de corriger un arrondi caché (0,25 mol de NaCl).
 - Ces chapitres apparaissent dans la carte des notions, avec leurs prérequis du collège, dans l’arcade des matières et dans le suivi parents.
 
+## 🔀 Variété des questions (anti-répétition)
+
+- **`core/variety.js`** :
+  - `topicKey` est une empreinte de la question **indépendante de l’ordre des choix**. Avant, une même question aux réponses mélangées passait pour nouvelle.
+  - La mémoire garde les 80 dernières questions vues par chapitre et **reste sur l’appareil d’une séance à l’autre** (`app6e.vus.v1` : des empreintes seulement, aucune donnée personnelle).
+  - `pickFresh` choisit une question **jamais vue**, ou à défaut la **plus anciennement vue**.
+- **Utilisation** : séries, défis chronométrés, exercice suivant adaptatif et **arcade**, qui partagent la même mémoire. Il n’y a jamais deux fois la même question dans une série ou une partie.
+- **Banques** (`content/bank.js`) : tirage en « sac ». Chaque question d’une banque sort une fois avant qu’une autre ne ressorte.
+- **Contenu supplémentaire** (`content/banques-plus/`) : environ 10 questions de plus (QCM, vrai/faux, mises en situation) pour les 22 chapitres aux banques les plus courtes : Civisme, histoire-géographie et sciences du collège, SVT du lycée, géométrie.
+
 ## 🛡️ Architecture v2 : sécurité, résilience, synchronisation
 
 | Domaine | Ce qui est en place | Fichiers |

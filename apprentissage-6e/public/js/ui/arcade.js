@@ -17,6 +17,7 @@ import {
   aValues, targetParabola, parabola, compareParabola, formatParabola,
 } from '../core/arcade.js';
 import { exerciseWidget } from './player.js';
+import { pickFresh } from '../core/variety.js';
 import { renderFigure } from './figure.js';
 
 /** Figure de l'exercice (angle, droites, fraction…), indispensable quand la question y fait référence. */
@@ -29,16 +30,22 @@ const subjectPref = () => getState().settings.arcadeSubject || 'tout';
 const alive = (el) => document.body.contains(el);
 
 /** Tire un exercice d'un type voulu dans les chapitres de la matière (niveau donné). */
+const usedInGame = new Set(); // empreintes déjà posées dans la partie en cours
 function draw(chapters, level, types) {
-  for (let k = 0; k < 40; k++) {
+  // Question fraîche : jamais vue, sinon la plus anciennement vue (mémoire partagée avec les séries).
+  const c = pickFresh(() => {
     const ch = pick(rng, chapters);
     const gen = pick(rng, ch.generators);
     let ex = null;
     try { ex = validateExercise(gen(rng, level)); } catch { ex = null; }
-    if (ex && types.includes(ex.type)) return { ch, ex };
-  }
-  return null;
+    return ex && types.includes(ex.type) ? { ex, chapterId: ch.id, ch } : null;
+  }, { exclude: usedInGame, tries: 40 });
+  if (!c) return null;
+  usedInGame.add(c.key);
+  return { ch: c.ch, ex: c.ex };
 }
+/** Nouvelle partie : on peut de nouveau tirer toutes les questions (la mémoire longue reste active). */
+const newGame = () => usedInGame.clear();
 const startFor = (chapters, game) => startLevel([...new Set(chapters)].map((c) => notion(c.id).mastery || 0), { grade: grade(), game });
 const recordIt = (ch, ex, correct) => recordAnswer({ chapterId: ch.id, exercise: ex, attempt: 1, correct, score: correct ? 1 : 0, subject: ch.subject, source: 'arcade' });
 
@@ -116,6 +123,7 @@ export function viewArcadeGame(app, id) {
 
 // ─── ⚡ Quiz éclair (collège) ─────────────────────────────────────────────────
 function quizGame(app, subject) {
+  newGame();
   const chapters = arcadeChapters(allChapters(), { subject, grade: grade() });
   if (!chapters.length) return noContent(app, 'quiz');
   const DURATION = 60;
@@ -177,6 +185,7 @@ function quizGame(app, subject) {
 
 // ─── 🗂️ Tri express (collège) ────────────────────────────────────────────────
 function triGame(app, subject) {
+  newGame();
   const chapters = arcadeChapters(allChapters(), { subject, grade: grade() });
   if (!chapters.length) return noContent(app, 'tri');
   const DURATION = 45;
@@ -257,6 +266,7 @@ const ROOMS = [
   { name: 'Le poste de contrôle', story: 'Dernière étape : le terminal de sortie exige une réponse exacte. Concentration !' },
 ];
 function escapeGame(app, subject) {
+  newGame();
   const chapters = arcadeChapters(allChapters(), { subject, grade: grade() });
   if (!chapters.length) return noContent(app, 'escape');
   const start = startFor(chapters, 'escape');
@@ -320,6 +330,7 @@ function escapeGame(app, subject) {
 // ─── 🔎 Détective de l'erreur (lycée) : analyse d'une réponse proposée ────────
 const NAMES = ['Sam', 'Inès', 'Léo', 'Aya', 'Noah', 'Jade', 'Yanis', 'Lou', 'Malik', 'Zoé'];
 function detectiveGame(app, subject) {
+  newGame();
   const chapters = arcadeChapters(allChapters(), { subject, grade: grade() });
   if (!chapters.length) return noContent(app, 'detective');
   const CASES = 8;
