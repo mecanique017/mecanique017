@@ -153,14 +153,21 @@ export function normalizeState(raw) {
 
 // --- Chargement protégé -----------------------------------------------------------------
 let recoveredFromBackup = false;
+let needsPersist = false;
 let state = load();
 export const wasRecovered = () => recoveredFromBackup;
+// Données migrées ou restaurées : on les réécrit tout de suite, et on crée la première copie de secours.
+if (needsPersist || recoveredFromBackup || (state.profile.name && !store.get(BACKUP_KEY))) {
+  const text = JSON.stringify(state);
+  if (store.set(KEY, text)) store.set(BACKUP_KEY, text);
+}
 
 function readSaved(key) {
   const text = store.get(key);
   if (!text) return null;
   const raw = safeParse(text);
   if (!isObj(raw) || !isObj(raw.profile)) throw new Error('structure invalide');
+  if ((Number(raw.version) || 1) < SCHEMA_VERSION) needsPersist = true;
   return normalizeState(migrate(raw));
 }
 function load() {

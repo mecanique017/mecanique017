@@ -1,10 +1,11 @@
 // Edge Function Supabase « m6-ai » : relais IA du site publié (GitHub Pages n'a pas de serveur).
 // La clé ANTHROPIC_API_KEY est un SECRET de la fonction (tableau de bord Supabase) : jamais envoyée au navigateur.
 // Accès réservé aux familles liées (code famille) + quota par famille (m6_ai_allow).
-// Les fichiers *.js à côté sont copiés depuis public/js/core par `npm run edge` (même code que server.js).
+// Modules partagés importés depuis le dépôt, ÉPINGLÉS sur un commit (code immuable, identique à server.js testé).
+// `npm run edge` met à jour le commit épinglé (après un push), puis redéployer la fonction.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
-import { validateRequest } from './ai-prompts.js';
-import { makeGenerator, friendlyError } from './ai-core.js';
+import { validateRequest } from 'https://raw.githubusercontent.com/mecanique017/mecanique017/a1f1a917a06bcee8cdadb4b4cf6542b4882a8871/apprentissage-6e/public/js/core/ai-prompts.js';
+import { makeGenerator, friendlyError } from 'https://raw.githubusercontent.com/mecanique017/mecanique017/a1f1a917a06bcee8cdadb4b4cf6542b4882a8871/apprentissage-6e/lib/ai-core.js';
 
 const ALLOWED_ORIGINS = ['https://garage-mecanique17.fr', 'https://www.garage-mecanique17.fr', 'http://127.0.0.1:3000', 'http://localhost:3000'];
 const MODEL = Deno.env.get('AI_MODEL') || 'claude-opus-5-5';

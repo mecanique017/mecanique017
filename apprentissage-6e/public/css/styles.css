@@ -738,3 +738,4 @@ body.has-tabbar { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .week-bars.dense { grid-template-columns: repeat(14, 1fr); gap: 4px; }
 .small-btn { padding: 6px 12px; font-size: .85rem; }
 .progress-link { border-radius: var(--radius); box-shadow: var(--shadow); background: var(--surface); margin-bottom: 14px; }
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }

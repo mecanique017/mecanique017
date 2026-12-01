@@ -27,7 +27,7 @@ L'application est une **PWA** (application web installable) : elle s'installe de
 1. **Publier** : une fois cette branche fusionnée dans `main`, GitHub Pages la sert à l'adresse
    **https://garage-mecanique17.fr/apprentissage-6e/** (la page n'est pas indexée par Google : `noindex`).
 2. **Installer** : sur l'iPhone, ouvrez cette adresse dans **Safari** → bouton **Partager** (carré avec flèche ⬆︎) → **« Sur l'écran d'accueil »** → **Ajouter**. L'icône « Mission 6e » apparaît comme une vraie appli.
-3. **Activer l'IA (facultatif)** : dans l'appli, onglet **👪 Parents** → « Clé API sur cet appareil » → collez la clé `sk-ant-…` → **Activer l'IA**. La clé est testée puis enregistrée **uniquement sur ce téléphone** (jamais dans l'export de progression). Conseil : créez une clé dédiée avec une **limite de dépenses** sur platform.claude.com.
+3. **Activer l'IA (facultatif)** : un administrateur ajoute la clé **uniquement côté serveur** : tableau de bord Supabase → *Edge Functions* → *Secrets* → `ANTHROPIC_API_KEY = sk-ant-…`. Les téléphones liés à l'espace parents utilisent alors l'IA via le relais sécurisé `m6-ai` (quota : 20 générations/heure, 80/jour par famille). **Aucune clé n'est jamais saisie ni stockée sur un téléphone.**
 
 > La progression est stockée dans l'iPhone. Pensez à l'**exporter** de temps en temps (espace Parents) pour la sauvegarder.
 > Après une mise à jour du code, lancez `npm run sw` : la version du cache est incrémentée et les appareils installés se mettent à jour.
@@ -51,6 +51,23 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 - L'appli de l'enfant envoie un **résumé** (jamais la clé IA ni le code parent) quelques secondes après chaque activité, à l'ouverture et toutes les 5 minutes. Hors ligne, l'envoi reprend au retour du réseau.
 - Stockage : table `m6_family` du projet Supabase existant (gratuit, déjà maintenu éveillé par `kronofit-keepalive.yml`). Le code n'est stocké qu'en **empreinte SHA-256** ; la table est fermée (RLS sans règle) et n'est accessible que par les fonctions `m6_push`, `m6_pull`, `m6_message`, `m6_unlink`, qui exigent le code. Schéma : `supabase/m6_parents.sql`.
 - Compte parent : mot de passe chiffré (bcrypt), codes famille chiffrés avec le mot de passe, blocage 15 min après 10 essais ratés. Aucun e-mail n'est envoyé. **✂️ Délier** (appli enfant) efface les données en ligne.
+
+## 🛡️ Architecture v2 : sécurité, résilience, synchronisation
+
+| Domaine | Ce qui est en place | Fichiers |
+|---|---|---|
+| **Relais IA** | Le navigateur n'appelle jamais l'API Claude. Deux relais serveur : `server.js` (ordinateur) et l'Edge Function Supabase `m6-ai` (site publié). Clé API = variable d'environnement / secret serveur. Requêtes validées strictement (`validateRequest` : clés autorisées, types, tailles, mode), corps ≤ 32 Ko, `Content-Type` JSON, anti-pollution de prototype, contrôle d'origine, quota par IP (serveur) et par famille (relais), erreurs sans détail technique. L'ancienne clé « sur le téléphone » est supprimée automatiquement. | `lib/ai-core.js`, `public/js/core/ai-prompts.js`, `server.js`, `supabase/functions/m6-ai/index.ts` |
+| **En-têtes** | CSP stricte (`script-src 'self'`), `nosniff`, `no-referrer`, `frame-ancestors 'none'`, Permissions-Policy ; CSP aussi en `<meta>` pour GitHub Pages. | `server.js`, `public/index.html`, `public/parents/index.html` |
+| **État local** | Schéma versionné (v2) + migrations (`MIGRATIONS[v]`), normalisation (types, bornes, dédoublonnage) au chargement ET à l'import, badges dédupliqués (`addBadges`), copie de secours quotidienne (`.bak`) et **récupération automatique** si les données sont corrompues, gestion du stockage plein, `navigator.storage.persist()`. | `public/js/core/state.js` |
+| **Import** | `validateImport` : taille ≤ 5 Mo, JSON sûr, application, version (refus des versions futures), types, puis migration + normalisation ; copie de secours avant remplacement. | `state.js` |
+| **Moteur** | Sélection **équilibrée** des générateurs (les moins utilisés d'abord, écart ≤ 1), figures nettoyées par une liste blanche de champs (`sanitizeFigure`). | `generator.js`, `exercise.js` |
+| **Synchro parents** | File d'attente **persistante** (`pending`), réessais à délai exponentiel (5 s → 10 min), envoi à la sortie de l'appli ; chaque envoi porte un **identifiant d'appareil + numéro de séquence** : le serveur ignore les envois périmés et garde un résumé par appareil ; l'appli parents les **fusionne** (activité additionnée, maîtrise de l'appareil le plus pratiqué, listes unies). | `family.js`, `merge.js`, migration `m6_v2_devices_ai_backups` |
+| **Pédagogie** | Page **Ma progression** (activité 14 j, maîtrise par matière, erreurs fréquentes, défi du jour), **Leitner sur les erreurs** (revue J+1 puis J+3, priorité aux notions les plus ratées), **défi du jour** 60 s (mêmes questions toute la journée, bonus 1×/jour), **difficulté adaptative en temps réel** (2 réussites → niveau +1, erreur → niveau −1). | `ui/progression.js`, `state.js`, `adaptive.js`, `player.js` |
+| **Accessibilité** | Contrastes AA vérifiés (≥ 4,5:1, clair et sombre), lien « Aller au contenu », focus placé sur le titre à chaque page, graphiques doublés d'un tableau pour lecteurs d'écran, zones `aria-live`, `forced-colors`, `prefers-reduced-motion`. | `styles.css`, `app.js` |
+| **Résilience UI** | « Error boundary » : une vue qui plante affiche un écran de secours (progression intacte) ; erreurs non rattrapées journalisées (20 dernières, visibles dans l'espace parents → 🩺 État de l'application). | `app.js`, `core/errors.js` |
+| **Sauvegardes** | Chiffrement **sur l'appareil** (AES-GCM 256, clé PBKDF2-SHA-256 210 000 itérations), envoi automatique quotidien (7 conservées), restauration avec la phrase secrète, fichier `.m6bak` pour iCloud Drive / Google Drive. Le serveur ne voit qu'un bloc illisible. | `core/backup.js` |
+
+**Déployer le relais IA** : `git push`, puis `npm run edge` (épingle la fonction sur le commit courant), puis `supabase functions deploy m6-ai --no-verify-jwt`.
 
 ## 🔑 Configurer la clé API sur ordinateur (serveur Node)
 
