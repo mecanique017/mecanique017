@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const pub = new URL('../public/', import.meta.url).pathname;
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-const files = walk(pub).map((f) => './' + path.relative(pub, f)).filter((f) => f !== './sw.js' && !f.startsWith('./parents/')).sort(); // l'appli parents a son propre service worker
+const files = walk(pub).map((f) => './' + path.relative(pub, f)).filter((f) => f !== './sw.js' && !f.startsWith('./parents/') && !f.endsWith('.d.ts')).sort(); // l'appli parents a son propre service worker
 let sw = fs.readFileSync(pub + 'sw.js', 'utf8');
 sw = sw.replace(/const ASSETS = \[[\s\S]*?\];/, `const ASSETS = [\n  './',\n${files.map((f) => `  '${f}',`).join('\n')}\n];`);
 sw = sw.replace(/const VERSION = 'mission6e-v(\d+)';/, (_, n) => `const VERSION = 'mission6e-v${Number(n) + 1}';`);

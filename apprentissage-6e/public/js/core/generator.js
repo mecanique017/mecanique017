@@ -1,7 +1,9 @@
 // Orchestration de la génération : moteur local paramétrable + moteur IA (relais serveur) + réserve locale.
 // SÉCURITÉ : le navigateur n'appelle JAMAIS l'API Claude directement et ne détient aucune clé.
 // L'IA passe par un relais serveur : server.js (/api/generate) ou l'Edge Function Supabase « m6-ai ».
-import { BUILTIN_CHAPTERS } from '../content/index.js';
+import { BUILTIN_CHAPTERS, gradeInfo } from '../content/index.js';
+
+const gradeOrder = (g) => gradeInfo(g || '6e').order;
 import { validateExercise } from './exercise.js';
 import { makeRng, shuffle, signature } from './utils.js';
 import { getState, poolGet, poolAdd, notion, reviewItems, dueReviewItems } from './state.js';
@@ -121,11 +123,15 @@ export function oneExercise(chapter, level) {
 }
 
 // --- Défi du jour : 60 secondes, chapitres tirés au sort selon la date (les mêmes toute la journée) ---
-export function dailyChallengeChapters(day, { foot = false } = {}) {
+export function dailyChallengeChapters(day, { foot = false, grade = '6e' } = {}) {
   let h = 0;
   for (const c of day) h = (Math.imul(31, h) + c.charCodeAt(0)) | 0;
   const r = makeRng(h >>> 0);
-  const pool = BUILTIN_CHAPTERS.filter((c) => canChallenge(c) && (!c.onlyFoot || foot) && c.subject !== '5e');
+  const order = gradeOrder(grade);
+  // Chapitres de la classe de l'élève ; s'il y en a moins de 3, on complète avec les classes précédentes.
+  const reachable = BUILTIN_CHAPTERS.filter((c) => canChallenge(c) && (!c.onlyFoot || foot) && gradeOrder(c.grade) <= order);
+  const current = reachable.filter((c) => (c.grade || '6e') === grade);
+  const pool = current.length >= 3 ? current : reachable;
   const worked = pool.filter((c) => notion(c.id).attempts > 0);
   const base = worked.length >= 3 ? worked : pool;
   return shuffle(r, base).slice(0, 3);
@@ -147,13 +153,16 @@ export function dailyChallengeProvider(day, opts = {}) {
 
 /** Suggestion du jour : la notion la plus fragile déjà travaillée, sinon une nouvelle. */
 export function suggestChapter(subjectId) {
-  const all = allChapters();
+  const grade = getState().profile.grade || '6e';
+  const me = gradeOrder(grade);
+  const all = allChapters().filter((c) => c.custom || gradeOrder(c.grade) <= me);
   const chapters = subjectId ? all.filter((c) => c.subject === subjectId) : all;
   const worked = chapters.filter((c) => notion(c.id).attempts > 0);
-  const fresh = chapters.filter((c) => notion(c.id).attempts === 0);
+  // Nouvelles notions : celles de la classe de l'élève d'abord.
+  const fresh = chapters.filter((c) => notion(c.id).attempts === 0).sort((a, b) => Number((b.grade || '6e') === grade) - Number((a.grade || '6e') === grade));
   const weak = worked.filter((c) => notion(c.id).mastery < 70).sort((a, b) => notion(a.id).mastery - notion(b.id).mastery);
   if (weak.length && (rng() < 0.6 || !fresh.length)) return { chapter: weak[0], reason: 'À consolider' };
-  if (fresh.length) return { chapter: fresh[0], reason: 'Nouvelle notion' };
+  if (fresh.length) return { chapter: fresh[0], reason: (fresh[0].grade || '6e') === grade ? 'Nouvelle notion de ta classe' : 'Révision des bases' };
   if (!worked.length) return { chapter: null };
   return { chapter: worked.sort((a, b) => notion(a.id).mastery - notion(b.id).mastery)[0], reason: 'Pour progresser encore' };
 }

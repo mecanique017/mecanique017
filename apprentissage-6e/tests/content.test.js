@@ -82,7 +82,7 @@ const swSrc = fs.readFileSync(pub + 'sw.js', 'utf8');
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 for (const f of walk(pub)) {
   const rel = './' + path.relative(pub, f);
-  if (rel === './sw.js' || rel.startsWith('./parents/')) continue;
+  if (rel === './sw.js' || rel.startsWith('./parents/') || rel.endsWith('.d.ts')) continue;
   if (!swSrc.includes(`'${rel}'`)) fail(`sw.js : fichier absent du cache hors ligne : ${rel}`);
 }
 for (const m of swSrc.matchAll(/'\.\/([^']+)'/g)) if (!fs.existsSync(pub + m[1])) fail(`sw.js : fichier inexistant ${m[1]}`);
@@ -301,6 +301,131 @@ try {
   expect(trav.status === 403 || trav.status === 404, 'serveur : sortie du dossier public possible');
   expect((await fetch(`http://127.0.0.1:${port}/js/core/ai-core.js`)).status === 404, 'serveur : module IA servi au navigateur');
 } finally { srv.kill(); }
+
+
+// =====================================================================================
+// 10) v3 : collège → lycée, formules, audio, graphe de connaissances, engagement
+// =====================================================================================
+const sp = await import('../public/js/core/speech.js');
+const gr = await import('../public/js/core/graph.js');
+const rw = await import('../public/js/core/rewards.js');
+const { GRADES } = await import('../public/js/content/index.js');
+
+// 10.1 Normalisation phonétique des formules
+const say = (t) => sp.normalizeForSpeech(t);
+const sayCases = [
+  ['$x^2$', 'x au carré'], ['$\\frac{a}{b}$', 'a sur b'], ['$\\sqrt{x}$', 'racine carrée de x'], ['$\\sqrt[3]{8}$', 'racine cubique de 8'],
+  ["$f'(x)$", 'f prime de x'], ['$u_{n+1}$', 'u indice n plus 1'], ['$\\Delta = b^2 - 4ac$', 'delta égale b au carré moins 4ac'],
+  ['$x \\leq 3$', 'x inférieur ou égal à 3'], ['$\\lim_{x \\to +\\infty} f(x)$', 'limite quand x tend vers plus l\'infini'],
+  ['$2{,}5 \\times 10^{-2}$', '2,5 fois 10 puissance moins 2'], ['$x \\in \\mathbb{R}$', 'x appartient à R'], ['**Gras** 20 %', 'Gras 20 pour cent'],
+];
+for (const [t, want] of sayCases) expect(say(t).includes(want), `audio : « ${t} » → « ${say(t)} » (attendu « ${want} »)`);
+const chunks = sp.prepareSpeech(['Énoncé : résous $2x+3=7$. ' + 'Phrase longue, '.repeat(30) + 'fin.', 'Donc $x = 2$.']);
+expect(chunks.length >= 4 && chunks.every((c) => c.length <= 180 && !/[$\\^_{}]/.test(c)), 'audio : découpage en phrases courtes sans symboles LaTeX');
+
+// 10.2 Contenu : formules seulement dans les nouveaux chapitres, étapes de correction présentes
+const NEW = ['m4-puissances', 'm4-equations', 'm4-pythagore', 'm3-fonctions', 'l2-fonctions-ref', 'l1-second-degre', 'l1-derivation', 'l1-suites', 'lt-limites'];
+const rng10 = makeRng(7);
+for (const ch of BUILTIN_CHAPTERS) {
+  if (!ch.generators?.length) continue;
+  for (let k = 0; k < 40; k++) {
+    const ex = validateExercise(ch.generators[k % ch.generators.length](rng10, 1 + (k % 3)));
+    if (!ex) continue;
+    const txt = JSON.stringify([ex.question, ex.text, ex.statement, ex.choices, ex.explanation]);
+    const dollars = (txt.match(/\$/g) || []).length;
+    if (!NEW.includes(ch.id) && dollars) { fail(`symbole $ inattendu dans ${ch.id} : ${txt.slice(0, 120)}`); break; }
+    if (NEW.includes(ch.id) && dollars % 2) { fail(`formule non fermée dans ${ch.id} : ${txt.slice(0, 160)}`); break; }
+  }
+}
+for (const id of NEW) {
+  const ch = BUILTIN_CHAPTERS.find((c) => c.id === id);
+  expect(ch && ch.grade && ch.track && ch.prerequisites.length, `chapitre ${id} : classe / voie / prérequis manquants`);
+  const withSteps = ch.generators.map((g) => validateExercise(g(makeRng(3), 2))).filter((e) => e?.steps?.length).length;
+  expect(withSteps >= ch.generators.length - 1, `chapitre ${id} : correction étape par étape manquante`);
+}
+expect(GRADES.length === 7 && BUILTIN_CHAPTERS.some((c) => c.grade === 'Tle') && BUILTIN_CHAPTERS.some((c) => c.track === 'specialite'), 'niveaux collège → lycée incomplets');
+
+// 10.3 Graphe de connaissances : prérequis valides, sans cycle, statuts et disposition
+const ids10 = new Set(BUILTIN_CHAPTERS.map((c) => c.id));
+for (const c of BUILTIN_CHAPTERS) for (const pre of c.prerequisites) {
+  expect(ids10.has(pre), `graphe : prérequis inconnu ${c.id} → ${pre}`);
+  const pc = BUILTIN_CHAPTERS.find((x) => x.id === pre);
+  if (pc) expect(gr.gradeOrder(pc.grade) <= gr.gradeOrder(c.grade), `graphe : prérequis d’une classe supérieure ${c.id} → ${pre}`);
+}
+const visiting = new Set(), visited = new Set();
+const dfs = (id) => { if (visiting.has(id)) return fail('graphe : cycle autour de ' + id); if (visited.has(id)) return; visiting.add(id); for (const p of BUILTIN_CHAPTERS.find((c) => c.id === id)?.prerequisites || []) dfs(p); visiting.delete(id); visited.add(id); };
+BUILTIN_CHAPTERS.forEach((c) => dfs(c.id));
+const mathsCh = BUILTIN_CHAPTERS.filter((c) => c.subject === 'maths');
+const byId10 = new Map(mathsCh.map((c) => [c.id, c]));
+const prog = {};
+const progOf = (id) => prog[id];
+expect(gr.nodeStatus(byId10.get('l1-derivation'), progOf, '1re', byId10).status === 'verrouille', 'graphe : dérivation verrouillée sans le second degré');
+expect(gr.nodeStatus(byId10.get('l1-second-degre'), progOf, '1re', byId10).status === 'disponible', 'graphe : prérequis des classes précédentes présumés acquis');
+prog['l1-second-degre'] = { attempts: 6, correct: 6, mastery: 85, errors: {} };
+expect(gr.nodeStatus(byId10.get('l1-second-degre'), progOf, '1re', byId10).status === 'maitrise', 'graphe : notion maîtrisée');
+expect(gr.nodeStatus(byId10.get('l1-derivation'), progOf, '1re', byId10).status === 'disponible', 'graphe : dérivation débloquée');
+prog['m4-equations'] = { attempts: 5, correct: 1, mastery: 20, errors: {} };
+expect(gr.nodeStatus(byId10.get('m3-fonctions'), progOf, '3e', byId10).missing.includes('m4-equations'), 'graphe : prérequis travaillé mais non acquis signalé');
+const lay = gr.layoutGraph(mathsCh);
+expect(lay.nodes.length === mathsCh.length && lay.edges.length > 10 && lay.bands.map((b) => b.grade).join() === '6e,5e,4e,3e,2nde,1re,Tle', 'graphe : disposition par classe');
+const posOf = new Map(lay.nodes.map((n) => [n.id, n]));
+expect(lay.edges.every((e) => posOf.get(e.from).x < posOf.get(e.to).x), 'graphe : les flèches vont toujours de gauche à droite');
+expect(lay.nodes.every((a, i) => lay.nodes.every((b, j) => i === j || a.x !== b.x || Math.abs(a.y - b.y) >= a.h)), 'graphe : notions superposées');
+expect(gr.nextSteps(mathsCh, progOf, '1re').some((c) => c.id === 'l1-derivation'), 'graphe : prochaine étape conseillée');
+
+// 10.4 Série et gels de série
+let sk = { count: 3, best: 3, last: '2026-12-01', freezes: 1, frozen: [] };
+let r10 = rw.applyActivity(sk, '2026-12-03');
+expect(r10.streak.count === 4 && r10.usedFreezes === 1 && r10.streak.freezes === 0 && r10.streak.frozen.includes('2026-12-02'), 'gel de série : un jour manqué protégé');
+r10 = rw.applyActivity({ count: 5, best: 5, last: '2026-12-01', freezes: 1, frozen: [] }, '2026-12-04');
+expect(r10.streak.count === 1 && r10.broken && r10.streak.freezes === 1, 'gel de série : 2 jours manqués avec 1 gel → série perdue (gel conservé)');
+expect(rw.applyActivity(sk, '2026-12-02').streak.count === 4 && rw.applyActivity(sk, '2026-12-01').streak.count === 3, 'série : jour suivant / même jour');
+expect(rw.displayedStreak({ count: 7, best: 7, last: '2026-12-01', freezes: 2, frozen: [] }, '2026-12-03').count === 7 && rw.displayedStreak({ count: 7, best: 7, last: '2026-12-01', freezes: 0, frozen: [] }, '2026-12-03').count === 0, 'série affichée avec / sans gel');
+
+// 10.5 Quêtes
+const qb = rw.questBoard('2026-12-01', '2026-W49');
+expect(qb.daily.length === 3 && qb.weekly.length === 2 && JSON.stringify(qb) === JSON.stringify(rw.questBoard('2026-12-01', '2026-W49')), 'quêtes : tirage déterministe 3 + 2');
+expect(rw.questBoard('2026-12-01', '2026-W49', qb) === qb || rw.questBoard('2026-12-01', '2026-W49', qb).daily === qb.daily, 'quêtes : conservées dans la journée');
+expect(rw.questBoard('2026-12-02', '2026-W49', qb).weekly === qb.weekly && rw.questBoard('2026-12-02', '2026-W49', qb).daily !== qb.daily, 'quêtes : renouvelées chaque jour, hebdo conservées');
+const sf = rw.questBoard('2026-12-01', '2026-W49').daily.find((q) => q.kind === 'sans-faute');
+if (sf) {
+  const b2 = { day: 'x', week: 'y', daily: [{ ...sf, progress: 0 }], weekly: [] };
+  rw.advanceQuests(b2, { type: 'answer', correct: true, firstTry: false, subject: sf.subject });
+  rw.advanceQuests(b2, { type: 'answer', correct: true, firstTry: true, subject: sf.subject === 'maths' ? 'francais' : 'maths' });
+  expect(b2.daily[0].progress === 0, 'quêtes : « sans faute » ne compte que le 1er essai de la bonne matière');
+  for (let i = 0; i < 3; i++) rw.advanceQuests(b2, { type: 'answer', correct: true, firstTry: true, subject: sf.subject });
+  expect(b2.daily[0].progress === 3, 'quêtes : progression « sans faute »');
+}
+st.importData(JSON.stringify({ app: 'apprentissage-6e', progression: { version: 2, profile: { name: 'Léa' }, xp: 0 } }));
+const q0 = st.quests().daily[0];
+q0.progress = q0.target;
+const xBefore = st.getState().xp, cBefore = st.getState().coins;
+const claimed = st.claimQuest(q0.id);
+expect(claimed && st.getState().coins === cBefore + q0.reward.coins && st.getState().xp === xBefore + q0.reward.xp && st.claimQuest(q0.id) === null, 'quêtes : récompense réclamée une seule fois');
+
+// 10.6 Pièces, boutique, avatar
+expect(st.getState().version === 3 && st.getState().coins >= 100 && st.getState().streak.freezes === 1, 'migration v3 : cadeau de bienvenue');
+const coins0 = st.getState().coins;
+st.recordAnswer({ chapterId: 'math-calcul', exercise: { ...goodQcm, question: 'Q pièces' }, attempt: 1, correct: true, score: 1, subject: 'maths' });
+expect(st.getState().coins === coins0 + 2, 'pièces : +2 pour une bonne réponse du premier coup');
+expect(!st.buyItem('acc-couronne').ok, 'boutique : niveau insuffisant refusé');
+st.getState().coins = 100;
+expect(st.buyItem('acc-casquette').ok && st.getState().coins === 40 && st.getState().inventory.includes('acc-casquette'), 'boutique : achat');
+expect(!st.buyItem('acc-casquette').ok, 'boutique : pas de double achat');
+expect(!st.buyItem('acc-chapeau').ok, 'boutique : pièces insuffisantes refusé');
+expect(st.equipItem('acc-casquette') && st.getState().avatar.equipped.accessoire === 'acc-casquette' && !st.equipItem('acc-couronne'), 'avatar : équiper un objet possédé seulement');
+expect(rw.SHOP.every((i) => i.price >= 0 && i.level >= 1) && new Set(rw.SHOP.map((i) => i.id)).size === rw.SHOP.length, 'boutique : catalogue cohérent');
+
+// 10.7 Ligues simulées
+const lb1 = rw.leaderboard('2026-W49', 2, { name: 'Moi', avatar: '🦊', xp: 0 }, 0.5);
+const lb2 = rw.leaderboard('2026-W49', 2, { name: 'Moi', avatar: '🦊', xp: 0 }, 0.5);
+expect(lb1.length === 10 && JSON.stringify(lb1) === JSON.stringify(lb2) && lb1.filter((e) => e.me).length === 1, 'ligue : classement stable de 10 joueurs');
+const late = rw.leaderboard('2026-W49', 2, { name: 'Moi', avatar: '🦊', xp: 0 }, 1);
+expect(late.filter((e) => !e.me).reduce((a, e) => a + e.xp, 0) >= lb1.filter((e) => !e.me).reduce((a, e) => a + e.xp, 0), 'ligue : les adversaires progressent dans la semaine');
+const up = rw.settleLeague({ tier: 1, week: '2026-W48' }, '2026-W49', () => 99999, { name: 'Moi', avatar: '🦊' });
+const down = rw.settleLeague({ tier: 1, week: '2026-W48' }, '2026-W49', () => 0, { name: 'Moi', avatar: '🦊' });
+expect(up.tier === 2 && up.lastResult === 'promu' && down.tier === 0 && down.lastResult === 'relegue', 'ligue : promotion et relégation');
+expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { name: 'M', avatar: '🦊' }).tier === 3, 'ligue : pas de changement en cours de semaine');
 
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);

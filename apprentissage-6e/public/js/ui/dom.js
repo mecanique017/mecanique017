@@ -1,4 +1,6 @@
-// Mini-outils DOM sûrs (aucune injection HTML : tout texte passe par textContent).
+// Mini-outils DOM sûrs (aucune injection HTML : tout texte passe par textContent ;
+// seule exception : les formules mathématiques, rendues par KaTeX qui échappe lui-même le texte).
+import { speakExplanation, canSpeak as canSpeakEngine } from './speech-player.js';
 
 /** h('div.card', {onclick}, enfants...) */
 export function h(tag, attrs = {}, ...children) {
@@ -33,12 +35,49 @@ function append(el, children) {
   }
 }
 
-/** Texte avec **gras** → fragment DOM sûr. */
+// --- Formules mathématiques (KaTeX, chargé seulement si une page contient des formules) ---------
+const KATEX_SRC = 'vendor/katex/katex.min.js';
+let katexLoading = null;
+function loadKatex() {
+  if (window.katex || katexLoading) return katexLoading;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = 'vendor/katex/katex.min.css';
+  document.head.append(css);
+  katexLoading = new Promise((resolve) => {
+    const sc = document.createElement('script');
+    sc.src = KATEX_SRC; sc.async = true;
+    sc.onload = () => { document.querySelectorAll('[data-tex]').forEach(renderTex); resolve(window.katex); };
+    sc.onerror = () => resolve(null); // hors ligne sans cache : la formule reste lisible en texte brut
+    document.head.append(sc);
+  });
+  return katexLoading;
+}
+/** Rendu d'une formule : KaTeX (sans commandes dangereuses : trust:false), sinon texte brut lisible. */
+function renderTex(el) {
+  const tex = el.dataset.tex;
+  if (!window.katex || tex === undefined) return;
+  try {
+    el.innerHTML = window.katex.renderToString(tex, { displayMode: el.dataset.display === '1', throwOnError: false, trust: false, strict: 'ignore', output: 'html' });
+    el.setAttribute('aria-label', tex);
+    el.removeAttribute('data-tex');
+  } catch { /* on garde le texte brut */ }
+}
+function mathNode(tex, display) {
+  const el = h(display ? 'span.math.math-block' : 'span.math', { 'data-tex': tex, 'data-display': display ? '1' : '0', role: 'math' }, tex);
+  if (window.katex) renderTex(el); else loadKatex();
+  return el;
+}
+
+/** Texte avec **gras** et formules $…$ / $$…$$ → fragment DOM sûr. */
 export function md(text) {
   const frag = document.createDocumentFragment();
-  String(text ?? '').split(/(\*\*[^*]+\*\*)/g).forEach((part) => {
-    if (/^\*\*[^*]+\*\*$/.test(part)) frag.append(h('strong', {}, part.slice(2, -2)));
-    else if (part) frag.append(document.createTextNode(part));
+  String(text ?? '').split(/(\$\$[^$]+\$\$|\$[^$\n]+\$)/g).forEach((chunk) => {
+    if (/^\$\$[^$]+\$\$$/.test(chunk)) { frag.append(mathNode(chunk.slice(2, -2), true)); return; }
+    if (/^\$[^$\n]+\$$/.test(chunk)) { frag.append(mathNode(chunk.slice(1, -1), false)); return; }
+    chunk.split(/(\*\*[^*]+\*\*)/g).forEach((part) => {
+      if (/^\*\*[^*]+\*\*$/.test(part)) frag.append(h('strong', {}, part.slice(2, -2)));
+      else if (part) frag.append(document.createTextNode(part));
+    });
   });
   return frag;
 }
@@ -76,17 +115,11 @@ export function confetti(n = 60) {
   setTimeout(() => box.remove(), 3800);
 }
 
-/** Lecture à voix haute (synthèse vocale du navigateur, voix française si disponible). */
-export function speak(text, rate = 0.85, lang = 'fr-FR') {
-  if (!('speechSynthesis' in window)) return false;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang;
-  u.rate = rate;
-  const voices = speechSynthesis.getVoices();
-  const voice = voices.find((v) => v.lang?.replace('_', '-') === lang) || voices.find((v) => v.lang?.toLowerCase().startsWith(lang.slice(0, 2)));
-  if (voice) u.voice = voice;
-  speechSynthesis.speak(u);
-  return true;
+/**
+ * Lecture à voix haute : passe par le lecteur audio (normalisation des formules, phrases courtes,
+ * pause / vitesse / voix). `text` peut être une liste de blocs (énoncé, étapes de correction…).
+ */
+export function speak(text, rate = 0.85, lang = 'fr-FR', label = 'Lecture') {
+  return speakExplanation(text, { lang, label, slow: rate < 0.7 });
 }
-export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
+export const canSpeak = canSpeakEngine;

@@ -1,19 +1,23 @@
 {
   "name": "apprentissage-6e",
   "version": "1.0.0",
-  "description": "Application d'apprentissage ludique du collège (6e/5e) + appli parents, génération illimitée d'exercices.",
+  "description": "Mission 6e : application d'apprentissage ludique du collège (6e-3e) au lycée (2nde-Terminale), appli parents, génération illimitée d'exercices.",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node server.js",
     "test": "node tests/content.test.js",
     "sw": "node tests/update-sw.js",
-    "edge": "node tools/build-edge.mjs"
+    "edge": "node tools/build-edge.mjs",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }

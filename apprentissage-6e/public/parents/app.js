@@ -7,6 +7,7 @@ import qrcode from '../js/vendor/qrcode.js';
 import { mergeSnapshots } from '../js/core/merge.js';
 
 /** Résumé fusionné de tous les appareils de l'enfant (Safari, appli installée, tablette…). */
+const GRADE_LABELS = { '6e': '6e', '5e': '5e', '4e': '4e', '3e': '3e', '2nde': 'Seconde', '1re': 'Première', Tle: 'Terminale' };
 const view = (data) => mergeSnapshots(data?.devices, data?.snapshot) || data?.snapshot || {};
 
 const app = document.getElementById('app');
@@ -190,7 +191,7 @@ function viewDashboard(child, data) {
     h('section.hero.parents-hero',
       h('div',
         h('h1', `${child.avatar} ${child.name}`),
-        h('p', `Niveau ${s.level?.n ?? 1} · ${s.level?.title || ''} · ${s.xp ?? 0} ${unitName}`),
+        h('p', `${GRADE_LABELS[s.profile?.grade] || ''}${s.profile?.grade ? ' · ' : ''}Niveau ${s.level?.n ?? 1} · ${s.level?.title || ''} · ${s.xp ?? 0} ${unitName}${s.coins != null ? ` · 🪙 ${s.coins}` : ''}`),
         h('p.muted', `🟢 Dernière activité : ${ago(s.lastActive || s.sentAt)} · actualisé ${ago(data.fetchedAt)}`)),
       h('button.btn.secondary', { type: 'button', onclick: () => refresh(false) }, '🔄 Actualiser')),
     !(s.stats?.answered) && !(s.xp) ? h('section.card.alert',

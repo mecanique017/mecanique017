@@ -40,6 +40,33 @@ import c5Calculs from './5e/calculs-triangles.js';
 import c5PasseCompose from './5e/passe-compose.js';
 import c5Preterit from './5e/preterit.js';
 import c5MoyenAge from './5e/moyen-age.js';
+import m4Puissances from './college/puissances.js';
+import m4Equations from './college/equations.js';
+import m4Pythagore from './college/pythagore.js';
+import m3Fonctions from './college/fonctions.js';
+import l2Fonctions from './lycee/fonctions-reference.js';
+import l1SecondDegre from './lycee/second-degre.js';
+import l1Derivation from './lycee/derivation.js';
+import l1Suites from './lycee/suites.js';
+import ltLimites from './lycee/limites.js';
+import { META } from './graph-meta.js';
+
+// --- Niveaux scolaires (collège → lycée) -----------------------------------------------
+export const GRADES = [
+  { id: '6e', cycle: 'college', label: '6e', order: 0 },
+  { id: '5e', cycle: 'college', label: '5e', order: 1 },
+  { id: '4e', cycle: 'college', label: '4e', order: 2 },
+  { id: '3e', cycle: 'college', label: '3e', order: 3 },
+  { id: '2nde', cycle: 'lycee', label: 'Seconde', order: 4 },
+  { id: '1re', cycle: 'lycee', label: 'Première', order: 5 },
+  { id: 'Tle', cycle: 'lycee', label: 'Terminale', order: 6 },
+];
+export const CYCLES = [{ id: 'college', label: 'Collège' }, { id: 'lycee', label: 'Lycée' }];
+export const gradeInfo = (id) => GRADES.find((g) => g.id === id) || GRADES[0];
+/** Matières annoncées pour la suite (affichées « bientôt » au lycée). */
+export const UPCOMING_SUBJECTS = [
+  { name: 'Physique-chimie', emoji: '⚗️' }, { name: 'SVT', emoji: '🧬' }, { name: 'SES', emoji: '📊' }, { name: 'Philosophie', emoji: '🦉' },
+];
 
 export const SUBJECTS = [
   {
@@ -48,15 +75,15 @@ export const SUBJECTS = [
     emoji: '🇫🇷',
     color: '#7c5cff',
     domains: ['Grammaire', 'Orthographe', 'Conjugaison', 'Vocabulaire', 'Lecture'],
-    chapters: [classes, fonctions, accordsGN, accordSV, present, imparfaitPasseSimple, futur, homophones, vocabulaire, figures, lecture, dictees],
+    chapters: [classes, fonctions, accordsGN, accordSV, present, imparfaitPasseSimple, futur, homophones, vocabulaire, figures, lecture, dictees, c5PasseCompose],
   },
   {
     id: 'maths',
     name: 'Maths',
     emoji: '📐',
     color: '#0984e3',
-    domains: ['Nombres et calculs', 'Grandeurs et mesures', 'Espace et géométrie'],
-    chapters: [mNombres, mCalcul, mFractions, mProp, mGrandeurs, mGeometrie],
+    domains: ['Nombres et calculs', 'Grandeurs et mesures', 'Espace et géométrie', 'Organisation et gestion de données, fonctions', 'Fonctions', 'Algèbre', 'Analyse'],
+    chapters: [mNombres, mCalcul, mFractions, mProp, mGrandeurs, mGeometrie, c5Relatifs, c5Calculs, m4Puissances, m4Equations, m4Pythagore, m3Fonctions, l2Fonctions, l1SecondDegre, l1Derivation, l1Suites, ltLimites],
   },
   {
     id: 'sciences',
@@ -72,7 +99,7 @@ export const SUBJECTS = [
     emoji: '🏛️',
     color: '#b9770e',
     domains: ['Histoire', 'Géographie'],
-    chapters: [hPrehistoire, hAntiquite, hEmpire, gReperes, gHabiter],
+    chapters: [hPrehistoire, hAntiquite, hEmpire, gReperes, gHabiter, c5MoyenAge],
   },
   {
     id: 'anglais',
@@ -80,16 +107,7 @@ export const SUBJECTS = [
     emoji: '🇬🇧',
     color: '#e74c3c',
     domains: ['Vocabulaire', 'Grammaire'],
-    chapters: [aVocab, aNombres, aGrammaire],
-  },
-  {
-    // Aperçu du programme de 5e (pour l'été et l'année suivante).
-    id: '5e',
-    name: '5e',
-    emoji: '🎒',
-    color: '#636e72',
-    domains: ['Maths 5e', 'Français 5e', 'Anglais 5e', 'Histoire 5e'],
-    chapters: [c5Relatifs, c5Calculs, c5PasseCompose, c5Preterit, c5MoyenAge],
+    chapters: [aVocab, aNombres, aGrammaire, c5Preterit],
   },
   {
     // Matière bonus visible uniquement en « mode foot » (réglage du profil).
@@ -105,6 +123,16 @@ export const SUBJECTS = [
 
 // Les chapitres de français n'ont pas de subjectName : on le complète.
 SUBJECTS[0].chapters.forEach((c) => { c.subjectName = c.subjectName || 'Français'; });
+// Graphe de connaissances : classe, voie (tronc commun / spécialité) et prérequis de chaque chapitre.
+for (const subject of SUBJECTS) {
+  for (const c of subject.chapters) {
+    const m = META[c.id] || {};
+    c.subject = m.subject || subject.id;
+    c.grade = c.grade || m.grade || '6e';
+    c.track = c.track || 'tronc-commun';
+    c.prerequisites = c.prerequisites || m.prerequisites || [];
+  }
+}
 export const subjectOf = (chapter) => SUBJECTS.find((s) => s.id === chapter.subject) || null;
 
 // Matières proposées pour les modules créés par l'IA (extension à d'autres disciplines de 6e).

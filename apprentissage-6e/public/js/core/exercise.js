@@ -38,6 +38,11 @@ export function validateExercise(raw) {
   if (LANGS.includes(raw.lang)) ex.lang = raw.lang;
   const fig = sanitizeFigure(raw.figure);
   if (fig) ex.figure = fig;
+  // Correction détaillée étape par étape (affichée et lue à voix haute après la réponse).
+  if (Array.isArray(raw.steps)) {
+    const steps = raw.steps.filter((x) => isStr(x, 500)).map((x) => x.trim()).slice(0, 8);
+    if (steps.length) ex.steps = steps;
+  }
 
   switch (raw.type) {
     case 'qcm': {

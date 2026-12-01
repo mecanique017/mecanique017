@@ -52,6 +52,24 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 - Stockage : table `m6_family` du projet Supabase existant (gratuit, déjà maintenu éveillé par `kronofit-keepalive.yml`). Le code n'est stocké qu'en **empreinte SHA-256** ; la table est fermée (RLS sans règle) et n'est accessible que par les fonctions `m6_push`, `m6_pull`, `m6_message`, `m6_unlink`, qui exigent le code. Schéma : `supabase/m6_parents.sql`.
 - Compte parent : mot de passe chiffré (bcrypt), codes famille chiffrés avec le mot de passe, blocage 15 min après 10 essais ratés. Aucun e-mail n'est envoyé. **✂️ Délier** (appli enfant) efface les données en ligne.
 
+## 🎓 v3 : du collège au lycée
+
+| Domaine | Ce qui est en place | Fichiers |
+|---|---|---|
+| **Niveaux** | Choix de la classe **6e → Terminale** (collège / lycée) à l'accueil et dans « Matières ». Chaque matière affiche d'abord les chapitres de la classe de l'élève, puis « Révisions des classes précédentes » et « Pour aller plus loin ». Étiquette **Spécialité** au lycée. | `content/index.js` (`GRADES`), `app.js` |
+| **Nouveaux chapitres (maths)** | 4e : puissances, calcul littéral et équations, Pythagore · 3e : fonctions linéaires et affines · 2nde : fonctions de référence · 1re spé : second degré, dérivation, suites · Tle spé : limites. Exercices générés à l'infini, **correction étape par étape**. | `content/college/`, `content/lycee/` |
+| **Formules** | Formules LaTeX entre `$…$` rendues par **KaTeX** (MIT, inclus dans l'appli, chargé seulement quand une page contient des formules, hors ligne). | `ui/dom.js` (`md`), `vendor/katex/` |
+| **Audio gratuit** | Web Speech API du navigateur. **Normalisation phonétique** : `$x^2$` → « x au carré », `$\frac{a}{b}$` → « a sur b », `$\sqrt{x}$` → « racine carrée de x », `$f'(x)$` → « f prime de x », limites, indices, inégalités… Découpage en phrases courtes. Mini-lecteur : pause, reprise, arrêt, vitesse **0,8× · 1× · 1,25×**, choix de la voix française (espace parents). Boutons « Écouter » sur la leçon, l'énoncé et la correction. | `core/speech.js`, `ui/speech-player.js` |
+| **Graphe de connaissances** | « Carte des notions » : chaque chapitre a une classe et des **prérequis** ; colonnes de la 6e à la Terminale, flèches = prérequis, couleurs = statut (verrouillé / disponible / en cours / maîtrisé), surlignage des liens au survol ou au clavier, prochaines étapes conseillées, liste textuelle pour lecteurs d'écran. SVG natif, sans bibliothèque. | `core/graph.js`, `ui/graph-view.js`, `content/graph-meta.js` |
+| **Série + gels** | Les **gels de série** 🧊 (3 max) protègent les jours oubliés ; gagnés avec les quêtes (les 3 quêtes du jour réussies = +1, certaines quêtes de la semaine = +1). | `core/rewards.js` |
+| **Quêtes** | 3 quêtes du jour + 2 de la semaine, tirées au sort (les mêmes toute la journée) : « Réussir 3 exercices de maths sans erreur », « Écouter 2 explications audio », « Jouer au défi du jour »… Récompenses : XP, pièces, gels. | `core/rewards.js`, `ui/engage.js` |
+| **Boutique d'avatar** | 100 % gratuite : les **pièces** 🪙 se gagnent en révisant (bonnes réponses, séries, défi du jour, quêtes). Accessoires, tenues, avatars, badges, titres, **thèmes visuels** (contrastes AA vérifiés). Les élèves existants gardent tout ce qu'ils avaient débloqué et reçoivent un cadeau de bienvenue. | `core/rewards.js` (`SHOP`), `ui/engage.js` |
+| **Ligues** | Ligue hebdomadaire Bronze → Diamant : 9 adversaires **simulés** (aucune donnée partagée) dont le score avance au fil de la semaine ; les 3 premiers montent, les 3 derniers descendent. | `core/rewards.js`, `#/ligue` |
+| **Typage** | Modèle de données TypeScript (`public/js/types.d.ts`) ; les modules du cœur marqués `// @ts-check` sont vérifiés par `npm run typecheck` (l'appli reste du JavaScript sans compilation). | `types.d.ts`, `tsconfig.json` |
+| **Données** | Schéma v3 avec migration automatique (classe, pièces, inventaire, avatar, quêtes, ligue, gels). | `core/state.js` |
+
+**Ajouter un chapitre** : créer un fichier dans `content/college/` ou `content/lycee/` avec `grade`, `track` (`tronc-commun` / `specialite`) et `prerequisites`, l'importer dans `content/index.js`, puis `npm run sw` et `npm test`.
+
 ## 🛡️ Architecture v2 : sécurité, résilience, synchronisation
 
 | Domaine | Ce qui est en place | Fichiers |

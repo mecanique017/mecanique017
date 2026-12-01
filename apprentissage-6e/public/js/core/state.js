@@ -2,13 +2,14 @@
 // v2 : migrations de schéma, cache protégé (copie de secours quotidienne + récupération automatique),
 // badges dédupliqués, import validé strictement, révisions espacées des erreurs (Leitner), défi du jour.
 import { todayKey, daysBetween, signature, isoWeek, addDays } from './utils.js';
-import { missionOfWeek, MISSION_REWARD } from './missions.js';
+import { missionOfWeek, MISSION_REWARD, JERSEYS, AVATAR_UNLOCKS } from './missions.js';
+import { applyActivity, displayedStreak, questBoard, advanceQuests, shopItem, canBuy, settleLeague, leaderboard, MAX_FREEZES } from './rewards.js';
 import { XP, DAILY_GOAL, newBadges, levelInfo, BADGES } from './gamification.js';
 
 const KEY = 'app6e.progression.v1'; // nom de clé historique conservé (le numéro de schéma est DANS les données)
 const BACKUP_KEY = KEY + '.bak';
 const POOL_KEY = 'app6e.pool.v1';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 const MAX_REVIEW = 40;
 const MAX_POOL_PER_CHAPTER = 80;
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
@@ -42,9 +43,15 @@ export const safeParse = (text) => JSON.parse(text, (k, v) => (k === '__proto__'
 function defaults() {
   return {
     version: SCHEMA_VERSION,
-    profile: { name: '', avatar: '🦊', createdAt: todayKey(), jersey: 'bleu', club: '' },
+    profile: { name: '', avatar: '🦊', createdAt: todayKey(), jersey: 'bleu', club: '', grade: '6e', specialities: [] },
     xp: 0,
-    streak: { count: 0, best: 0, last: null },
+    coins: 0, // monnaie virtuelle gagnée en révisant (boutique d'avatar)
+    streak: { count: 0, best: 0, last: null, freezes: 0, frozen: [] },
+    inventory: ['tenue-blanc', 'tenue-bleu'],
+    avatar: { base: '🦊', equipped: { tenue: 'tenue-bleu' } },
+    quests: null, // quêtes du jour et de la semaine
+    league: { tier: 0, week: '' }, // ligue hebdomadaire
+    weeklyXp: {}, // semaine ISO -> XP gagnée
     daily: { date: todayKey(), xp: 0, goalReached: false },
     notions: {}, // chapterId -> { attempts, correct, mastery, lastSeen, errors: {notion: n}, srs? }
     review: [], // exercices ratés : { sig, chapterId, exercise, date, box, due, fails }
@@ -75,6 +82,28 @@ const MIGRATIONS = {
     review: (Array.isArray(s.review) ? s.review : []).map((r) => ({ box: 1, due: r?.date || todayKey(), fails: 1, ...r })),
     challenge: { date: null, best: 0, plays: 0, rewarded: false, history: {} },
   }),
+  // v3 : collège → lycée (classe), pièces, boutique d'avatar, quêtes, ligues, gel de série.
+  // Les élèves existants reçoivent un cadeau de bienvenue et gardent tout ce qu'ils avaient débloqué.
+  2: (s) => {
+    const xp = Number(s.xp) || 0;
+    const jersey = s.profile?.jersey || 'bleu';
+    const owned = new Set(['tenue-blanc', 'tenue-bleu', `tenue-${jersey}`]);
+    for (const j of JERSEYS) if ((j.xp || 0) <= xp && shopItem(`tenue-${j.id}`)) owned.add(`tenue-${j.id}`);
+    const avatarIds = { '🐉': 'av-dragon', '🦖': 'av-dino', '🤖': 'av-robot', '🦸': 'av-heros', '🧙': 'av-mage', '🐐': 'av-chevre' };
+    for (const a of AVATAR_UNLOCKS) if (a.xp <= xp && avatarIds[a.emoji]) owned.add(avatarIds[a.emoji]);
+    return {
+      ...s,
+      version: 3,
+      profile: { ...s.profile, grade: s.profile?.grade || '6e', specialities: [] },
+      coins: 100 + Math.floor(xp / 10),
+      streak: { ...s.streak, freezes: 1, frozen: [] },
+      inventory: [...owned].filter((id) => shopItem(id)),
+      avatar: { base: s.profile?.avatar || '🦊', equipped: shopItem(`tenue-${jersey}`) ? { tenue: `tenue-${jersey}` } : {} },
+      quests: null,
+      league: { tier: 0, week: '' },
+      weeklyXp: {},
+    };
+  },
 };
 export function migrate(raw) {
   let s = raw;
@@ -146,6 +175,21 @@ export function normalizeState(raw) {
   s.challenge = { date: dateKey(ch.date), best: num(ch.best, 0, 0, 1e4), plays: num(ch.plays, 0, 0, 1e4), rewarded: !!ch.rewarded, history: {} };
   if (isObj(ch.history)) for (const [k, v] of Object.entries(ch.history).sort().slice(-60)) if (dateKey(k)) s.challenge.history[k] = num(v, 0, 0, 1e4);
   s.week = isObj(raw.week) ? raw.week : null;
+  const GRADE_IDS = ['6e', '5e', '4e', '3e', '2nde', '1re', 'Tle'];
+  if (!GRADE_IDS.includes(s.profile.grade)) s.profile.grade = '6e';
+  s.profile.specialities = arr(raw.profile?.specialities, 3).filter((x) => typeof x === 'string').map((x) => str(x, 40));
+  s.coins = Math.round(num(raw.coins, 0, 0, 1e7));
+  s.streak.freezes = num(raw.streak?.freezes, 0, 0, MAX_FREEZES);
+  s.streak.frozen = arr(raw.streak?.frozen, 30).filter(dateKey);
+  s.inventory = [...new Set(arr(raw.inventory, 300).filter((id) => typeof id === 'string' && shopItem(id)))];
+  if (!s.inventory.length) s.inventory = [...d.inventory];
+  const eq = isObj(raw.avatar?.equipped) ? raw.avatar.equipped : {};
+  s.avatar = { base: str(raw.avatar?.base, 8, s.profile.avatar || '🦊'), equipped: {} };
+  for (const slot of ['accessoire', 'tenue', 'badge', 'titre', 'theme']) if (typeof eq[slot] === 'string' && s.inventory.includes(eq[slot]) && shopItem(eq[slot])?.category === slot) s.avatar.equipped[slot] = eq[slot];
+  s.quests = isObj(raw.quests) && Array.isArray(raw.quests.daily) && Array.isArray(raw.quests.weekly) ? raw.quests : null;
+  s.league = { tier: num(raw.league?.tier, 0, 0, 5), week: str(raw.league?.week, 10), ...(raw.league?.lastResult ? { lastResult: str(raw.league.lastResult, 10) } : {}) };
+  s.weeklyXp = {};
+  if (isObj(raw.weeklyXp)) for (const [k, v] of Object.entries(raw.weeklyXp).sort().slice(-12)) if (/^\d{4}-W\d{2}$/.test(k)) s.weeklyXp[k] = num(v, 0, 0, 1e7);
   s.settings = { ...d.settings, ...(isObj(raw.settings) ? raw.settings : {}) };
   if (typeof s.settings.pinHash !== 'string' || !/^[0-9a-f]{64}$/.test(s.settings.pinHash)) s.settings.pinHash = DEFAULT_PIN_HASH;
   return s;
@@ -216,22 +260,18 @@ function rollDaily() {
   if (state.daily.date !== t) state.daily = { date: t, xp: 0, goalReached: false };
 }
 
-/** Met à jour la série de jours consécutifs (appelé à chaque activité). */
+/** Met à jour la série de jours consécutifs (appelé à chaque activité) ; les gels de série protègent les jours manqués. */
 function touchStreak() {
-  const t = todayKey();
-  const s = state.streak;
-  if (s.last === t) return;
-  s.count = s.last && daysBetween(s.last, t) === 1 ? s.count + 1 : 1;
-  s.best = Math.max(s.best, s.count);
-  s.last = t;
+  const r = applyActivity(state.streak, todayKey());
+  state.streak = r.streak;
+  if (r.usedFreezes) emit({ type: 'streak-frozen', days: r.usedFreezes });
 }
 
-/** Série « vivante » : affichée à 0 si l'élève a manqué plus d'un jour. */
+/** Série « vivante » : intacte si l'élève a joué hier ou aujourd'hui, ou si ses gels de série couvrent les jours manqués. */
 export function currentStreak() {
-  const s = state.streak;
-  if (!s.last) return 0;
-  return daysBetween(s.last, todayKey()) <= 1 ? s.count : 0;
+  return displayedStreak(state.streak, todayKey()).count;
 }
+export const streakInfo = () => ({ ...displayedStreak(state.streak, todayKey()), best: state.streak.best, freezes: state.streak.freezes, maxFreezes: MAX_FREEZES });
 
 /** Incrémente un compteur de statistiques (tirs au but parfaits, matchs gagnés…). */
 export function bumpStat(k) { state.stats[k] = (state.stats[k] || 0) + 1; save(); }
@@ -245,6 +285,9 @@ export function notion(chapterId) {
 function addXp(n) {
   const before = levelInfo(state.xp).level;
   state.xp += n;
+  const wk = isoWeek();
+  state.weeklyXp[wk] = (state.weeklyXp[wk] || 0) + n;
+  questEvent({ type: 'xp', amount: n });
   rollDaily();
   state.daily.xp += n;
   const events = [];
@@ -322,6 +365,9 @@ export function recordAnswer({ chapterId, exercise, attempt, correct, score, com
 
   let xp = correct ? (attempt === 1 ? XP.firstTry : XP.secondTry) : XP.effort;
   if (correct && combo > 0 && combo % 3 === 0) xp += XP.streakBonus;
+
+  state.coins += correct ? (attempt === 1 ? 2 : 1) : 0;
+  questEvent({ type: 'answer', correct, firstTry: correct && attempt === 1, subject });
 
   const sig = signature(exercise);
   if (!correct) scheduleReviewFail(sig, chapterId, exercise);
@@ -415,6 +461,79 @@ export function frequentErrors(limit = 5) {
   return out.sort((a, b) => b.count - a.count).slice(0, limit);
 }
 
+// --- Quêtes, pièces, boutique, ligues -----------------------------------------------------
+function board() {
+  const b = questBoard(todayKey(), isoWeek(), state.quests);
+  if (b !== state.quests) state.quests = b;
+  return state.quests;
+}
+/** Fait avancer les quêtes ; prévient l'interface quand une quête est terminée (à réclamer). */
+function questEvent(ev) {
+  const done = advanceQuests(board(), ev);
+  if (done.length) emit({ type: 'quest-done', quests: done });
+}
+export function quests() { const b = board(); return { daily: b.daily, weekly: b.weekly }; }
+/** Écoute d'une explication audio (quête « écouter 2 explications »). */
+export function recordListen() { questEvent({ type: 'listen' }); save(); }
+/** Réclame la récompense d'une quête terminée. */
+export function claimQuest(id) {
+  const b = board();
+  const q = [...b.daily, ...b.weekly].find((x) => x.id === id);
+  if (!q || q.claimed || q.progress < q.target) return null;
+  q.claimed = true;
+  state.coins += q.reward.coins;
+  const freezes = Math.min(MAX_FREEZES - state.streak.freezes, q.reward.freezes || 0);
+  state.streak.freezes += Math.max(0, freezes);
+  // Bonus : les 3 quêtes du jour réclamées → un gel de série.
+  let bonusFreeze = false;
+  if (q.period === 'jour' && b.daily.every((x) => x.claimed) && state.streak.freezes < MAX_FREEZES) { state.streak.freezes++; bonusFreeze = true; }
+  const events = addXp(q.reward.xp);
+  logActivity({ xp: q.reward.xp });
+  save();
+  emit({ type: 'quest-claimed' });
+  return { quest: q, events, freezes: Math.max(0, freezes) + (bonusFreeze ? 1 : 0) };
+}
+export const level = () => levelInfo(state.xp).level;
+/** Achat dans la boutique (avec les pièces gagnées). */
+export function buyItem(id) {
+  const item = shopItem(id);
+  if (!item) return { ok: false, reason: 'Objet inconnu.' };
+  const check = canBuy({ coins: state.coins, level: level(), inventory: state.inventory }, item);
+  if (!check.ok) return check;
+  state.coins -= item.price;
+  state.inventory.push(id);
+  save();
+  emit({ type: 'shop' });
+  return { ok: true };
+}
+/** Équipe (ou retire, si déjà équipé) un objet possédé. */
+export function equipItem(id) {
+  const item = shopItem(id);
+  if (!item || !state.inventory.includes(id)) return false;
+  if (item.category === 'avatar') { state.avatar.base = item.visual; state.profile.avatar = item.visual; }
+  else if (state.avatar.equipped[item.category] === id && item.category !== 'tenue') delete state.avatar.equipped[item.category];
+  else state.avatar.equipped[item.category] = id;
+  if (item.category === 'tenue') state.profile.jersey = id.replace('tenue-', '');
+  save();
+  emit({ type: 'profile' });
+  return true;
+}
+/** Choix de la classe (6e → Terminale) et des spécialités au lycée. */
+export function setGrade(grade, specialities = state.profile.specialities) {
+  state.profile.grade = grade;
+  state.profile.specialities = specialities;
+  save();
+  emit({ type: 'profile' });
+}
+/** Ligue de la semaine : clôture la semaine passée (promotion / relégation) puis renvoie le classement. */
+export function league() {
+  const wk = isoWeek();
+  const me = { name: state.profile.name, avatar: state.avatar.base || state.profile.avatar };
+  const settled = settleLeague(state.league, wk, (w) => state.weeklyXp[w] || 0, me);
+  if (settled !== state.league) { state.league = settled; save(); }
+  return { ...state.league, entries: leaderboard(wk, state.league.tier, { ...me, xp: state.weeklyXp[wk] || 0 }) };
+}
+
 // --- Défi du jour (60 s, mêmes questions pour la journée) --------------------------------
 export function dailyChallenge(day = todayKey()) {
   const c = state.challenge || {};
@@ -439,6 +558,8 @@ export function recordDailyChallenge(score, day = todayKey()) {
   }
   state.challenge = c;
   state.stats.dailyChallenges = (state.stats.dailyChallenges || 0) + 1;
+  if (c.plays === 1) questEvent({ type: 'defi' });
+  if (rewarded) state.coins += 20;
   const badges = awardBadges();
   save();
   emit({ type: 'challenge' });
@@ -508,6 +629,7 @@ export function finishSeries({ chapterId, score, total, timed = false, recordKey
     state.stats.bestChallenge = Math.max(state.stats.bestChallenge || 0, score);
   } else if (total > 0 && score === total) { state.stats.perfectSeries++; bonus = XP.perfectSeries; }
   if (!timed && mode === 'series') trackMission({ kind: 'series', subject, perfect: total > 0 && score === total });
+  if (!timed) { questEvent({ type: 'series' }); state.coins += total > 0 && score === total ? 15 : 5; }
   const events = bonus ? addXp(bonus) : [];
   state.history.unshift({ date: todayKey(), chapterId, score, total, xp: bonus });
   state.history = state.history.slice(0, 200);
