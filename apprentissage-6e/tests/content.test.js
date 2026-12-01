@@ -440,5 +440,23 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(keys.every((k) => sw.includes(`img/icons3d/${k}.webp`)), 'icônes 3D : disponibles hors ligne (service worker)');
 }
 
+// 12. Avatars 3D : portraits présents, valeurs sûres, enregistrement dans le profil
+{
+  const av = await import('../public/js/content/avatars.js');
+  const dir = new URL('../public/img/avatars/', import.meta.url);
+  expect(av.PORTRAIT_KEYS.length >= 45 && new Set(av.PORTRAIT_KEYS).size === av.PORTRAIT_KEYS.length, `avatars : ${av.PORTRAIT_KEYS.length} portraits, clés uniques`);
+  expect(av.PORTRAIT_KEYS.every((k) => fs.existsSync(new URL(k + '.webp', dir))), 'avatars : chaque portrait a son image');
+  const sw = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+  expect(av.PORTRAIT_KEYS.every((k) => sw.includes(`img/avatars/${k}.webp`)), 'avatars : disponibles hors ligne');
+  expect(av.sanitizeAvatar('p:renard') === 'p:renard' && av.sanitizeAvatar('p:inconnu') === '🦊' && av.sanitizeAvatar('p:../x') === '🦊' && av.sanitizeAvatar('🐉') === '🐉' && av.sanitizeAvatar('<img src=x>') === '🦊', 'avatars : valeurs inconnues ou dangereuses refusées');
+  expect(av.avatarName('p:einstein') === 'Albert Einstein' && av.avatarCollection('p:panda') === 'animaux' && av.avatarCollection('🦊') === 'emoji', 'avatars : nom et collection');
+  st.setProfile({ avatar: 'p:foot-numero10' });
+  expect(st.getState().profile.avatar === 'p:foot-numero10' && st.getState().avatar.base === 'p:foot-numero10', 'avatars : portrait enregistré (profil + avatar affiché)');
+  st.setProfile({ avatar: 'p:nimporte-quoi' });
+  expect(st.getState().profile.avatar === 'p:foot-numero10', 'avatars : portrait inconnu ignoré');
+  const lb = rw.leaderboard('2026-W49', 2, { name: 'Moi', avatar: 'p:renard', xp: 0 }, 0.5);
+  expect(lb.filter((e) => !e.me).every((e) => av.isPortrait(e.avatar)), 'ligue : joueurs simulés avec avatars 3D');
+}
+
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
 process.exit(failures ? 1 : 0);

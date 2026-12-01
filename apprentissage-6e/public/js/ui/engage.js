@@ -8,6 +8,8 @@ import {
 import { SHOP, shopItem, TIERS, TIER_EMOJI, weekProgress, MAX_FREEZES } from '../core/rewards.js';
 import { GRADES, CYCLES, gradeInfo } from '../content/index.js';
 import { jerseyOf } from '../core/missions.js';
+import { avatarVisual } from './avatar-picker.js';
+import { avatarName, isPortrait } from '../content/avatars.js';
 
 const coinsLabel = (n) => `${n} pièce${n > 1 ? 's' : ''}`;
 
@@ -19,8 +21,9 @@ export function avatarEl(big = false) {
   const tenue = shopItem(eq.tenue)?.visual || jerseyOf(s.profile.jersey).css;
   const acc = shopItem(eq.accessoire)?.visual;
   const badge = shopItem(eq.badge)?.visual;
-  return h('span.avatar-jersey', { class: big ? 'big' : '', style: { '--jersey': tenue }, role: 'img', 'aria-label': `Avatar ${s.avatar?.base || s.profile.avatar}` },
-    s.avatar?.base || s.profile.avatar,
+  const id = s.avatar?.base || s.profile.avatar;
+  return h('span.avatar-jersey', { class: `${big ? 'big' : ''} ${isPortrait(id) ? 'has-portrait' : ''}`, style: { '--jersey': tenue }, role: 'img', 'aria-label': `Avatar ${avatarName(id)}` },
+    avatarVisual(id),
     acc ? h('span.av-acc', { 'aria-hidden': 'true' }, acc) : null,
     badge ? h('span.av-badge', { 'aria-hidden': 'true' }, badge) : null);
 }
@@ -119,7 +122,7 @@ export function viewLeague(app) {
         lg.lastResult ? h('p', lg.lastResult === 'promu' ? '🎉 Bravo, tu as été promu(e) !' : lg.lastResult === 'relegue' ? '💪 Nouvelle ligue, nouveau départ : à toi de remonter !' : '👍 Tu t’es maintenu(e) dans ta ligue.') : null)),
     h('ol.leaderboard', { 'aria-label': 'Classement de la semaine' }, lg.entries.map((e, i) => h('li', {
       class: [e.me ? 'me' : '', i < 3 ? 'up' : '', i >= n - 3 ? 'down' : ''].join(' ').trim(),
-    }, h('span.rank', String(i + 1)), h('span.lb-avatar', { 'aria-hidden': 'true' }, e.avatar), h('span.lb-name', e.me ? `${e.name} (toi)` : e.name), h('span.lb-xp', `${e.xp} XP`)))),
+    }, h('span.rank', String(i + 1)), h('span.lb-avatar', { 'aria-hidden': 'true' }, avatarVisual(e.avatar)), h('span.lb-name', e.me ? `${e.name} (toi)` : e.name), h('span.lb-xp', `${e.xp} XP`)))),
     h('p.small.muted', 'Les autres joueurs de ta ligue sont simulés par l’application (aucune donnée n’est partagée) : leur score avance au fil de la semaine, comme de vrais adversaires.'));
 }
 

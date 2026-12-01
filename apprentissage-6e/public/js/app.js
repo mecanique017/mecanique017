@@ -1,5 +1,8 @@
 // Application : routeur (#/...), en-tête, et toutes les vues.
 import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
+import { avatarPicker } from './ui/avatar-picker.js';
+import { DEFAULT_AVATAR, avatarName } from './content/avatars.js';
+import { SHOP } from './core/rewards.js';
 import { ico, chapterIco, iconPicker, iconGallery, applyIconStyle, ICON_STYLES, iconStyle, iconKey, SUBJECT_ICON } from './ui/icons3d.js';
 import { runSeries } from './ui/player.js';
 import {
@@ -30,7 +33,6 @@ import { viewJeux, viewPendu, viewCroises, viewTables, viewMemory, viewCarte, vi
 
 const app = document.getElementById('app');
 const header = document.getElementById('topbar');
-const AVATARS = ['🦊', '🐼', '🦉', '🐯', '🐬', '🦄', '🐢', '🐙', '🦁', '🐧', '🚀', '⚽', '🥅', '🏆', '👟', '🧤', '🦅', '🐺'];
 const LEVEL_NAMES = { 1: 'Facile', 2: 'Moyen', 3: 'Difficile' };
 
 // --- En-tête -----------------------------------------------------------------------
@@ -99,13 +101,34 @@ function loading(message) {
 }
 
 // --- Vues ------------------------------------------------------------------------------
+/** ✏️ Mon profil : prénom et avatar (portraits 3D ou emojis), modifiables à tout moment. */
+function viewProfile() {
+  const s = getState();
+  const name = h('input.text', { type: 'text', maxlength: 20, value: s.profile.name, 'aria-label': 'Ton prénom' });
+  const owned = SHOP.filter((it) => it.category === 'avatar' && s.inventory.includes(it.id)).map((it) => it.visual);
+  const saveName = () => {
+    const v = name.value.trim();
+    if (!v) { name.focus(); toast('Ton prénom ne peut pas être vide 🙂'); return; }
+    if (v !== getState().profile.name) { setProfile({ name: v }); renderHeader(); toast('Prénom enregistré ✅', 'ok'); }
+  };
+  name.addEventListener('keydown', (e) => e.key === 'Enter' && saveName());
+  mount(app,
+    h('a.back', { href: '#/succes' }, '← Succès'),
+    h('h1.page-title', '✏️ Mon profil'),
+    h('section.card',
+      h('label', 'Prénom'), h('div.row', name, h('button.btn.secondary', { type: 'button', onclick: saveName }, 'Enregistrer'))),
+    h('section.card',
+      h('h2', 'Mon avatar'),
+      h('p.small.muted', 'Choisis un portrait dans les collections. Ton avatar s’affiche en haut de l’écran, dans les ligues et dans l’appli de tes parents.'),
+      avatarPicker(s.avatar?.base || s.profile.avatar, (a) => { setProfile({ avatar: a }); renderHeader(); toast(`Nouvel avatar : ${avatarName(a)} ✅`, 'ok'); }, { extraEmojis: owned })),
+    h('a.card.todo-row', { href: '#/boutique/tenue' }, ico('🛍️'), h('div', h('strong', 'Personnaliser dans la boutique'), h('small.muted', 'Tenues (couleur du cadre), accessoires, badges, titres et thèmes')), h('span.chev', '›')));
+}
+
 function viewOnboarding() {
-  let avatar = AVATARS[0];
+  let avatar = DEFAULT_AVATAR;
   const input = h('input.text', { type: 'text', maxlength: 20, placeholder: 'Ton prénom', 'aria-label': 'Ton prénom' });
-  const grid = h('div.avatars', AVATARS.map((a) => h('button.avatar-pick', {
-    type: 'button', class: a === avatar ? 'selected' : '',
-    onclick: (e) => { avatar = a; grid.querySelectorAll('button').forEach((b) => b.classList.remove('selected')); e.currentTarget.classList.add('selected'); },
-  }, a)));
+  // Avatars 3D par collections (animaux, héros, foot, aventuriers, grands esprits, emblèmes) + emojis.
+  const grid = avatarPicker(avatar, (a) => { avatar = a; });
   const footBox = h('input', { type: 'checkbox' });
   let grade = '6e';
   const gradeBox = h('div.grade-chips.onboarding-grades', { role: 'radiogroup', 'aria-label': 'Ta classe' }, GRADES.map((g) => h('button.chip.grade-chip', {
@@ -127,7 +150,7 @@ function viewOnboarding() {
     h('h1', 'Bienvenue dans CAP Études !'),
     h('p', 'Ici, tu apprends les matières du collège et du lycée en jouant : des leçons courtes, des exercices variés, des points, des badges… et le droit de se tromper ! Chaque erreur t’aide à progresser.'),
     h('label', 'Comment t’appelles-tu ?'), input,
-    h('label', 'Choisis ton avatar :'), grid,
+    h('label', 'Choisis ton avatar (tu pourras le changer quand tu veux) :'), grid,
     h('label', 'Ta classe :'), gradeBox,
     h('label.check.foot-choice', footBox, ' ⚽ Je suis fan de foot ! (active le mode foot : buts, divisions, tirs au but…)'),
     h('button.btn.primary.big', { type: 'button', onclick: go }, 'Commencer l’aventure')));
@@ -200,7 +223,7 @@ function viewHome() {
   mount(app,
     h('section.home-hello',
       h('div.hello-row',
-        avatarEl(true),
+        h('a.avatar-edit', { href: '#/profil', 'aria-label': 'Modifier mon profil et mon avatar', title: 'Modifier mon avatar' }, avatarEl(true)),
         h('div',
           h('h1', `${hello} ${s.profile.name} !`),
           equippedTitle() ? h('p.title-chip', equippedTitle()) : null,
@@ -515,11 +538,12 @@ function viewBadges() {
   const BV = badgesView();
   mount(app, 
     h('section.card.level-card',
-      avatarEl(true),
+      h('a.avatar-edit', { href: '#/profil', 'aria-label': 'Modifier mon profil et mon avatar', title: 'Modifier mon avatar' }, avatarEl(true)),
       h('div', h('h1', `${s.profile.name} · ${lv.title}`),
         s.profile.club ? h('p', h('strong', `${isFoot() ? '⚽ Club' : '🏳️ Équipe'} : ${s.profile.club}`)) : null,
         h('p', isFoot() ? `${lv.label} · ${unit(s.xp)} · encore ${unit(lv.toNext)} pour monter de division` : `Niveau ${lv.level} · ${s.xp} XP · encore ${lv.toNext} XP pour le niveau ${lv.level + 1}`),
         h('div.xpbar.big', h('i', { style: { width: Math.round(lv.progress * 100) + '%' } })),
+        h('a.btn.secondary.small-btn.profile-btn', { href: '#/profil' }, '✏️ Modifier mon profil'),
         h('p.muted', `🔥 Record de série : ${s.streak.best} jour(s) · ${s.stats.answered} exercices · ${s.stats.perfectSeries} série(s) parfaite(s)`))),
     h('section.card',
       h('h2', `🏆 ${isFoot() ? 'Trophées' : 'Badges'} (${s.badges.length} / ${BV.length})`),
@@ -775,6 +799,7 @@ function routeUnsafe() {
     case 'jouer': return viewPlay(parts[1], params);
     case 'revoir': return viewReview();
     case 'succes': return viewBadges();
+    case 'profil': return viewProfile();
     case 'atelier': return viewAtelier();
     case 'parent': return viewParent();
     case 'jeux': {
