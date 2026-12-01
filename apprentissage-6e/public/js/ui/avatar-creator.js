@@ -3,8 +3,8 @@
 // l'avatar validé est enregistré dans le profil (code compact) et s'affiche partout.
 import { h, mount, toast, confetti } from './dom.js';
 import { getState, level, buyAvatarItems, saveCustomAvatar, setAvatar } from '../core/state.js';
-import { FIELDS, GROUPS, DEFAULT_CONFIG, normalizeConfig, decodeConfig, missingItems, isOwned, randomConfig, PORTRAIT_PRESETS } from '../content/avatar-builder.js';
-import { avatarById } from '../content/avatars.js';
+import { FIELDS, GROUPS, DEFAULT_CONFIG, normalizeConfig, decodeConfig, missingItems, isOwned, randomConfig } from '../content/avatar-builder.js';
+import { AVATARS } from '../content/avatars.js';
 import { renderAvatar } from './avatar-render.js';
 import { avatar3D } from './avatar3d.js';
 
@@ -92,21 +92,18 @@ export function viewAvatarCreator(app, { onSaved } = {}) {
     return h('button.ac-option', { type: 'button', 'aria-pressed': String(on), 'aria-label': label, title: label, onclick: () => choose(field.id, o.id) },
       h('span.ac-thumb', mini), h('span.ac-label', o.label), tag);
   }
-  /** Onglet « Modèles » : chaque portrait sert de point de départ (ou peut être utilisé tel quel). */
+  /** Onglet « Portraits » : l'élève choisit un portrait tel quel (ou crée son avatar dans les autres onglets). */
   function portraitsPanel() {
     const current = getState().avatar?.base;
     return h('section.ac-field',
-      h('h3', 'Partir d’un portrait'),
-      h('p.small.muted', 'Touche « M’en inspirer » : l’avatar reprend sa coiffure, ses couleurs et sa tenue, puis tu modifies ce que tu veux. Ou garde le portrait tel quel.'),
-      h('div.ac-portraits', Object.keys(PORTRAIT_PRESETS).map((id) => {
-        const a = avatarById(`p:${id}`);
-        if (!a) return null;
-        const inUse = current === `p:${id}`;
-        return h('div.ac-portrait',
+      h('h3', 'Choisir un portrait'),
+      h('p.small.muted', 'Touche un portrait pour en faire ton avatar. Tu préfères créer le tien ? Utilise les onglets Visage, Cheveux, Tenue…'),
+      h('div.ac-portraits', AVATARS.filter((a) => a.category === 'portraits').map((a) => {
+        const inUse = current === `p:${a.id}`;
+        return h('button.ac-portrait', { type: 'button', 'aria-pressed': String(inUse), onclick: () => { if (inUse) return; setAvatar(`p:${a.id}`); toast(`Portrait « ${a.label} » choisi ✅`, 'ok'); onSaved?.(); refresh(); } },
           h('img', { src: a.src, alt: '', loading: 'lazy', width: 96, height: 96 }),
           h('strong', a.label),
-          h('button.btn.secondary.small', { type: 'button', onclick: () => { draft = normalizeConfig({ ...DEFAULT_CONFIG, background: draft.background, ...PORTRAIT_PRESETS[id] }); group = 'visage'; refresh(); previewBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast(`Avatar inspiré de « ${a.label} » : personnalise-le !`, 'ok'); } }, '✨ M’en inspirer'),
-          h('button.btn.ghost.small', { type: 'button', disabled: inUse || null, onclick: () => { setAvatar(`p:${id}`); toast(`Portrait « ${a.label} » choisi ✅`, 'ok'); onSaved?.(); refresh(); } }, inUse ? '✅ Utilisé' : 'Utiliser tel quel'));
+          h('span.small', inUse ? '✅ Ton avatar' : 'Choisir'));
       })));
   }
   function renderPanel() {
