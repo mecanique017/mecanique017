@@ -10,4 +10,7 @@ let sw = fs.readFileSync(pub + 'sw.js', 'utf8');
 sw = sw.replace(/const ASSETS = \[[\s\S]*?\];/, `const ASSETS = [\n  './',\n${files.map((f) => `  '${f}',`).join('\n')}\n];`);
 sw = sw.replace(/const VERSION = 'mission6e-v(\d+)';/, (_, n) => `const VERSION = 'mission6e-v${Number(n) + 1}';`);
 fs.writeFileSync(pub + 'sw.js', sw);
+// Appli parents : elle partage les avatars et modules de l'appli élève → nouvelle version à chaque publication.
+const psw = pub + 'parents/sw.js';
+fs.writeFileSync(psw, fs.readFileSync(psw, 'utf8').replace(/const VERSION = 'mission6e-parents-v(\d+)';/, (_, n) => `const VERSION = 'mission6e-parents-v${Number(n) + 1}';`));
 console.log(`sw.js : ${files.length} fichiers, ${sw.match(/mission6e-v\d+/)[0]}`);

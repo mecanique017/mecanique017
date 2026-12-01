@@ -1069,3 +1069,8 @@ dialog.av-modal.fallback { position: fixed; inset: 4vh 12px auto; margin: 0 auto
 /* Figures dans l'arcade : plus compactes, pour garder les réponses visibles pendant le chrono */
 .arcade-q .figure-wrap svg, .tri-zone .figure-wrap svg, .escape-room .figure-wrap svg, .detective-case .figure-wrap svg { max-height: 120px; width: auto; max-width: 100%; }
 .arcade-q .figure-wrap, .tri-zone .figure-wrap { margin: 4px 0; }
+
+/* Bandeau « Nouvelle version disponible » (ui/sw-update.js) */
+.sw-update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 12px 10px 16px;border-radius:16px;background:#1d1b3a;color:#fff;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.sw-update button{font:inherit;border:0;border-radius:12px;padding:8px 14px;background:#6c47ff;color:#fff;font-weight:800;cursor:pointer}
+.sw-update .sw-update-x{background:transparent;padding:6px 8px;opacity:.8}

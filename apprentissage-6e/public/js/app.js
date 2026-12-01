@@ -1,4 +1,5 @@
 // Application : routeur (#/...), en-tête, et toutes les vues.
+import { registerServiceWorker } from './ui/sw-update.js';
 import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
 import { avatarField } from './ui/avatar-picker.js';
 import { viewAvatarCreator } from './ui/avatar-creator.js';
@@ -809,9 +810,7 @@ function routeUnsafe() {
 
 window.addEventListener('hashchange', route);
 // Mode hors ligne / installation : enregistrement du service worker (ignoré si non supporté).
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => { /* l'app fonctionne aussi sans */ });
-}
+registerServiceWorker('sw.js');
 onChange((_, ev) => {
   if (ev.type !== 'profile') renderHeader();
   if (ev.type === 'mission-done') { confetti(); toast('🗓️ Mission de la semaine accomplie : bravo !', 'ok', 5000); }
