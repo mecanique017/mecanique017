@@ -1,6 +1,6 @@
 // Service worker de CAP Études : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v32';
+const VERSION = 'mission6e-v33';
 const ASSETS = [
   './',
   './css/styles.css',
@@ -129,6 +129,7 @@ const ASSETS = [
   './js/ui/graph-view.js',
   './js/ui/icons3d.js',
   './js/ui/jeux.js',
+  './js/ui/keyboard.js',
   './js/ui/player.js',
   './js/ui/progression.js',
   './js/ui/speech-player.js',

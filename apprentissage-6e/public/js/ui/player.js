@@ -1,6 +1,7 @@
 // Lecteur de séries d'exercices : affichage, 2 essais avec indice, retour bienveillant, XP, écran de fin.
 import { h, md, clear, add, mount, confetti, speak, canSpeak } from './dom.js';
 import { ico } from './icons3d.js';
+import { frKeyboard } from './keyboard.js';
 import { checkAnswer, describeAnswer, TYPE_LABELS } from '../core/exercise.js';
 import { recordAnswer, finishSeries, getState, bumpStat, updateSrs, trackMission, addDiploma } from '../core/state.js';
 import { phrase, endMessage } from '../core/gamification.js';
@@ -65,25 +66,16 @@ function trousWidget(ex, onChange) {
       line.append(f);
     }
   });
-  // Clavier d'accents pour tablette.
+  // Clavier complet de l'appli (AZERTY + accents) pour les réponses écrites ; pavé numérique du téléphone pour les nombres.
   const numeric = ex.answers.every((a) => a.every(isNumericAnswer));
-  const accents = ex.choices || numeric ? null : h('div.accents', ['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'ù', '’'].map((c) => h('button.key', {
-    type: 'button',
-    onmousedown: (e) => e.preventDefault(),
-    onclick: () => {
-      const f = document.activeElement?.classList.contains('blank') ? document.activeElement : fields.find((x) => !x.value) || fields[0];
-      const s = f.selectionStart ?? f.value.length;
-      f.value = f.value.slice(0, s) + c + f.value.slice(f.selectionEnd ?? s);
-      f.focus();
-      f.setSelectionRange?.(s + 1, s + 1);
-      onChange();
-    },
-  }, c)));
+  const accents = ex.choices || numeric ? null : h('div.kbd-box');
+  const renderKbd = () => accents?.replaceChildren(frKeyboard(fields, { onModeChange: renderKbd }));
+  renderKbd();
   return {
     el: h('div', line, accents),
     response: () => fields.map((f) => f.value),
     ready: () => fields.every((f) => f.value.trim()),
-    lock: (on) => fields.forEach((f) => (f.disabled = on)),
+    lock: (on) => { fields.forEach((f) => (f.disabled = on)); if (accents) accents.hidden = on; },
     focus: () => fields.find((f) => !f.value)?.focus() || fields[0]?.focus(),
     reveal: (res) => fields.forEach((f, i) => {
       const ok = res.partial?.[i];
@@ -187,6 +179,9 @@ function vraiFauxWidget(ex, onChange) {
 
 function dicteeWidget(ex, onChange) {
   const area = h('textarea.dictee', { rows: 3, placeholder: 'Écris la phrase ici…', spellcheck: 'false', autocapitalize: 'sentences', oninput: onChange });
+  const kbdBox = h('div.kbd-box');
+  const renderKbd = () => kbdBox.replaceChildren(frKeyboard([area], { onModeChange: renderKbd }));
+  renderKbd();
   const tts = canSpeak() && getState().settings.tts !== false;
   let peekUsed = 0;
   const controls = tts
@@ -205,10 +200,10 @@ function dicteeWidget(ex, onChange) {
   const diffBox = h('div.diff');
   if (tts) setTimeout(() => speak(ex.text, 0.9, ex.lang), 400);
   return {
-    el: h('div', controls, area, diffBox),
+    el: h('div', controls, area, kbdBox, diffBox),
     response: () => area.value,
     ready: () => area.value.trim().length > 0,
-    lock: (on) => (area.disabled = on),
+    lock: (on) => { area.disabled = on; kbdBox.hidden = on; },
     focus: () => area.focus(),
     reveal: (res) => {
       clear(diffBox);

@@ -937,3 +937,19 @@ details.icon-choose, details.icon-change { margin: 12px 0; }
 details.icon-choose summary, details.icon-change summary { cursor: pointer; font-weight: 800; }
 .subject-tile .i3d, .chapter .i3d, .lesson-head .i3d, .badge .i3d { width: fit-content; justify-self: start; align-self: flex-start; }
 .badge .i3d { justify-self: center; align-self: center; margin-inline: auto; }
+
+/* ─── Clavier AZERTY de l'appli (exercices à écrire) ───────────────────── */
+.kbd-wrap { margin-top: 12px; }
+.kbd { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.kbd-row { display: flex; gap: 5px; justify-content: center; }
+.kbd .key { flex: 1 1 0; min-width: 0; max-width: 52px; height: 46px; padding: 0; font-size: 1.15rem; background: var(--surface); box-shadow: 0 2px 0 var(--border); -webkit-tap-highlight-color: transparent; }
+.kbd .key:active { transform: translateY(1px); box-shadow: none; background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+.kbd .key[data-k="⇧"], .kbd .key[data-k="⌫"] { flex-grow: 1.5; max-width: 72px; background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+.kbd .key[data-k="⇧"][aria-pressed="true"] { background: var(--primary); color: #fff; }
+.kbd .key[data-k=" "] { flex-grow: 5; max-width: none; font-size: .85rem; color: var(--muted); }
+.kbd.full .kbd-row:nth-child(4) .key { font-size: 1.05rem; }
+.kbd.accents-only { flex-direction: row; background: none; border: 0; padding: 0; }
+.kbd.accents-only .kbd-row { flex-wrap: wrap; justify-content: flex-start; }
+.kbd.accents-only .key { flex: none; width: 40px; height: 40px; }
+.kbd-toggle { margin-top: 6px; }
+@media (max-width: 360px) { .kbd .key { height: 42px; font-size: 1rem; } .kbd-row { gap: 4px; } }
