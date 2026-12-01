@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "status": "emplacements prêts, aucun modèle fourni pour l'instant (le rendu SVG est utilisé)",
+  "format": "glb",
+  "units": "mètres, Y vers le haut, avatar en buste centré à l'origine",
+  "slots": {
+    "base": { "field": ["skin", "face"], "path": "base/{face}.glb", "notes": "tête et buste ; la teinte de peau est appliquée au matériau 'skin'" },
+    "eyes": { "field": ["eyes", "eyeColor"], "path": "eyes/{eyes}.glb", "notes": "couleur appliquée au matériau 'iris'" },
+    "brows": { "field": ["brows"], "path": "brows/{brows}.glb" },
+    "nose": { "field": ["nose"], "path": "nose/{nose}.glb" },
+    "mouth": { "field": ["mouth"], "path": "mouth/{mouth}.glb" },
+    "hair": { "field": ["hair", "hairColor"], "path": "hair/{hair}.glb", "notes": "couleur appliquée au matériau 'hair'" },
+    "facial": { "field": ["facial"], "path": "facial/{facial}.glb" },
+    "marks": { "field": ["marks"], "path": "marks/{marks}.png", "notes": "décalque appliqué sur la texture du visage" },
+    "outfit": { "field": ["outfit", "outfitColor"], "path": "outfit/{outfit}.glb", "notes": "couleur appliquée au matériau 'cloth'" },
+    "glasses": { "field": ["glasses"], "path": "glasses/{glasses}.glb" },
+    "headwear": { "field": ["headwear"], "path": "headwear/{headwear}.glb", "notes": "masque la coiffure si 'hidesHair' est vrai" },
+    "earrings": { "field": ["earrings"], "path": "earrings/{earrings}.glb" },
+    "neck": { "field": ["neck"], "path": "neck/{neck}.glb" },
+    "background": { "field": ["background"], "path": "background/{background}.jpg" }
+  },
+  "models": {}
+}

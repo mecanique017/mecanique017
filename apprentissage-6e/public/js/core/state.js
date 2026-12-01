@@ -6,6 +6,7 @@ import { missionOfWeek, MISSION_REWARD, JERSEYS, AVATAR_UNLOCKS } from './missio
 import { applyActivity, displayedStreak, questBoard, advanceQuests, shopItem, canBuy, settleLeague, leaderboard, MAX_FREEZES } from './rewards.js';
 import { XP, DAILY_GOAL, newBadges, levelInfo, BADGES } from './gamification.js';
 import { sanitizeAvatar } from '../content/avatars.js';
+import { COIN_RULES, seriesReward, isSituation } from './wallet.js';
 import { normalizeConfig, encodeConfig, missingItems, isBuilderItem, itemId } from '../content/avatar-builder.js';
 
 const KEY = 'app6e.progression.v1'; // nom de clé historique conservé (le numéro de schéma est DANS les données)
@@ -58,6 +59,7 @@ function defaults() {
     badges: [],
     customChapters: [], // modules générés par l'IA
     avatarConfig: null, // avatar personnalisé (créateur d'avatar), ou null
+    validatedModules: [], // ids des modules validés (Civisme) : seule donnée conservée sur ces réussites
     stats: { answered: 0, correct: 0, secondTry: 0, perfectSeries: 0, series: 0, reviewFixed: 0, perfectDictees: 0, dailyGoals: 0 },
     history: [], // { date, chapterId, score, total, xp }
     records: {}, // chapterId -> meilleur score au défi chronométré
@@ -184,6 +186,7 @@ export function normalizeState(raw) {
   s.streak.frozen = arr(raw.streak?.frozen, 30).filter(dateKey);
   s.inventory = [...new Set(arr(raw.inventory, 300).filter((id) => typeof id === 'string' && (shopItem(id) || isBuilderItem(id))))];
   s.avatarConfig = isObj(raw.avatarConfig) ? normalizeConfig(raw.avatarConfig) : null;
+  s.validatedModules = [...new Set(arr(raw.validatedModules, 100).filter((id) => typeof id === 'string' && /^[a-z0-9-]{1,40}$/.test(id)))];
   if (!s.inventory.length) s.inventory = [...d.inventory];
   const eq = isObj(raw.avatar?.equipped) ? raw.avatar.equipped : {};
   s.avatar = { base: sanitizeAvatar(raw.avatar?.base, s.profile.avatar || '🦊'), equipped: {} };
@@ -375,7 +378,8 @@ export function recordAnswer({ chapterId, exercise, attempt, correct, score, com
   let xp = correct ? (attempt === 1 ? XP.firstTry : XP.secondTry) : XP.effort;
   if (correct && combo > 0 && combo % 3 === 0) xp += XP.streakBonus;
 
-  state.coins += correct ? (attempt === 1 ? 2 : 1) : 0;
+  state.coins += correct ? (attempt === 1 ? COIN_RULES.correctFirstTry : 1) : 0;
+  if (correct && attempt === 1 && isSituation(exercise)) { state.stats.situations = (state.stats.situations || 0) + 1; state.coins += COIN_RULES.situation; }
   questEvent({ type: 'answer', correct, firstTry: correct && attempt === 1, subject });
 
   const sig = signature(exercise);
@@ -507,8 +511,10 @@ export const level = () => levelInfo(state.xp).level;
 // --- Créateur d'avatar : achat des équipements avec les pièces, enregistrement sur le profil ---
 /** Achète d'un coup les équipements payants d'une configuration qui ne sont pas encore possédés. */
 export function buyAvatarItems(config) {
-  const missing = missingItems(normalizeConfig(config), state.inventory);
+  const missing = missingItems(normalizeConfig(config), state.inventory, state.badges);
   if (!missing.length) return { ok: true, spent: 0 };
+  const earned = missing.find((m) => m.badge);
+  if (earned) return { ok: false, reason: `« ${earned.label} » ne s’achète pas : il se débloque avec une distinction de Civisme.` };
   const lvl = level();
   const locked = missing.find((m) => m.level > lvl);
   if (locked) return { ok: false, reason: `« ${locked.label} » se débloque au niveau ${locked.level}.` };
@@ -523,7 +529,7 @@ export function buyAvatarItems(config) {
 /** Enregistre l'avatar personnalisé (tous ses équipements doivent être possédés) et l'utilise comme avatar. */
 export function saveCustomAvatar(config) {
   const c = normalizeConfig(config);
-  if (missingItems(c, state.inventory).length) return { ok: false, reason: 'Achète d’abord les équipements choisis.' };
+  if (missingItems(c, state.inventory, state.badges).length) return { ok: false, reason: 'Achète ou débloque d’abord les équipements choisis.' };
   state.avatarConfig = c;
   setProfile({ avatar: encodeConfig(c) });
   return { ok: true };
@@ -663,14 +669,23 @@ export function finishSeries({ chapterId, score, total, timed = false, recordKey
     state.stats.bestChallenge = Math.max(state.stats.bestChallenge || 0, score);
   } else if (total > 0 && score === total) { state.stats.perfectSeries++; bonus = XP.perfectSeries; }
   if (!timed && mode === 'series') trackMission({ kind: 'series', subject, perfect: total > 0 && score === total });
-  if (!timed) { questEvent({ type: 'series' }); state.coins += total > 0 && score === total ? 15 : 5; }
+  let validation = { validated: false, firstValidation: false, coins: 0 };
+  if (!timed) {
+    questEvent({ type: 'series' });
+    // Civisme : valider un module (≥ 80 %) rapporte des pièces ; la 1re validation est mémorisée (id du chapitre seulement).
+    const validates = subject === 'civisme' && mode === 'series';
+    const already = state.validatedModules.includes(chapterId);
+    validation = seriesReward({ score, total, validates, alreadyValidated: already });
+    state.coins += validation.coins;
+    if (validation.firstValidation) state.validatedModules.push(chapterId);
+  }
   const events = bonus ? addXp(bonus) : [];
   state.history.unshift({ date: todayKey(), chapterId, score, total, xp: bonus });
   state.history = state.history.slice(0, 200);
   const badges = awardBadges();
   save();
   emit({ type: 'series' });
-  return { bonus, events, badges, isRecord, best: (state.records || {})[rk] || 0 };
+  return { bonus, events, badges, isRecord, best: (state.records || {})[rk] || 0, validation };
 }
 
 /** Vérifie les badges hors série (ex. création de module). */

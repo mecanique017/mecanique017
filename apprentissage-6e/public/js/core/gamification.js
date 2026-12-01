@@ -34,6 +34,10 @@ const attemptsIn = (s, prefix) => Object.entries(s.notions)
   .filter(([id]) => (prefix ? id.startsWith(prefix) : !/^(math-|sci-|perso-)/.test(id)))
   .reduce((a, [, n]) => a + n.attempts, 0);
 
+/** Nombre de modules de Civisme validés. */
+const civicCount = (s) => (s.validatedModules || []).filter((id) => id.startsWith('civ-')).length;
+export const CIVIC_TOTAL = 6;
+
 export const BADGES = [
   { id: 'premier-pas', emoji: '👣', name: 'Premier pas', desc: 'Réussir ton premier exercice.', test: (s) => s.stats.correct >= 1 },
   { id: 'serie-parfaite', emoji: '🌟', name: 'Sans faute', desc: 'Terminer une série sans aucune erreur.', test: (s) => s.stats.perfectSeries >= 1 },
@@ -59,6 +63,11 @@ export const BADGES = [
   { id: 'ecrivain', emoji: '✍️', name: 'Écrivain', desc: 'Écrire une rédaction.', test: (s) => (s.stats.redactions || 0) >= 1 },
   { id: 'joueur', emoji: '🎮', name: 'Joueur malin', desc: 'Terminer 10 mini-jeux.', test: (s) => (s.stats.games || 0) >= 10 },
   { id: 'centurion', emoji: '🏛️', name: 'Centurion', desc: 'Répondre à 100 exercices.', test: (s) => s.stats.answered >= 100 },
+  // Distinctions civiques (matière Civisme) : modules validés à 80 % et mises en situation réussies.
+  { id: 'civisme-premier', emoji: '🤝', name: 'Citoyen en herbe', desc: 'Valider un module de Civisme (80 % de réussite).', test: (s) => civicCount(s) >= 1 },
+  { id: 'bons-reflexes', emoji: '🎭', name: 'Bons réflexes', desc: 'Réussir 15 mises en situation du premier coup.', test: (s) => (s.stats.situations || 0) >= 15 },
+  { id: 'civisme-mediateur', emoji: '🕊️', name: 'Médiateur', desc: 'Valider 3 modules de Civisme. Débloque le « Ruban du respect » pour ton avatar.', test: (s) => civicCount(s) >= 3 },
+  { id: 'civisme-ambassadeur', emoji: '🏅', name: 'Ambassadeur du respect', desc: 'Valider tous les modules de Civisme. Débloque le décor « Fresque du vivre-ensemble ».', test: (s) => civicCount(s) >= CIVIC_TOTAL },
 ];
 
 export function newBadges(state) {

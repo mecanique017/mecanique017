@@ -5,6 +5,7 @@ import { h, mount, toast, confetti } from './dom.js';
 import { getState, level, buyAvatarItems, saveCustomAvatar } from '../core/state.js';
 import { FIELDS, GROUPS, DEFAULT_CONFIG, normalizeConfig, decodeConfig, missingItems, isOwned, randomConfig } from '../content/avatar-builder.js';
 import { renderAvatar } from './avatar-render.js';
+import { avatar3D } from './avatar3d.js';
 
 /** Zoom des miniatures selon le réglage (viewBox) : visage pour les traits, buste pour les tenues. */
 const ZOOM = {
@@ -34,15 +35,15 @@ export function viewAvatarCreator(app, { onSaved } = {}) {
   const choose = (field, option) => { draft = { ...draft, [field]: option }; refresh(); };
 
   function renderPreview() {
-    previewBox.replaceChildren(renderAvatar(draft, { size: 220, title: 'Aperçu de ton avatar' }));
+    previewBox.replaceChildren(avatar3D(draft, { size: 220, title: 'Aperçu de ton avatar' }));
     const m = renderAvatar(draft, { size: 52 }); m.setAttribute('aria-hidden', 'true'); mini.replaceChildren(m);
   }
   function renderStatus() {
     const st = getState();
     coinsChip.textContent = `${coin(st.coins)} pièces`;
-    const missing = missingItems(draft, st.inventory);
+    const missing = missingItems(draft, st.inventory, st.badges);
     const total = missing.reduce((a, m) => a + m.price, 0);
-    const locked = missing.filter((m) => m.level > lvl());
+    const locked = missing.filter((m) => m.level > lvl() || m.badge);
     const changed = JSON.stringify(draft) !== JSON.stringify(normalizeConfig(st.avatarConfig || {})) || !st.avatarConfig;
     const saveBtn = h('button.btn.primary.big', { type: 'button', disabled: !changed && !missing.length ? true : null, onclick: save },
       missing.length ? `Acheter et enregistrer (${coin(total)})` : '💾 Enregistrer mon avatar');
@@ -50,15 +51,15 @@ export function viewAvatarCreator(app, { onSaved } = {}) {
     status.replaceChildren(
       missing.length ? h('div.ac-cart',
         h('strong', '🛒 À acheter pour cet avatar :'),
-        h('ul', missing.map((m) => h('li', `${m.label} — ${coin(m.price)}${m.level > lvl() ? ` · 🔒 niveau ${m.level}` : ''}`))),
-        locked.length ? h('p.small.error', `Certains objets se débloquent à un niveau plus élevé (tu es niveau ${lvl()}).`)
+        h('ul', missing.map((m) => h('li', m.badge ? `${m.label} — 🏅 se débloque avec une distinction de Civisme` : `${m.label} — ${coin(m.price)}${m.level > lvl() ? ` · 🔒 niveau ${m.level}` : ''}`))),
+        locked.length ? h('p.small.error', locked.some((m) => m.badge) ? 'Certains objets se gagnent en validant les modules de Civisme : ils ne s’achètent pas.' : `Certains objets se débloquent à un niveau plus élevé (tu es niveau ${lvl()}).`)
           : total > st.coins ? h('p.small.error', `Il te manque ${total - st.coins} pièces. Gagne-les en réussissant tes exercices et tes quêtes !`) : null)
         : h('p.small.muted', changed ? 'Tout est à toi : enregistre pour l’utiliser partout.' : '✅ C’est ton avatar actuel.'),
       h('div.actions', saveBtn));
   }
   function save() {
     const st = getState();
-    const needed = missingItems(draft, st.inventory);
+    const needed = missingItems(draft, st.inventory, st.badges);
     if (needed.length) {
       const total = needed.reduce((a, m) => a + m.price, 0);
       if (!confirm(`Acheter ${needed.length} objet${needed.length > 1 ? 's' : ''} pour ${total} pièces ?`)) return;
@@ -75,11 +76,12 @@ export function viewAvatarCreator(app, { onSaved } = {}) {
 
   function optionTile(field, o) {
     const st = getState();
-    const owned = isOwned(field.id, o.id, st.inventory);
-    const tooLow = !owned && (o.level || 1) > lvl();
+    const owned = isOwned(field.id, o.id, st.inventory, st.badges);
+    const earned = !!o.badge;
+    const tooLow = !owned && !earned && (o.level || 1) > lvl();
     const on = draft[field.id] === o.id;
-    const label = `${o.label}${owned ? '' : ` (${o.price} pièces${tooLow ? `, niveau ${o.level}` : ''})`}`;
-    const tag = !owned ? h('span.ac-price', { class: tooLow ? 'locked' : '' }, tooLow ? `🔒 Niv. ${o.level}` : coin(o.price)) : null;
+    const label = `${o.label}${owned ? '' : earned ? ' (distinction de Civisme)' : ` (${o.price} pièces${tooLow ? `, niveau ${o.level}` : ''})`}`;
+    const tag = !owned ? h('span.ac-price', { class: tooLow || earned ? 'locked' : '' }, earned ? '🏅 Distinction' : tooLow ? `🔒 Niv. ${o.level}` : coin(o.price)) : earned ? h('span.ac-price.earned', '🏅') : null;
     if (field.color) {
       return h('button.ac-swatch', { type: 'button', 'aria-pressed': String(on), 'aria-label': label, title: label, style: { '--sw': o.color }, onclick: () => choose(field.id, o.id) }, tag);
     }

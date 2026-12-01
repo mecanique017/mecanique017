@@ -1,8 +1,10 @@
 // Service worker de CAP Études : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v40';
+const VERSION = 'mission6e-v42';
 const ASSETS = [
   './',
+  './assets/avatar3d/README.md',
+  './assets/avatar3d/manifest.json',
   './assets/avatars/animaux/chat.webp',
   './assets/avatars/animaux/hibou.webp',
   './assets/avatars/animaux/loup.webp',
@@ -108,6 +110,14 @@ const ASSETS = [
   './js/content/avatar-builder.js',
   './js/content/avatars.js',
   './js/content/bank.js',
+  './js/content/civisme/diversite.js',
+  './js/content/civisme/harcelement.js',
+  './js/content/civisme/index.js',
+  './js/content/civisme/numerique.js',
+  './js/content/civisme/regles-ecole.js',
+  './js/content/civisme/relations.js',
+  './js/content/civisme/situation.js',
+  './js/content/civisme/valeurs-republique.js',
   './js/content/college/equations.js',
   './js/content/college/fonctions.js',
   './js/content/college/puissances.js',
@@ -168,9 +178,12 @@ const ASSETS = [
   './js/core/state.js',
   './js/core/theme.js',
   './js/core/utils.js',
+  './js/core/wallet.js',
   './js/ui/avatar-creator.js',
   './js/ui/avatar-picker.js',
   './js/ui/avatar-render.js',
+  './js/ui/avatar3d.js',
+  './js/ui/civisme.js',
   './js/ui/dom.js',
   './js/ui/engage.js',
   './js/ui/extras.js',
