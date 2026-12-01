@@ -1,6 +1,7 @@
 // CAP Études · Parents — application sœur pour suivre la progression de son enfant à distance.
 // Lit le résumé envoyé par l'appli de l'enfant (code famille secret) et permet d'envoyer des encouragements.
 // Vanilla JS (modules ES), aucune dépendance de build. Données locales : liste des enfants + dernier résumé (hors ligne).
+import { registerServiceWorker } from '../js/ui/sw-update.js';
 import { h, mount, add, toast } from '../js/ui/dom.js';
 import { rpc, cleanCode, prettyCode, linkUrl, isValidCode } from '../js/core/family-api.js';
 import qrcode from '../js/vendor/qrcode.js';
@@ -375,7 +376,7 @@ async function handleHash() {
 window.addEventListener('hashchange', async () => { if (await handleHash()) render(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(true); });
 setInterval(() => { if (document.visibilityState === 'visible') refresh(true); }, REFRESH_MS);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+registerServiceWorker('sw.js');
 
 (async () => {
   renderTopbarAvatar();

@@ -137,7 +137,7 @@ export function avatarField(opts = {}) {
         box.querySelector('.av-change')?.focus();
       },
     }, '🎨 Changer d’avatar'),
-    opts.creatorHref ? h('a.btn.ai.av-creator', { href: opts.creatorHref }, '🧑‍🎨 Créateur d’avatar') : null);
+    ...(opts.creatorHref ? [h('a.btn.ai.av-creator', { href: opts.creatorHref }, '🧑‍🎨 Créateur d’avatar')] : [])); // (replaceChildren afficherait « null »)
   render();
   Object.defineProperty(box, 'value', { get: () => value });
   return /** @type {HTMLElement & { value: string }} */ (box);
