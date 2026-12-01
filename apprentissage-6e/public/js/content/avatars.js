@@ -9,6 +9,8 @@
 /** @typedef {import('../types').AvatarCategory} AvatarCategory */
 /** @typedef {import('../types').AccountRole} AccountRole */
 
+import { isCustomRef } from './avatar-builder.js';
+
 const BASE = 'assets/avatars';
 
 /** Catégories, dans l'ordre d'affichage des onglets. */
@@ -83,13 +85,13 @@ export function avatarById(ref) {
 /** @param {unknown} ref */
 export const portraitKey = (ref) => avatarById(ref)?.id ?? null;
 /** @param {unknown} ref */
-export const isPortrait = (ref) => avatarById(ref) !== null;
+export const isPortrait = (ref) => avatarById(ref) !== null || isCustomRef(ref);
 /** Chemin de l'image (relatif à public/) d'un id du catalogue. @param {string} id */
 export const portraitUrl = (id) => BY_ID.get(id)?.src || `${BASE}/animaux/renard.webp`;
 /** Nom lisible (lecteurs d'écran, aperçu). @param {unknown} ref */
-export const avatarName = (ref) => avatarById(ref)?.label ?? String(ref || '');
+export const avatarName = (ref) => (isCustomRef(ref) ? 'Mon avatar personnalisé' : avatarById(ref)?.label ?? String(ref || ''));
 /** Catégorie d'un avatar ('emoji' pour un emoji). @param {unknown} ref */
-export const avatarCollection = (ref) => avatarById(ref)?.category ?? 'emoji';
+export const avatarCollection = (ref) => (isCustomRef(ref) ? 'perso' : avatarById(ref)?.category ?? 'emoji');
 
 /** Avatars mis en avant pour un type de compte (les autres restent accessibles). @param {AccountRole} role */
 export const featuredFor = (role) => AVATARS.filter((a) => a.roles.includes(role));

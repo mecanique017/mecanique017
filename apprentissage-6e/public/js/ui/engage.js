@@ -153,6 +153,7 @@ export function viewShop(app, tab = 'accessoire', onChange = () => {}) {
         title ? h('p.title-chip', title) : null,
         h('p', h('strong.coins', `🪙 ${coinsLabel(s.coins)}`), h('span.muted', ` · niveau ${lvl}`)),
         h('p.small.muted', 'Tout est gratuit : les pièces se gagnent en révisant (bonnes réponses, séries, quêtes, défi du jour).'))),
+    h('a.card.todo-row.creator-cta', { href: '#/avatar' }, h('span.emoji', '🧑‍🎨'), h('div', h('strong', 'Créateur d’avatar'), h('small.muted', 'Tenues, lunettes, couvre-chefs, bijoux et décors pour ton avatar personnalisé')), h('span.chev', '›')),
     h('div.chips.shop-tabs', { role: 'tablist', 'aria-label': 'Catégories' }, CATEGORIES.map(([id, label]) => h('a.chip', {
       href: `#/boutique/${id}`, role: 'tab', 'aria-selected': String(id === tab), class: id === tab ? 'selected' : '',
     }, label))),
