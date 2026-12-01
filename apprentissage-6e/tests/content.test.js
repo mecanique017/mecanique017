@@ -493,6 +493,16 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(lb.some((e) => !e.me && ab.isCustomRef(e.avatar)), 'ligue : joueurs simulés avec avatars créés');
 }
 
+// 13 bis. Modèles du créateur : un par portrait, tous les réglages existent
+{
+  const ab = await import('../public/js/content/avatar-builder.js');
+  const av = await import('../public/js/content/avatars.js');
+  for (const [id, preset] of Object.entries(ab.PORTRAIT_PRESETS)) {
+    expect(!!av.avatarById(`p:${id}`), `modèle ${id} : portrait existant`);
+    for (const [f, o] of Object.entries(preset)) expect(!!ab.fieldById(f)?.options.some((x) => x.id === o), `modèle ${id} : ${f}=${o} existe`);
+  }
+  expect(av.AVATARS.filter((a) => a.category === 'portraits').every((a) => ab.PORTRAIT_PRESETS[a.id]), 'chaque portrait a son modèle dans le créateur');
+}
 // 14. Civisme, jetons et distinctions
 {
   const civ = await import('../public/js/content/civisme/index.js');
