@@ -16,6 +16,7 @@ const BASE = 'assets/avatars';
 /** Catégories, dans l'ordre d'affichage des onglets. */
 /** @type {{ id: AvatarCategory, label: string, emoji: string }[]} */
 export const AVATAR_CATEGORIES = [
+  { id: 'portraits', label: 'Portraits', emoji: '🧑' },
   { id: 'animaux', label: 'Animaux', emoji: '🦊' },
   { id: 'super-heros', label: 'Super-héros', emoji: '🦸' },
   { id: 'football', label: 'Football', emoji: '⚽' },
@@ -29,6 +30,11 @@ export const AVATAR_CATEGORIES = [
  * @type {Record<AvatarCategory, Array<[string, string, AccountRole[]?]>>}
  */
 const DATA = {
+  portraits: [
+    ['lyceen-lunettes', 'Lycéen curieux', ['eleve']], ['frange-lilas', 'Frange & pull lilas', ['eleve']],
+    ['boucles-rousses', 'Boucles rousses', ['eleve', 'parent']], ['sweat-prune', 'Sweat prune', ['eleve']],
+    ['veste-jean', 'Veste en jean', ['parent']], ['col-roule', 'Col roulé', ['parent']],
+  ],
   animaux: [
     ['renard', 'Renard', ['eleve']], ['chat', 'Chat bleu', ['eleve']], ['hibou', 'Hibou', ['eleve', 'parent']],
     ['panda', 'Panda', ['eleve']], ['loup', 'Loup', ['eleve']], ['ours', 'Ours', ['eleve', 'parent']],

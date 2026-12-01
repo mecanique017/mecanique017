@@ -83,7 +83,7 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 
 ## 🧑‍🚀 Avatars (élève et parent)
 
-- **Images** : `public/assets/avatars/<catégorie>/<id>.webp` (portraits carrés de 192 px, disponibles hors ligne). Il y a 6 catégories : `animaux`, `super-heros`, `football`, `histoire-sciences`, `concepts`, `pop-culture`.
+- **Images** : `public/assets/avatars/<catégorie>/<id>.webp` (portraits carrés de 192 px, disponibles hors ligne). Il y a 7 catégories : `portraits`, `animaux`, `super-heros`, `football`, `histoire-sciences`, `concepts`, `pop-culture`.
 - **Index** : `public/js/content/avatars.js`, typé par `Avatar` dans `types.d.ts`. Chaque avatar a `id`, `label`, `category`, `src` et `roles` (`eleve` et/ou `parent`, pour la mise en avant).
   - Pour **ajouter** un avatar : déposer l'image dans le bon dossier, ajouter une ligne dans `DATA`, puis lancer `npm run sw`.
   - Pour **remplacer** une image : écraser le fichier en gardant le même nom.

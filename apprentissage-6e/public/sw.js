@@ -1,6 +1,6 @@
 // Service worker de CAP Études : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v51';
+const VERSION = 'mission6e-v52';
 const ASSETS = [
   './',
   './assets/avatar3d/README.md',
@@ -47,6 +47,12 @@ const ASSETS = [
   './assets/avatars/pop-culture/mecano.webp',
   './assets/avatars/pop-culture/ninja.webp',
   './assets/avatars/pop-culture/pilote.webp',
+  './assets/avatars/portraits/boucles-rousses.webp',
+  './assets/avatars/portraits/col-roule.webp',
+  './assets/avatars/portraits/frange-lilas.webp',
+  './assets/avatars/portraits/lyceen-lunettes.webp',
+  './assets/avatars/portraits/sweat-prune.webp',
+  './assets/avatars/portraits/veste-jean.webp',
   './assets/avatars/super-heros/armure-rouge.webp',
   './assets/avatars/super-heros/chevalier-noir.webp',
   './assets/avatars/super-heros/eclair.webp',
