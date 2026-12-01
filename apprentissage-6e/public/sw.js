@@ -1,13 +1,14 @@
-// Service worker de Cap Étude : l'application fonctionne entièrement hors ligne une fois installée.
+// Service worker de CAP Études : l'application fonctionne entièrement hors ligne une fois installée.
 // À chaque modification des fichiers, incrémenter VERSION pour que les appareils se mettent à jour.
-const VERSION = 'mission6e-v28';
+const VERSION = 'mission6e-v29';
 const ASSETS = [
   './',
   './css/styles.css',
   './icons/apple-touch-icon.png',
+  './icons/favicon-64.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon.svg',
+  './icons/icon-maskable-512.png',
   './icons/qr-code.png',
   './index.html',
   './js/app.js',

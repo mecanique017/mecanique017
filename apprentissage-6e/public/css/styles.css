@@ -1,4 +1,4 @@
-/* ==== Cap Étude – feuille de style ==== */
+/* ==== CAP Études – feuille de style ==== */
 :root {
   --bg: #f6f4ff;
   --surface: #ffffff;
@@ -885,3 +885,4 @@ body:not(.has-tabbar) .speech-bar { bottom: calc(16px + env(safe-area-inset-bott
 .graph-list { margin: 14px 0; }
 .graph-list summary { cursor: pointer; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .gnode rect { transition: none; } }
+.logo-img { width: 32px; height: 32px; border-radius: 8px; display: block; }

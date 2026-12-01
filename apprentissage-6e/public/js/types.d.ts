@@ -1,5 +1,5 @@
 /**
- * Modèle de données de Cap Étude (collège → lycée), vérifié par TypeScript (`npm run typecheck`)
+ * Modèle de données de CAP Études (collège → lycée), vérifié par TypeScript (`npm run typecheck`)
  * sur les modules marqués `// @ts-check`. L'application reste du JavaScript sans compilation.
  */
 

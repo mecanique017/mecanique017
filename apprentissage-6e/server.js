@@ -1,4 +1,4 @@
-// Serveur de l'application « Cap Étude » (Node.js ≥ 18, sans framework).
+// Serveur de l'application « CAP Études » (Node.js ≥ 18, sans framework).
 // - sert les fichiers du dossier public/ (appli enfant + appli parents)
 // - expose /api/health et /api/generate : relais vers l'API Claude
 // SÉCURITÉ : la clé API reste côté serveur (fichier .env). Elle n'est jamais envoyée au navigateur,
@@ -149,6 +149,6 @@ server.requestTimeout = 200_000;
 server.headersTimeout = 20_000;
 
 server.listen(PORT, HOST, () => {
-  console.log(`\n📚 Cap Étude prête sur http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  console.log(`\n📚 CAP Études est prête sur http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   console.log(hasKey ? `✨ Génération IA activée (modèle ${MODEL})` : 'ℹ️  Mode hors ligne : ajoute ANTHROPIC_API_KEY dans .env pour activer la génération IA.');
 });

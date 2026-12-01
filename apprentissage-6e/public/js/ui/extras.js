@@ -75,9 +75,9 @@ export function shareChallenge({ chapter, mode, score }) {
   const base = location.href.split('#')[0];
   const url = `${base}#/defi-ami?c=${encodeURIComponent(chapter.id)}&m=${mode}&s=${score}&n=${encodeURIComponent(name)}`;
   const what = mode === 'match' ? `${score} but${score > 1 ? 's' : ''} en 90 s` : `${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} en 60 s`;
-  const text = `⚽ ${name} te défie sur Cap Étude : ${what} sur « ${chapter.title} ». Bats mon score !`;
+  const text = `⚽ ${name} te défie sur CAP Études : ${what} sur « ${chapter.title} ». Bats mon score !`;
   if (navigator.share) {
-    navigator.share({ title: 'Défi Cap Étude', text, url }).catch(() => {});
+    navigator.share({ title: 'Défi CAP Études', text, url }).catch(() => {});
   } else {
     navigator.clipboard?.writeText(`${text} ${url}`).then(() => toast('Lien du défi copié : colle-le dans un message ! 📋', 'ok'), () => prompt('Copie ce lien :', url));
   }
@@ -224,7 +224,7 @@ export function viewDiploma(app, index) {
     h('div.no-print', h('a.back', { href: '#/succes' }, '← Mes diplômes')),
     h('article.diploma', { style: { '--jersey': jerseyOf(s.profile.jersey).css } },
       h('div.diploma-inner',
-        h('p.diploma-top', 'Cap Étude · Brevet de chapitre'),
+        h('p.diploma-top', 'CAP Études · Brevet de chapitre'),
         h('div.diploma-seal', '🎓'),
         h('h1', 'Diplôme'),
         h('p', 'décerné à'),
@@ -234,7 +234,7 @@ export function viewDiploma(app, index) {
         d.subject ? h('p.muted', d.subject) : null,
         h('p.diploma-score', `${d.score} / ${d.total} — mention ${d.mention}`),
         h('p.diploma-date', `Le ${date}`),
-        h('p.diploma-sign', isFoot() ? '⚽ Le coach de Cap Étude' : '📚 L’équipe de Cap Étude'))),
+        h('p.diploma-sign', isFoot() ? '⚽ Le coach de CAP Études' : '📚 L’équipe de CAP Études'))),
     h('div.actions.center.no-print',
       h('button.btn.primary.big', { type: 'button', onclick: () => window.print() }, '🖨️ Imprimer / enregistrer en PDF'),
       h('a.btn.ghost', { href: '#/' }, '🏠 Accueil')),
@@ -334,7 +334,7 @@ export function reportSection() {
   const max = Math.max(1, ...r.days.map((d) => d.answered));
   const dayName = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short' });
   const text = [
-    `Bilan Cap Étude de ${s.profile.name} (7 derniers jours)`,
+    `Bilan CAP Études de ${s.profile.name} (7 derniers jours)`,
     `- Jours d'entraînement : ${r.active} / 7`, `- Exercices : ${r.tot.answered} (réussite ${r.rate} %)`, `- Temps de travail estimé : ${r.minutes} min`,
     `- Points forts : ${r.strong.slice(0, 4).map((c) => c.title).join(', ') || '—'}`, `- À retravailler : ${r.weak.slice(0, 4).map((c) => c.title).join(', ') || '—'}`,
     `- Diplômes : ${s.diplomas.length} · Rédactions : ${s.redactions.length}`, '', 'Conseils :', ...r.advice.map((a) => '• ' + a),
@@ -351,7 +351,7 @@ export function reportSection() {
     h('h3', '💡 Conseils'), h('ul', r.advice.map((a) => h('li', a))),
     h('div.actions.no-print',
       h('button.btn.secondary', { type: 'button', onclick: () => { document.documentElement.classList.add('print-report'); window.print(); setTimeout(() => document.documentElement.classList.remove('print-report'), 500); } }, '🖨️ Imprimer / PDF'),
-      h('a.btn.secondary', { href: `mailto:?subject=${encodeURIComponent('Bilan Cap Étude de ' + s.profile.name)}&body=${encodeURIComponent(text)}` }, '✉️ Envoyer par e-mail')));
+      h('a.btn.secondary', { href: `mailto:?subject=${encodeURIComponent('Bilan CAP Études de ' + s.profile.name)}&body=${encodeURIComponent(text)}` }, '✉️ Envoyer par e-mail')));
 }
 function kpi(label, value) { return h('div.kpi', h('b', String(value)), h('span', label)); }
 
@@ -389,7 +389,7 @@ export function familySection() {
     if (!d.ios) return null;
     return d.standalone
       ? h('p.small.ok-note', '✅ Vous êtes dans l’appli installée (icône sur l’écran d’accueil) : c’est bien ici que votre enfant travaille ? Alors la liaison est au bon endroit.')
-      : h('p.small.warn-note', '⚠️ Vous êtes dans Safari. Sur iPhone, Safari et l’appli installée sur l’écran d’accueil ont des données séparées : si votre enfant utilise l’icône « Cap Étude », faites la liaison depuis cette icône.');
+      : h('p.small.warn-note', '⚠️ Vous êtes dans Safari. Sur iPhone, Safari et l’appli installée sur l’écran d’accueil ont des données séparées : si votre enfant utilise l’icône « CAP Études », faites la liaison depuis cette icône.');
   };
   const render = () => {
     const f = familyLink();
@@ -410,7 +410,7 @@ export function familySection() {
     mount(box,
       h('h2', '📡 Application parents : reliée ✅'),
       h('p', '👤 Compte parent : ', h('strong', f.account)),
-      h('p', 'Sur votre téléphone : ouvrez ', h('strong', 'Cap Étude · Parents'), ' et connectez-vous avec cet identifiant et votre mot de passe.'),
+      h('p', 'Sur votre téléphone : ouvrez ', h('strong', 'CAP Études · Parents'), ' et connectez-vous avec cet identifiant et votre mot de passe.'),
       h('p', h('a', { href: PARENT_APP_URL, target: '_blank', rel: 'noopener' }, PARENT_APP_URL.replace('https://', ''))),
       h('p.small.muted', `${sync}${f.error ? ' · ⚠️ ' + f.error : ''}`),
       where(),

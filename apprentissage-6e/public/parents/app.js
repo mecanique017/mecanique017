@@ -1,4 +1,4 @@
-// Cap Étude · Parents — application sœur pour suivre la progression de son enfant à distance.
+// CAP Études · Parents — application sœur pour suivre la progression de son enfant à distance.
 // Lit le résumé envoyé par l'appli de l'enfant (code famille secret) et permet d'envoyer des encouragements.
 // Vanilla JS (modules ES), aucune dépendance de build. Données locales : liste des enfants + dernier résumé (hors ligne).
 import { h, mount, add, toast } from '../js/ui/dom.js';
@@ -127,12 +127,12 @@ function viewWelcome() {
   mount(app,
     h('section.hero.parents-hero',
       h('div',
-        h('h1', '👪 Cap Étude · Parents'),
+        h('h1', '👪 CAP Études · Parents'),
         h('p', 'Suivez les progrès de votre enfant depuis votre téléphone, sans prendre le sien.'))),
     h('section.card',
       h('h2', '🔐 Se connecter'),
       loginForm(),
-      h('p.small.muted', 'Pas encore de compte ? Il se crée une seule fois sur le téléphone de l’enfant : Cap Étude → 👪 Parents → 📡 Application parents → « Créer / relier mon compte parent ».')),
+      h('p.small.muted', 'Pas encore de compte ? Il se crée une seule fois sur le téléphone de l’enfant : CAP Études → 👪 Parents → 📡 Application parents → « Créer / relier mon compte parent ».')),
     h('section.card',
       h('details',
         h('summary', 'Autre méthode : code famille ou QR code'),
@@ -197,7 +197,7 @@ function viewDashboard(child, data) {
     !(s.stats?.answered) && !(s.xp) ? h('section.card.alert',
       h('strong', '🔎 Aucun exercice reçu pour l’instant.'),
       h('p', s.device?.ios && !s.device?.standalone
-        ? 'La liaison a été faite dans Safari. Or sur iPhone, Safari et l’appli installée sur l’écran d’accueil ne partagent pas leurs données. Si votre enfant travaille avec l’icône « Cap Étude », ouvrez cette icône → 👪 Parents → 📡 Application parents et reliez-la à votre compte (même identifiant et mot de passe).'
+        ? 'La liaison a été faite dans Safari. Or sur iPhone, Safari et l’appli installée sur l’écran d’accueil ne partagent pas leurs données. Si votre enfant travaille avec l’icône « CAP Études », ouvrez cette icône → 👪 Parents → 📡 Application parents et reliez-la à votre compte (même identifiant et mot de passe).'
         : 'Vérifiez sur le téléphone de l’enfant que la liaison a été faite dans l’appli qu’il utilise vraiment (l’icône sur l’écran d’accueil) : 👪 Parents → 📡 Application parents. Les exercices apparaîtront ici quelques secondes après sa prochaine série.'),
       s.device ? h('p.small.muted', `Appareil relié : ${s.device.kind} · ${s.device.standalone ? 'appli installée' : 'navigateur (Safari)'}`) : null) : null,
     s.deviceCount > 1 ? h('section.card.muted-card', h('p.small', `📱 Données fusionnées de ${s.deviceCount} appareils : `,
@@ -309,7 +309,7 @@ function settingsSection(child) {
       h('div.share-row', qrBox, h('div',
         h('p', 'Faites scanner ce QR code par l’autre parent, ou envoyez-lui le lien.'),
         h('p.family-code', prettyCode(child.code)),
-        navigator.share ? h('button.btn.secondary', { type: 'button', onclick: () => navigator.share({ title: 'Cap Étude · Parents', text: `Suivre ${child.name} dans Cap Étude :`, url: linkUrl(child.code) }).catch(() => {}) }, '📤 Partager le lien') : null))),
+        navigator.share ? h('button.btn.secondary', { type: 'button', onclick: () => navigator.share({ title: 'CAP Études · Parents', text: `Suivre ${child.name} dans CAP Études :`, url: linkUrl(child.code) }).catch(() => {}) }, '📤 Partager le lien') : null))),
     h('div.actions',
       h('button.btn.ghost.danger', { type: 'button', onclick: () => {
         if (!confirm(`Retirer ${child.name} de cette application ? (Le suivi reste actif pour les autres appareils.)`)) return;
