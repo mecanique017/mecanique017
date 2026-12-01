@@ -6,6 +6,7 @@ import { phrase, endMessage } from '../core/gamification.js';
 import { shuffle, makeRng, isNumericAnswer } from '../core/utils.js';
 import { renderFigure } from './figure.js';
 import { isFoot, unit, buts, footPhrase, badgeView } from '../core/theme.js';
+import { createAdaptive } from '../core/adaptive.js';
 
 /** Petite scène de foot : le ballon file au fond des filets… ou le gardien l'arrête. */
 function goalScene(scored) {
@@ -268,6 +269,9 @@ export function runSeries(root, opts) {
   let remaining = timed ? timed.seconds : 0, running = false, ended = false, ticker = null;
   let index = 0, combo = 0, xpTotal = 0;
   const results = [];
+  // Difficulté adaptative en temps réel (séries classiques) : opts.adapt(level) fabrique la question suivante.
+  const adaptive = opts.adapt && !provider ? createAdaptive(opts.startLevel || 1) : null;
+  const levelChip = adaptive ? h('span.level-chip', { 'aria-live': 'polite', title: 'Difficulté actuelle' }) : null;
   const allEvents = [];
 
   const progress = h('div.progress', h('div.bar'));
@@ -280,7 +284,7 @@ export function runSeries(root, opts) {
   mount(root, 
     h('div.player-head',
       h('button.btn.ghost.icon', { type: 'button', title: 'Quitter', 'aria-label': 'Quitter la série', onclick: () => { const was = running; running = false; if (confirm('Quitter la série ? Tes réponses déjà données sont enregistrées.')) { ended = true; clearInterval(ticker); opts.onExit(); } else running = was; } }, '✕'),
-      timerChip, scoreboard, progress, shotsBar, opts.friend ? h('span.friend-chip', { title: 'Score à battre' }, `🎯 ${opts.friend.name} : ${opts.friend.score}`) : null, comboChip, xpChip),
+      timerChip, scoreboard, progress, shotsBar, levelChip, opts.friend ? h('span.friend-chip', { title: 'Score à battre' }, `🎯 ${opts.friend.name} : ${opts.friend.score}`) : null, comboChip, xpChip),
     stage,
   );
 
@@ -305,6 +309,7 @@ export function runSeries(root, opts) {
     xpChip.textContent = '+' + unit(xpTotal);
     if (shotsBar) results.forEach((r, i) => { const el = shotsBar.children[i]; if (el) { el.textContent = r.correct ? '⚽' : '✖'; el.className = r.correct ? 'in' : 'out'; } });
     if (scoreboard) { scoreboard.children[0].textContent = String(results.filter((r) => r.correct).length); scoreboard.children[1].textContent = String(opponent); }
+    if (levelChip) levelChip.textContent = `Niveau ${'★'.repeat(adaptive.level)}${'☆'.repeat(3 - adaptive.level)}`;
     comboChip.hidden = combo < 2;
     comboChip.textContent = `🔥 ${combo} d’affilée`;
   }
@@ -384,6 +389,16 @@ export function runSeries(root, opts) {
       xpTotal += xp;
       allEvents.push(...events);
       results.push({ correct, attempt, usedHint, chapterId });
+      // Ajustement de la difficulté pour la question suivante (jamais pour les erreurs à revoir).
+      let levelChange = null;
+      if (adaptive) {
+        levelChange = adaptive.record({ correct, attempt });
+        const upcoming = exercises[index + 1];
+        if (upcoming && !upcoming._review) {
+          const nx = opts.adapt(adaptive.level);
+          if (nx) exercises[index + 1] = nx;
+        }
+      }
       widget.reveal?.(res);
       clear(feedback).className = `feedback ${correct ? 'ok' : 'learn'}`;
       if (!correct && timed?.match) opponent++;
@@ -419,6 +434,7 @@ export function runSeries(root, opts) {
           timed ? h('p.muted', '⏸️ Le chrono est en pause pendant que tu lis la correction.') : penalty || exam ? null : h('p.muted', '📌 Cet exercice est ajouté à « À revoir » pour t’entraîner encore.'),
         );
       }
+      if (levelChange) add(feedback, h('p.level-change', levelChange === 'up' ? '⬆️ Tu maîtrises : la prochaine question sera un peu plus difficile !' : '⬇️ On revient à un niveau plus facile pour bien consolider.'));
       add(feedback, h('div.actions', next));
       updateHead();
       next.focus();

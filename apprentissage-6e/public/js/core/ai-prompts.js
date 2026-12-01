@@ -156,6 +156,42 @@ export function postProcess(mode, data) {
   return { exercises: clean(data.exercises) };
 }
 
+// --- Validation stricte des requêtes reçues par le relais (server.js / Edge Function) ---------
+const ALLOWED_KEYS = new Set(['mode', 'subject', 'request', 'topic', 'text', 'level', 'count', 'chapter', 'focus', 'avoid', 'familyCode']);
+const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
+const strOk = (v, max) => v === undefined || (typeof v === 'string' && v.length <= max);
+const arrOk = (v, n, max) => v === undefined || v === null || (Array.isArray(v) && v.length <= n && v.every((x) => typeof x === 'string' && x.length <= max));
+
+/**
+ * Refuse toute requête mal formée AVANT d'appeler l'IA (clés inconnues, types ou tailles invalides).
+ * @returns {{ ok: true, body: object } | { ok: false, error: string }}
+ */
+export function validateRequest(raw) {
+  if (!isPlain(raw)) return { ok: false, error: 'Requête invalide.' };
+  const unknown = Object.keys(raw).filter((k) => !ALLOWED_KEYS.has(k));
+  if (unknown.length) return { ok: false, error: `Champ non autorisé : ${unknown[0].slice(0, 30)}` };
+  if (!AI_MODES.includes(raw.mode)) return { ok: false, error: 'Mode de génération inconnu.' };
+  if (!strOk(raw.subject, 60) || !strOk(raw.request, 300) || !strOk(raw.topic, 300) || !strOk(raw.text, 3000) || !strOk(raw.familyCode, 40)) {
+    return { ok: false, error: 'Texte trop long ou invalide.' };
+  }
+  if (raw.level !== undefined && ![1, 2, 3].includes(raw.level)) return { ok: false, error: 'Niveau invalide.' };
+  if (raw.count !== undefined && !(Number.isInteger(raw.count) && raw.count >= 1 && raw.count <= 10)) return { ok: false, error: 'Nombre d’exercices invalide.' };
+  if (raw.chapter !== undefined && raw.chapter !== null) {
+    if (!isPlain(raw.chapter) || Object.keys(raw.chapter).some((k) => !['title', 'summary', 'lesson'].includes(k))
+      || !strOk(raw.chapter.title, 120) || !strOk(raw.chapter.summary, 400) || !strOk(raw.chapter.lesson, 3000)) return { ok: false, error: 'Chapitre invalide.' };
+  }
+  if (raw.focus !== undefined && raw.focus !== null) {
+    if (!isPlain(raw.focus) || Object.keys(raw.focus).some((k) => !['top', 'examples'].includes(k))
+      || !arrOk(raw.focus.top, 5, 100) || !arrOk(raw.focus.examples, 5, 200)) return { ok: false, error: 'Points faibles invalides.' };
+  }
+  if (!arrOk(raw.avoid, 15, 120)) return { ok: false, error: 'Liste « à éviter » invalide.' };
+  const body = sanitizeBody(raw);
+  if (body.mode === 'module' && body.request.trim().length < 3) return { ok: false, error: 'Décris le sujet du module.' };
+  if (body.mode === 'redaction' && body.text.trim().split(/\s+/).length < 10) return { ok: false, error: 'Écris au moins quelques phrases avant de demander une correction.' };
+  if (['exercises', 'reading', 'dictee'].includes(body.mode) && !body.chapter?.title) return { ok: false, error: 'Chapitre manquant.' };
+  return { ok: true, body };
+}
+
 /** Nettoie et borne les paramètres d'une demande de génération. */
 export function sanitizeBody(b) {
   const s = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');

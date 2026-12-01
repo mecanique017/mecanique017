@@ -1,5 +1,5 @@
 /* ==== Mission 6e · Parents : surcouche de la feuille de style de l'appli enfant (teinte verte) ==== */
-body.parents { --primary: #0f9d8a; --primary-dark: #0b7a6b; --bg: #eefaf7; --surface-2: #e3f5f0; --border: #cfeae3; }
+body.parents { --primary: #0b7a6b; --primary-dark: #075e52; --bg: #eefaf7; --surface-2: #e3f5f0; --border: #cfeae3; }
 @media (prefers-color-scheme: dark) {
   body.parents { --bg: #0f1f1d; --surface: #172c29; --surface-2: #203b37; --border: #2c4b46; --primary: #2ec4ad; }
 }

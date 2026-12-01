@@ -1,13 +1,14 @@
 {
   "name": "apprentissage-6e",
   "version": "1.0.0",
-  "description": "Application d'apprentissage ludique du français en 6e, avec génération illimitée d'exercices.",
+  "description": "Application d'apprentissage ludique du collège (6e/5e) + appli parents, génération illimitée d'exercices.",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node server.js",
     "test": "node tests/content.test.js",
-    "sw": "node tests/update-sw.js"
+    "sw": "node tests/update-sw.js",
+    "edge": "node tools/build-edge.mjs"
   },
   "engines": {
     "node": ">=18"
