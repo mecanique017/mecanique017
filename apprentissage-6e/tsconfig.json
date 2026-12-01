@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "skipLibCheck": true
+  },
+  "include": [
+    "public/js/types.d.ts",
+    "public/js/core/speech.js",
+    "public/js/core/graph.js",
+    "public/js/core/rewards.js",
+    "public/js/ui/speech-player.js"
+  ]
+}

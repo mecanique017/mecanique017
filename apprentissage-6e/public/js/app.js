@@ -3,7 +3,7 @@ import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
 import { runSeries } from './ui/player.js';
 import {
   getState, onChange, setProfile, setSetting, notion, record, currentStreak, reviewItems, addCustomChapter, dueChapterIds, weekMission,
-  dueReviewItems, dailyChallenge, recordDailyChallenge, DAILY_CHALLENGE, wasRecovered, storageHealth,
+  dueReviewItems, dailyChallenge, recordDailyChallenge, DAILY_CHALLENGE, wasRecovered, storageHealth, recordListen, streakInfo, setGrade,
   removeCustomChapter, checkBadges, exportData, importData, resetAll, poolCount, poolGet,
 } from './core/state.js';
 import { masteryLabel, DAILY_GOAL, levelFromMastery } from './core/gamification.js';
@@ -11,10 +11,13 @@ import {
   allChapters, getChapter, buildSeries, buildReviewSeries, suggestChapter, aiStatus, aiSeries, aiModule, weaknesses,
   purgeLegacyKeys, timedProvider, canChallenge, oneExercise, adaptiveLevel, dailyChallengeProvider,
 } from './core/generator.js';
-import { DOMAIN_ORDER, AI_SUBJECTS, SUBJECTS } from './content/index.js';
+import { DOMAIN_ORDER, AI_SUBJECTS, SUBJECTS, GRADES, gradeInfo, UPCOMING_SUBJECTS } from './content/index.js';
 import { todayKey } from './core/utils.js';
 import { startFamilySync, onMessages } from './core/family.js';
 import { viewProgression } from './ui/progression.js';
+import { viewGraph } from './ui/graph-view.js';
+import { gradePicker, gradeLabel, streakCard, questsCard, leagueCard, viewLeague, viewShop, equippedTitle, applySkin } from './ui/engage.js';
+import { onPlayerChange, playerState } from './ui/speech-player.js';
 import { autoBackup } from './core/backup.js';
 import { logError, errorLog, clearErrorLog } from './core/errors.js';
 import { isFoot, levelView, unit, buts, badgesView, applyTheme } from './core/theme.js';
@@ -103,10 +106,16 @@ function viewOnboarding() {
     onclick: (e) => { avatar = a; grid.querySelectorAll('button').forEach((b) => b.classList.remove('selected')); e.currentTarget.classList.add('selected'); },
   }, a)));
   const footBox = h('input', { type: 'checkbox' });
+  let grade = '6e';
+  const gradeBox = h('div.grade-chips.onboarding-grades', { role: 'radiogroup', 'aria-label': 'Ta classe' }, GRADES.map((g) => h('button.chip.grade-chip', {
+    type: 'button', role: 'radio', 'aria-checked': String(g.id === grade), class: g.id === grade ? 'selected' : '',
+    onclick: (e) => { grade = g.id; gradeBox.querySelectorAll('button').forEach((b) => { b.classList.remove('selected'); b.setAttribute('aria-checked', 'false'); }); e.currentTarget.classList.add('selected'); e.currentTarget.setAttribute('aria-checked', 'true'); },
+  }, g.label)));
   const go = () => {
     const name = input.value.trim();
     if (!name) { input.focus(); toast('Écris ton prénom pour commencer 🙂'); return; }
     setProfile({ name, avatar });
+    setGrade(grade);
     if (footBox.checked) setSetting('theme', 'foot');
     toast(`Bienvenue ${name} ! C’est parti 🚀`, 'ok');
     route();
@@ -115,9 +124,10 @@ function viewOnboarding() {
   mount(app, h('section.card.onboarding',
     h('div.hero-emoji', '🚀'),
     h('h1', 'Bienvenue dans Mission 6e !'),
-    h('p', 'Ici, tu apprends les matières de 6e en jouant : des leçons courtes, des exercices variés, des points, des badges… et le droit de se tromper ! Chaque erreur t’aide à progresser.'),
+    h('p', 'Ici, tu apprends les matières du collège et du lycée en jouant : des leçons courtes, des exercices variés, des points, des badges… et le droit de se tromper ! Chaque erreur t’aide à progresser.'),
     h('label', 'Comment t’appelles-tu ?'), input,
     h('label', 'Choisis ton avatar :'), grid,
+    h('label', 'Ta classe :'), gradeBox,
     h('label.check.foot-choice', footBox, ' ⚽ Je suis fan de foot ! (active le mode foot : buts, divisions, tirs au but…)'),
     h('button.btn.primary.big', { type: 'button', onclick: go }, 'Commencer l’aventure')));
   input.focus();
@@ -133,8 +143,11 @@ function homeTabs() {
   return tabs;
 }
 
+const myOrder = () => gradeInfo(getState().profile.grade).order;
+/** Chapitres d'une matière accessibles à l'élève : sa classe et les classes précédentes. */
+const reachable = (c) => gradeInfo(c.grade || '6e').order <= myOrder();
 function subjectStats(subjectId) {
-  const list = allChapters().filter((c) => c.subject === subjectId);
+  const list = allChapters().filter((c) => c.subject === subjectId && (c.custom || reachable(c)));
   const ms = list.map((c) => notion(c.id));
   const mastery = list.length ? Math.round(ms.reduce((a, n) => a + n.mastery, 0) / list.length) : 0;
   return { count: list.length, started: ms.filter((n) => n.attempts > 0).length, mastery };
@@ -143,9 +156,12 @@ function subjectStats(subjectId) {
 /** Tuile de matière (accueil + page Matières). */
 function subjectTile(t) {
   const st = t.id === 'perso' ? { count: getState().customChapters.length, started: 0, mastery: 0 } : subjectStats(t.id);
+  const g = getState().profile.grade;
+  const atGrade = t.id === 'perso' ? 0 : allChapters().filter((c) => c.subject === t.id && (c.grade || '6e') === g).length;
   return h('a.subject-tile', { href: `#/matiere/${t.id}`, style: { '--c': t.color } },
     h('span.emoji', t.emoji),
     h('strong', t.name),
+    t.id !== 'perso' && !atGrade ? h('span.tag.soft.tile-tag', 'Révisions') : null,
     h('div.mbar', h('i', { style: { width: st.mastery + '%' } })),
     h('small', t.id === 'perso' ? `${st.count} module${st.count > 1 ? 's' : ''}` : `${st.started} / ${st.count} chapitres`));
 }
@@ -186,26 +202,39 @@ function viewHome() {
         avatarEl(true),
         h('div',
           h('h1', `${hello} ${s.profile.name} !`),
-          h('p.muted', `${lv.label} · ${streak ? `🔥 ${streak} jour${streak > 1 ? 's' : ''} d’affilée` : 'Allume ta flamme aujourd’hui 🔥'}`))),
+          equippedTitle() ? h('p.title-chip', equippedTitle()) : null,
+          h('p.muted', `${gradeLabel()} · ${lv.label} · ${streak ? `🔥 ${streak} jour${streak > 1 ? 's' : ''}` : 'Allume ta flamme 🔥'} · 🧊 ${streakInfo().freezes} · `, h('a', { href: '#/boutique' }, `🪙 ${s.coins}`)))),
       h('div.daily', h('span', dailyPct >= 100 ? '🎯 Objectif du jour atteint !' : `🎯 Objectif du jour : ${dailyPct} %`), h('div.mbar', h('i', { style: { width: dailyPct + '%' } })))),
     parentMessagesCard(),
     sug.chapter ? h('a.card.start-card', { href: `#/chapitre/${sug.chapter.id}`, style: { '--c': sug.chapter.color } },
       h('small', `▶️ ${sug.reason}`),
       h('strong', `${sug.chapter.emoji} ${sug.chapter.title}`),
       h('span.btn.primary.big', 'C’est parti !')) : null,
+    questsCard(),
     todo.length ? h('section.todo', h('h2', '✅ À faire'), h('div.todo-list', todo)) : null,
+    h('section.todo', h('h2', '🏆 Ma ligue'), h('div.todo-list', leagueCard(), h('a.todo-row', { href: '#/graphe' }, h('span.emoji', '🗺️'), h('div', h('strong', 'Carte des notions'), h('small.muted', 'Ton chemin de la 6e à la Terminale')), h('span.chev', '›')))),
     h('section.home-subjects',
       h('div.section-head', h('h2', '📚 Mes matières'), h('a.small', { href: '#/matieres' }, 'Tout voir ›')),
-      h('div.subject-grid', tabs.map(subjectTile))),
+      h('div.subject-grid', sortedTiles(tabs).map(subjectTile))),
+    gradeInfo(s.profile.grade).cycle === 'lycee' ? h('p.small.muted.upcoming', `Bientôt au lycée : ${UPCOMING_SUBJECTS.map((u) => `${u.emoji} ${u.name}`).join(' · ')}`) : null,
     installCard(),
   );
+}
+
+/** Matières ayant des chapitres dans la classe de l'élève en premier. */
+function sortedTiles(tabs) {
+  const g = getState().profile.grade;
+  const has = (t) => allChapters().some((c) => c.subject === t.id && (c.grade || '6e') === g);
+  return [...tabs].sort((a, b) => Number(has(b)) - Number(has(a)));
 }
 
 /** Onglet « Matières » : toutes les matières + ateliers. */
 function viewSubjects() {
   mount(app,
     h('h1.page-title', '📚 Matières'),
-    h('div.subject-grid', homeTabs().map(subjectTile)),
+    h('section.card', h('h2', '🎒 Ma classe'), gradePicker(() => viewSubjects())),
+    h('a.card.todo-row.graph-link', { href: '#/graphe' }, h('span.emoji', '🗺️'), h('div', h('strong', 'Carte des notions'), h('small.muted', 'Les prérequis entre chapitres, de la 6e à la Terminale')), h('span.chev', '›')),
+    h('div.subject-grid', sortedTiles(homeTabs()).map(subjectTile)),
     h('h2.page-sub', '🛠️ Ateliers'),
     h('div.todo-list',
       todoRow('#/redaction', isFoot() ? '🎙️' : '✍️', isFoot() ? 'Atelier du commentateur' : 'Atelier d’écriture', 'Écris 5 lignes et reçois des conseils'),
@@ -218,8 +247,16 @@ function viewSubject(id) {
   if (!t) return notFound();
   setSetting('subject', t.id);
   const chapters = allChapters().filter((c) => c.subject === t.id);
-  const domains = [...t.domains, ...DOMAIN_ORDER.filter((d) => !t.domains.includes(d))]
-    .map((d) => [d, chapters.filter((c) => c.domain === d)]).filter(([, l]) => l.length);
+  const order = [...t.domains, ...DOMAIN_ORDER.filter((d) => !t.domains.includes(d))];
+  const byDomain = (list) => order.map((d) => [d, list.filter((c) => c.domain === d)]).filter(([, l]) => l.length)
+    .map(([d, l]) => h('section.domain', h('h2', d), h('div.chapter-list', l.map(chapterRow))));
+  // Rangement par classe : la classe de l'élève, puis les révisions, puis « pour aller plus loin ».
+  const me = myOrder();
+  const ord = (c) => gradeInfo(c.grade || '6e').order;
+  const mine = chapters.filter((c) => c.custom || ord(c) === me);
+  const before = chapters.filter((c) => !c.custom && ord(c) < me);
+  const after = chapters.filter((c) => !c.custom && ord(c) > me);
+  const gradesIn = (list) => [...new Set(list.map((c) => gradeInfo(c.grade || '6e').label))].join(', ');
   const st = t.id === 'perso' ? null : subjectStats(t.id);
   const sug = t.id === 'perso' ? {} : suggestChapter(t.id);
   mount(app,
@@ -232,7 +269,11 @@ function viewSubject(id) {
         st ? h('div.mbar', h('i', { style: { width: st.mastery + '%' } })) : null)),
     sug.chapter ? h('a.card.start-card.slim', { href: `#/chapitre/${sug.chapter.id}`, style: { '--c': sug.chapter.color } },
       h('small', `▶️ Conseillé · ${sug.reason}`), h('strong', `${sug.chapter.emoji} ${sug.chapter.title}`)) : null,
-    ...domains.map(([d, list]) => h('section.domain', h('h2', d), h('div.chapter-list', list.map(chapterRow)))),
+    t.id !== 'perso' ? h('div.subject-links', h('a.btn.ghost.small-btn', { href: `#/graphe/${t.id}` }, '🗺️ Carte des notions')) : null,
+    mine.length ? h('div', t.id === 'perso' ? null : h('h2.grade-title', `🎒 Ma classe : ${gradeInfo(getState().profile.grade).label}`), ...byDomain(mine))
+      : t.id === 'perso' ? null : h('p.muted', `Pas encore de chapitre de ${t.name} pour ta classe : révise les années précédentes ci-dessous, d’autres chapitres arrivent bientôt.`),
+    before.length ? h('details.grade-group', { open: !mine.length || undefined }, h('summary', `🔁 Révisions des classes précédentes (${gradesIn(before)})`), ...byDomain(before)) : null,
+    after.length ? h('details.grade-group', h('summary', `🚀 Pour aller plus loin (${gradesIn(after)})`), ...byDomain(after)) : null,
     t.id === 'perso' && !chapters.length ? h('p.muted', 'Aucun module pour l’instant.') : null,
     t.id === 'perso' ? h('a.btn.secondary', { href: '#/atelier' }, '✨ Créer un module') : null);
 }
@@ -243,7 +284,7 @@ function chapterRow(ch) {
   const label = masteryLabel(n.mastery, n.attempts);
   return h('a.chapter-row', { href: `#/chapitre/${ch.id}`, style: { '--c': ch.color || '#7c5cff' } },
     h('span.emoji', ch.emoji || '📘'),
-    h('div', h('strong', ch.title), h('div.mbar.thin', h('i', { style: { width: n.mastery + '%' } }))),
+    h('div', h('strong', ch.title), ch.track === 'specialite' ? h('small.spe', 'Spécialité') : null, h('div.mbar.thin', h('i', { style: { width: n.mastery + '%' } }))),
     h('span.tag', { class: n.attempts ? (n.mastery >= 70 ? 'ok' : 'soft') : 'new' }, label));
 }
 
@@ -483,6 +524,7 @@ function viewBadges() {
         const got = s.badges.includes(b.id);
         return h('div.badge', { class: got ? 'unlocked' : 'locked' }, h('span.emoji', got ? b.emoji : '🔒'), h('strong', b.name), h('small', b.desc));
       }))),
+    h('a.card.todo-row.progress-link', { href: '#/boutique' }, h('span.emoji', '🛍️'), h('div', h('strong', 'La boutique'), h('small.muted', `Personnalise ton avatar · 🪙 ${s.coins} pièces`)), h('span.chev', '›')),
     h('a.card.todo-row.progress-link', { href: '#/progression' }, h('span.emoji', '📈'), h('div', h('strong', 'Ma progression'), h('small.muted', 'Activité, maîtrise par matière, erreurs fréquentes, défi du jour')), h('span.chev', '›')),
     diplomasSection(),
     lockerSection(() => { renderHeader(); viewBadges(); }),
@@ -689,6 +731,7 @@ function focusPage() {
 }
 function routeUnsafe() {
   applyTheme();
+  applySkin();
   renderHeader();
   renderTabbar();
   window.scrollTo(0, 0);
@@ -702,6 +745,9 @@ function routeUnsafe() {
     case undefined: return viewHome();
     case 'matieres': return viewSubjects();
     case 'progression': return viewProgression(app);
+    case 'graphe': return viewGraph(app, parts[1]);
+    case 'boutique': return viewShop(app, parts[1] || 'accessoire', () => renderHeader());
+    case 'ligue': return viewLeague(app);
     case 'matiere': return viewSubject(parts[1]);
     case 'chapitre': return viewChapter(parts[1]);
     case 'jouer': return viewPlay(parts[1], params);
@@ -745,6 +791,10 @@ purgeLegacyKeys();
 navigator.storage?.persist?.().catch(() => {});
 if (wasRecovered()) setTimeout(() => toast('Ta progression a été restaurée depuis la copie de secours ✅', 'ok', 6000), 800);
 onChange((_, ev) => { if (ev.type === 'storage-error') toast('⚠️ Mémoire du téléphone pleine : libère de la place pour que ta progression soit bien enregistrée.', 'warn', 8000); });
+// Quête « écouter des explications » : chaque nouvelle lecture audio compte.
+let wasIdle = true;
+onPlayerChange(() => { const st = playerState().status; if (wasIdle && st === 'playing') recordListen(); wasIdle = st === 'idle'; });
+onChange((_, ev) => { if (ev.type === 'quest-done') toast(`🎯 Quête terminée : ${ev.quests.map((q) => q.title).join(', ')} ! Récupère ta récompense sur l’accueil.`, 'ok', 5000); if (ev.type === 'streak-frozen') toast(`🧊 Ta série est sauvée : ${ev.days} gel${ev.days > 1 ? 's' : ''} utilisé${ev.days > 1 ? 's' : ''} !`, 'ok', 5000); });
 // Synchronisation avec l'application parents + messages d'encouragement reçus.
 startFamilySync();
 // Sauvegarde chiffrée automatique (une fois par jour si activée et liée).

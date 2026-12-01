@@ -7,6 +7,7 @@ import { shuffle, makeRng, isNumericAnswer } from '../core/utils.js';
 import { renderFigure } from './figure.js';
 import { isFoot, unit, buts, footPhrase, badgeView } from '../core/theme.js';
 import { createAdaptive } from '../core/adaptive.js';
+import { readButton } from './extras.js';
 
 /** Petite scène de foot : le ballon file au fond des filets… ou le gardien l'arrête. */
 function goalScene(scored) {
@@ -24,7 +25,7 @@ function qcmWidget(ex, onChange) {
   const buttons = ex.choices.map((c, i) => h('button.choice', {
     type: 'button',
     onclick: () => { sel = i; buttons.forEach((b, k) => b.classList.toggle('selected', k === i)); onChange(); },
-  }, h('span.letter', String.fromCharCode(65 + i)), h('span', c)));
+  }, h('span.letter', String.fromCharCode(65 + i)), h('span', md(c))));
   return {
     el: h('div.choices', buttons),
     response: () => sel,
@@ -44,7 +45,7 @@ function trousWidget(ex, onChange) {
   const fields = [];
   const line = h('p.trous-text');
   parts.forEach((p, i) => {
-    line.append(p);
+    line.append(md(p));
     if (i < parts.length - 1) {
       let f;
       if (ex.choices) {
@@ -164,10 +165,10 @@ function vraiFauxWidget(ex, onChange) {
   const justButtons = (ex.justifications || []).map((j, i) => h('button.choice.small', {
     type: 'button',
     onclick: () => { just = i; justButtons.forEach((b, k) => b.classList.toggle('selected', k === i)); onChange(); },
-  }, j));
+  }, md(j)));
   const justBox = h('div.justif', { hidden: true }, h('p.muted', 'Pourquoi ? Choisis la bonne justification :'), h('div.choices', justButtons));
   return {
-    el: h('div', h('p.statement', '« ', ex.statement, ' »'), h('div.tf-row', tf), justBox),
+    el: h('div', h('p.statement', '« ', md(ex.statement), ' »'), h('div.tf-row', tf), justBox),
     response: () => ({ value, justification: just }),
     ready: () => value !== null && (!ex.justifications || just !== null),
     lock: (on) => [...tf, ...justButtons].forEach((b) => (b.disabled = on)),
@@ -429,10 +430,17 @@ export function runSeries(root, opts) {
       } else {
         add(feedback, 
           h('h3', '🌱 ', P.learn()),
-          ex.type !== 'dictee' ? h('p.answer', 'La bonne réponse : ', h('strong', describeAnswer(ex))) : null,
+          ex.type !== 'dictee' ? h('p.answer', 'La bonne réponse : ', h('strong', md(describeAnswer(ex)))) : null,
           ex.explanation ? h('p', h('strong', 'Pourquoi ? '), md(ex.explanation)) : null,
           timed ? h('p.muted', '⏸️ Le chrono est en pause pendant que tu lis la correction.') : penalty || exam ? null : h('p.muted', '📌 Cet exercice est ajouté à « À revoir » pour t’entraîner encore.'),
         );
+      }
+      // Correction étape par étape (ouverte après une erreur), avec lecture audio des étapes.
+      if (ex.steps?.length) {
+        add(feedback, h('details.steps', { open: !correct || undefined },
+          h('summary', '📝 Correction étape par étape'),
+          h('ol', ex.steps.map((st) => h('li', md(st)))),
+          readButton(() => [ex.question, ex.text || ex.statement || '', ...ex.steps].filter(Boolean), '🔊 Écouter la correction', 'Correction')));
       }
       if (levelChange) add(feedback, h('p.level-change', levelChange === 'up' ? '⬆️ Tu maîtrises : la prochaine question sera un peu plus difficile !' : '⬇️ On revient à un niveau plus facile pour bien consolider.'));
       add(feedback, h('div.actions', next));

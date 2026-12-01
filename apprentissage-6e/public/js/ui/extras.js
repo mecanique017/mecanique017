@@ -10,6 +10,7 @@ import { SUBJECTS } from '../content/index.js';
 import { todayKey, addDays, sha256 } from '../core/utils.js';
 import { isFoot, unit, badgeView } from '../core/theme.js';
 import { masteryLabel } from '../core/gamification.js';
+import { speakExplanation, stopSpeech, playerState, onPlayerChange } from './speech-player.js';
 import { familyLink, pushNow, unlink, linkUrl, prettyCode, unreadMessages, markRead, accountLink, deviceInfo } from '../core/family.js';
 import { PARENT_APP_URL } from '../core/family-api.js';
 import { backupConfig, setupBackup, disableBackup, backupNow, listBackups, restoreBackup, encryptedFile, importEncryptedFile } from '../core/backup.js';
@@ -17,10 +18,7 @@ import qrcode from '../vendor/qrcode.js';
 
 // ---------------------------------------------------------------------------------------------
 // Avatar avec maillot (cercle coloré)
-export function avatarEl(big = false) {
-  const p = getState().profile;
-  return h('span.avatar-jersey', { class: big ? 'big' : '', style: { '--jersey': jerseyOf(p.jersey).css } }, p.avatar);
-}
+export { avatarEl } from './engage.js';
 
 // ---------------------------------------------------------------------------------------------
 // Cartes de l'accueil : révision du jour + mission de la semaine
@@ -62,27 +60,10 @@ export function buildTodaySeries(buildSeries) {
 // Vestiaire : avatars et maillots à débloquer, nom du club
 export function lockerSection(onChange) {
   const s = getState();
-  const xp = s.xp;
-  const club = h('input.text', { type: 'text', maxlength: 30, value: s.profile.club || '', placeholder: isFoot() ? 'Le nom de ton club (ex. FC Les Comètes)' : 'Le nom de ton équipe' });
+  const club = h('input.text', { type: 'text', maxlength: 30, value: s.profile.club || '', placeholder: isFoot() ? 'Le nom de ton club (ex. FC Les Comètes)' : 'Le nom de ton équipe', 'aria-label': isFoot() ? 'Mon club' : 'Mon équipe' });
   return h('section.card.locker',
     h('h2', isFoot() ? '🎽 Vestiaire' : '🎨 Personnalisation'),
-    h('p.muted', `Débloque de nouveaux avatars et ${isFoot() ? 'maillots' : 'couleurs'} en gagnant des points. Tu as ${unit(xp)}.`),
-    h('h3', 'Avatars spéciaux'),
-    h('div.unlocks', AVATAR_UNLOCKS.map((a) => {
-      const ok = xp >= a.xp;
-      return h('button.unlock', {
-        type: 'button', disabled: !ok, class: s.profile.avatar === a.emoji ? 'selected' : '', title: ok ? 'Choisir' : `Débloqué à ${unit(a.xp)}`,
-        onclick: () => { setProfile({ avatar: a.emoji }); toast('Nouvel avatar ! ' + a.emoji, 'ok'); onChange(); },
-      }, h('span.big-emoji', ok ? a.emoji : '🔒'), h('small', ok ? 'Débloqué' : unit(a.xp)));
-    })),
-    h('h3', isFoot() ? 'Maillots' : 'Couleurs'),
-    h('div.unlocks', JERSEYS.map((j) => {
-      const ok = xp >= j.xp;
-      return h('button.unlock', {
-        type: 'button', disabled: !ok, class: s.profile.jersey === j.id ? 'selected' : '', title: ok ? j.name : `Débloqué à ${unit(j.xp)}`,
-        onclick: () => { setProfile({ jersey: j.id }); toast(`${isFoot() ? 'Maillot' : 'Couleur'} « ${j.name} » choisi !`, 'ok'); onChange(); },
-      }, h('span.swatch', { style: { '--jersey': j.css } }, ok ? '' : '🔒'), h('small', ok ? j.name : unit(j.xp)));
-    })),
+    h('a.card.todo-row', { href: '#/boutique' }, h('span.emoji', '🛍️'), h('div', h('strong', 'La boutique'), h('small.muted', `Avatars, tenues, accessoires, badges, titres et thèmes · tu as 🪙 ${s.coins} pièces`)), h('span.chev', '›')),
     h('h3', isFoot() ? 'Mon club' : 'Mon équipe'),
     h('div.row', club, h('button.btn.secondary', { type: 'button', onclick: () => { setProfile({ club: club.value.trim() }); toast('Enregistré ✅', 'ok'); onChange(); } }, 'Enregistrer')));
 }
@@ -125,13 +106,22 @@ export function lessonSpeech(ch) {
   return [ch.title, l.intro, ...(l.rules || []).map((r) => `${r.title}. ${r.text} Exemples : ${(r.examples || []).join('. ')}`),
     (l.pitfalls || []).length ? 'Pièges fréquents : ' + l.pitfalls.join('. ') : '', l.tip ? 'Astuce : ' + l.tip : ''].map(clean).filter(Boolean).join('. ');
 }
-export function readButton(textFn, label = '🔊 Écouter la leçon') {
+/** Bouton « Écouter » : lit le texte (formules comprises), devient « Arrêter » pendant sa lecture. */
+export function readButton(textFn, label = '🔊 Écouter la leçon', name = 'Leçon') {
   if (!canSpeak()) return null;
-  let speaking = false;
-  const b = h('button.btn.ghost.small', { type: 'button', onclick: () => {
-    if (speaking) { speechSynthesis.cancel(); speaking = false; b.textContent = label; return; }
-    speak(textFn(), 0.92); speaking = true; b.textContent = '⏹️ Arrêter la lecture';
+  let mine = false;
+  const b = h('button.btn.ghost.small', { type: 'button', 'aria-pressed': 'false', onclick: () => {
+    if (mine && playerState().status !== 'idle') { stopSpeech(); return; }
+    speakExplanation(textFn(), { label: name }); mine = true; sync();
   } }, label);
+  const sync = () => {
+    if (!b.isConnected && mine) { off(); return; }
+    const on = mine && playerState().status !== 'idle';
+    if (!on) mine = false;
+    b.textContent = on ? '⏹️ Arrêter la lecture' : label;
+    b.setAttribute('aria-pressed', String(on));
+  };
+  const off = onPlayerChange(sync);
   return b;
 }
 

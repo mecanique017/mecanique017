@@ -371,7 +371,7 @@ function deckCard(d) {
 // Cahier de vacances : 30 jours
 export function vacationPlan(day) {
   const six = allChapters().filter((c) => ['francais', 'maths', 'sciences', 'histoire-geo', 'anglais'].includes(c.subject));
-  const five = allChapters().filter((c) => c.subject === '5e');
+  const five = allChapters().filter((c) => c.grade === '5e');
   const a = six[(day - 1) % six.length], b = six[(day * 7 + 3) % six.length];
   const next5 = day >= 16 && five.length ? five[(day - 16) % five.length] : null;
   const game = JEUX[(day - 1) % JEUX.length];
@@ -392,7 +392,7 @@ export function viewVacances(app) {
       const isDone = done.includes(d);
       return h('section.card.vac-day', { class: (isDone ? 'done ' : '') + (d === nextDay ? 'next' : '') },
         h('h3', `${isDone ? '✅' : d === nextDay ? '👉' : '📅'} Jour ${d}`),
-        h('ul.small', plan.chapters.map((c) => h('li', `${c.emoji} ${c.subject === '5e' ? 'Découverte 5e : ' : ''}${c.title}`)), h('li', `${plan.game.emoji} Jeu : ${plan.game.title}`)),
+        h('ul.small', plan.chapters.map((c) => h('li', `${c.emoji} ${c.grade === '5e' ? 'Découverte 5e : ' : ''}${c.title}`)), h('li', `${plan.game.emoji} Jeu : ${plan.game.title}`)),
         h('div.actions',
           h('a.btn.primary.small', { href: `#/jouer/__vac?jour=${d}` }, isDone ? 'Refaire' : 'Commencer'),
           h('a.btn.ghost.small', { href: `#/jeux/${plan.game.id}` }, plan.game.emoji + ' Jeu')));
