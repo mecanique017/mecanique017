@@ -6,6 +6,7 @@ import { getState, notion } from '../core/state.js';
 import { allChapters } from '../core/generator.js';
 import { SUBJECTS, gradeInfo } from '../content/index.js';
 import { layoutGraph, nodeStatus, nextSteps, neighbours } from '../core/graph.js';
+import { chapterIco, iconKey, iconUrl, iconStyle } from './icons3d.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const STATUS = {
@@ -29,6 +30,13 @@ function wrap(text, max = 18) {
     if ((cur + ' ' + w).trim().length > max && cur) { if (lines.length === 2) { lines[1] = (lines[1] + ' ' + w).trim(); continue; } lines.push(w); } else lines[lines.length - 1] = (cur + ' ' + w).trim();
   }
   return lines.map((l) => (l.length > max + 3 ? l.slice(0, max + 2) + '…' : l));
+}
+
+/** Icône du nœud : image 3D (si disponible et activée), sinon emoji. */
+function gIcon(c, n) {
+  const key = iconKey(c.icon || c.emoji);
+  if (key && iconStyle() !== 'emoji') return svg('image', { href: iconUrl(key), x: n.x + 6, y: n.y + 6, width: 30, height: 30, class: 'gicon', 'aria-hidden': 'true' });
+  return svg('text', { x: n.x + 12, y: n.y + 24, class: 'gemoji' }, c.emoji || '📘');
 }
 
 export function viewGraph(app, subjectId = 'maths') {
@@ -61,7 +69,7 @@ export function viewGraph(app, subjectId = 'maths') {
     const g = svg('a', { href: `#/chapitre/${c.id}`, class: `gnode ${st.status}${next.includes(c) ? ' next' : ''}`, 'data-id': c.id, 'aria-label': label },
       svg('title', {}, label),
       svg('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 14 }),
-      svg('text', { x: n.x + 12, y: n.y + 24, class: 'gemoji' }, c.emoji || '📘'),
+      gIcon(c, n),
       ...lines.map((l, i) => svg('text', { x: n.x + 38, y: n.y + 23 + i * 17, class: 'gtitle' }, l)),
       svg('rect', { x: n.x + 10, y: n.y + n.h - 11, width: n.w - 20, height: 5, rx: 2.5, class: 'gbar-bg' }),
       svg('rect', { x: n.x + 10, y: n.y + n.h - 11, width: Math.max(0, ((n.w - 20) * m) / 100), height: 5, rx: 2.5, class: 'gbar' }),
@@ -95,7 +103,7 @@ export function viewGraph(app, subjectId = 'maths') {
     next.length ? h('section.card.next-steps',
       h('h2', '🧭 Prochaines étapes conseillées'),
       h('div.todo-list', next.map((c) => h('a.todo-row', { href: `#/chapitre/${c.id}` },
-        h('span.emoji', c.emoji), h('div', h('strong', c.title), h('small.muted', `${gradeInfo(c.grade).label} · ${STATUS[status.get(c.id).status].label}`)), h('span.chev', '›'))))) : null,
+        chapterIco(c), h('div', h('strong', c.title), h('small.muted', `${gradeInfo(c.grade).label} · ${STATUS[status.get(c.id).status].label}`)), h('span.chev', '›'))))) : null,
     h('ul.graph-legend', { 'aria-label': 'Légende' }, Object.entries(STATUS).map(([k, v]) => h('li', { class: k }, h('i'), `${v.emoji} ${v.label}`))),
     scroller,
     h('details.graph-list',

@@ -70,6 +70,17 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 
 **Ajouter un chapitre** : créer un fichier dans `content/college/` ou `content/lycee/` avec `grade`, `track` (`tronc-commun` / `specialite`) et `prerequisites`, l'importer dans `content/index.js`, puis `npm run sw` et `npm test`.
 
+## 🎨 Icônes 3D et charte graphique
+
+- **36 icônes 3D** (livre, crayon, équerre et compas, microscope, globe, fiole, ADN, trophées…) détourées sur fond transparent : `public/img/icons3d/*.webp` (192 px, environ 320 Ko au total, disponibles hors ligne).
+- `public/js/ui/icons3d.js` : catalogue, correspondance **emoji → icône** (matières, chapitres, accueil, jeux, succès, barre d'onglets, carte des notions) et `ico()` qui affiche l'icône 3D, avec retour automatique à l'emoji si l'image ne charge pas.
+- **Charte personnalisable** (Parents → *Charte graphique : icônes*) :
+  - *3D sur pastille* : la pastille prend la couleur de la matière ou du thème (boutique, mode foot, mode sombre) ;
+  - *3D seule* ;
+  - *Emojis*.
+- **Modules IA** : choix de l'icône à la création (ou *Auto* selon la matière), modifiable ensuite depuis la page du module.
+- Pour ajouter une icône : déposer `ma-cle.webp` dans `img/icons3d/`, l'ajouter à `ICONS` (et si besoin à `BY_EMOJI`), puis lancer `npm run sw`.
+
 ## 🛡️ Architecture v2 : sécurité, résilience, synchronisation
 
 | Domaine | Ce qui est en place | Fichiers |

@@ -1,10 +1,11 @@
 // Application : routeur (#/...), en-tête, et toutes les vues.
 import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
+import { ico, chapterIco, iconPicker, iconGallery, applyIconStyle, ICON_STYLES, iconStyle, iconKey, SUBJECT_ICON } from './ui/icons3d.js';
 import { runSeries } from './ui/player.js';
 import {
   getState, onChange, setProfile, setSetting, notion, record, currentStreak, reviewItems, addCustomChapter, dueChapterIds, weekMission,
   dueReviewItems, dailyChallenge, recordDailyChallenge, DAILY_CHALLENGE, wasRecovered, storageHealth, recordListen, streakInfo, setGrade,
-  removeCustomChapter, checkBadges, exportData, importData, resetAll, poolCount, poolGet,
+  removeCustomChapter, setCustomChapterIcon, checkBadges, exportData, importData, resetAll, poolCount, poolGet,
 } from './core/state.js';
 import { masteryLabel, DAILY_GOAL, levelFromMastery } from './core/gamification.js';
 import {
@@ -51,7 +52,7 @@ function renderHeader() {
 function navLink(href, icon, label, badge, also = []) {
   const hash = location.hash || '#/';
   const active = hash === href || (href !== '#/' && [href, ...also].some((p) => hash.startsWith(p)));
-  return h('a', { href, class: active ? 'active' : '', 'aria-current': active ? 'page' : null }, h('span.ico', icon), h('span.lbl', label), badge ? h('span.pill', String(badge)) : null);
+  return h('a', { href, class: active ? 'active' : '', 'aria-current': active ? 'page' : null }, ico(icon, 'tab'), h('span.lbl', label), badge ? h('span.pill', String(badge)) : null);
 }
 
 // --- Barre d'onglets (en bas, comme une appli) : 5 destinations claires, avec leur nom ---------
@@ -80,7 +81,7 @@ function masteryBar(chapterId) {
 function chapterCard(ch) {
   const n = notion(ch.id);
   return h('a.chapter', { href: `#/chapitre/${ch.id}`, style: { '--c': ch.color || '#7c5cff' } },
-    h('span.emoji', ch.emoji || '📘'),
+    chapterIco(ch),
     h('div',
       h('h3', ch.title),
       h('p.muted', n.attempts ? `${n.correct} / ${n.attempts} réussis` : 'Pas encore commencé'),
@@ -122,7 +123,7 @@ function viewOnboarding() {
   };
   input.addEventListener('keydown', (e) => e.key === 'Enter' && go());
   mount(app, h('section.card.onboarding',
-    h('div.hero-emoji', '🚀'),
+    ico('🚀', 'hero'),
     h('h1', 'Bienvenue dans CAP Études !'),
     h('p', 'Ici, tu apprends les matières du collège et du lycée en jouant : des leçons courtes, des exercices variés, des points, des badges… et le droit de se tromper ! Chaque erreur t’aide à progresser.'),
     h('label', 'Comment t’appelles-tu ?'), input,
@@ -159,7 +160,7 @@ function subjectTile(t) {
   const g = getState().profile.grade;
   const atGrade = t.id === 'perso' ? 0 : allChapters().filter((c) => c.subject === t.id && (c.grade || '6e') === g).length;
   return h('a.subject-tile', { href: `#/matiere/${t.id}`, style: { '--c': t.color } },
-    h('span.emoji', t.emoji),
+    ico(t.emoji),
     h('strong', t.name),
     t.id !== 'perso' && !atGrade ? h('span.tag.soft.tile-tag', 'Révisions') : null,
     h('div.mbar', h('i', { style: { width: st.mastery + '%' } })),
@@ -168,7 +169,7 @@ function subjectTile(t) {
 
 /** Ligne de la liste « À faire » de l'accueil. */
 function todoRow(href, emoji, title, sub, extra) {
-  return h('a.todo-row', { href }, h('span.emoji', emoji), h('div', h('strong', title), sub ? h('small.muted', sub) : null, extra || null), h('span.chev', '›'));
+  return h('a.todo-row', { href }, ico(emoji), h('div', h('strong', title), sub ? h('small.muted', sub) : null, extra || null), h('span.chev', '›'));
 }
 
 function viewHome() {
@@ -212,7 +213,7 @@ function viewHome() {
       h('span.btn.primary.big', 'C’est parti !')) : null,
     questsCard(),
     todo.length ? h('section.todo', h('h2', '✅ À faire'), h('div.todo-list', todo)) : null,
-    h('section.todo', h('h2', '🏆 Ma ligue'), h('div.todo-list', leagueCard(), h('a.todo-row', { href: '#/graphe' }, h('span.emoji', '🗺️'), h('div', h('strong', 'Carte des notions'), h('small.muted', 'Ton chemin de la 6e à la Terminale')), h('span.chev', '›')))),
+    h('section.todo', h('h2', '🏆 Ma ligue'), h('div.todo-list', leagueCard(), h('a.todo-row', { href: '#/graphe' }, ico('🗺️'), h('div', h('strong', 'Carte des notions'), h('small.muted', 'Ton chemin de la 6e à la Terminale')), h('span.chev', '›')))),
     h('section.home-subjects',
       h('div.section-head', h('h2', '📚 Mes matières'), h('a.small', { href: '#/matieres' }, 'Tout voir ›')),
       h('div.subject-grid', sortedTiles(tabs).map(subjectTile))),
@@ -233,7 +234,7 @@ function viewSubjects() {
   mount(app,
     h('h1.page-title', '📚 Matières'),
     h('section.card', h('h2', '🎒 Ma classe'), gradePicker(() => viewSubjects())),
-    h('a.card.todo-row.graph-link', { href: '#/graphe' }, h('span.emoji', '🗺️'), h('div', h('strong', 'Carte des notions'), h('small.muted', 'Les prérequis entre chapitres, de la 6e à la Terminale')), h('span.chev', '›')),
+    h('a.card.todo-row.graph-link', { href: '#/graphe' }, ico('🗺️'), h('div', h('strong', 'Carte des notions'), h('small.muted', 'Les prérequis entre chapitres, de la 6e à la Terminale')), h('span.chev', '›')),
     h('div.subject-grid', sortedTiles(homeTabs()).map(subjectTile)),
     h('h2.page-sub', '🛠️ Ateliers'),
     h('div.todo-list',
@@ -262,7 +263,7 @@ function viewSubject(id) {
   mount(app,
     h('a.back', { href: '#/matieres' }, '← Matières'),
     h('section.subject-head', { style: { '--c': t.color } },
-      h('span.emoji', t.emoji),
+      ico(t.emoji),
       h('div',
         h('h1', t.name),
         st ? h('p.muted', `${st.started} / ${st.count} chapitres commencés · maîtrise ${st.mastery} %`) : null,
@@ -283,7 +284,7 @@ function chapterRow(ch) {
   const n = notion(ch.id);
   const label = masteryLabel(n.mastery, n.attempts);
   return h('a.chapter-row', { href: `#/chapitre/${ch.id}`, style: { '--c': ch.color || '#7c5cff' } },
-    h('span.emoji', ch.emoji || '📘'),
+    chapterIco(ch),
     h('div', h('strong', ch.title), ch.track === 'specialite' ? h('small.spe', 'Spécialité') : null, h('div.mbar.thin', h('i', { style: { width: n.mastery + '%' } }))),
     h('span.tag', { class: n.attempts ? (n.mastery >= 70 ? 'ok' : 'soft') : 'new' }, label));
 }
@@ -297,7 +298,7 @@ function installCard() {
   try { dismissed = localStorage.getItem('app6e.install-dismissed') === '1'; } catch { /* ignore */ }
   if (!ios || standalone || dismissed) return null;
   const card = h('section.card.install-card',
-    h('span.emoji', '📲'),
+    ico('📲'),
     h('div',
       h('strong', 'Installe CAP Études sur ton écran d’accueil'),
       h('p.small', 'Dans Safari, touche ', h('span.share', '⬆︎ Partager'), ' puis « Sur l’écran d’accueil ». L’appli s’ouvrira en plein écran et marchera même sans internet.')),
@@ -334,7 +335,7 @@ function viewChapter(id) {
     h('a.back', { href: `#/matiere/${homeTabs().some((t) => t.id === ch.subject) ? ch.subject : 'perso'}` }, '← ' + (homeTabs().find((t) => t.id === ch.subject)?.name || 'Matières')),
     h('section.card.lesson', { style: { '--c': ch.color || '#7c5cff' } },
       h('header.lesson-head',
-        h('span.emoji.big', ch.emoji || '📘'),
+        chapterIco(ch, 'big'),
         h('div', h('small', ch.domain + (ch.subjectName && ch.subjectName !== 'Français' ? ` · ${ch.subjectName}` : '')), h('h1', ch.title), masteryBar(ch.id))),
       h('div.quick-start',
         h('button.btn.primary', { type: 'button', onclick: () => go(`#/jouer/${ch.id}`) }, '▶️ M’entraîner'),
@@ -361,6 +362,8 @@ function viewChapter(id) {
         rev ? h('button.btn.secondary', { type: 'button', onclick: () => go(`#/jouer/${ch.id}?src=review`) }, `🔁 Revoir mes erreurs (${rev})`) : null,
         h('span.levels', [1, 2, 3].map((lv) => h('button.btn.ghost.small', { type: 'button', title: `Forcer le niveau ${LEVEL_NAMES[lv]}`, onclick: () => go(`#/jouer/${ch.id}?niveau=${lv}`) }, '★'.repeat(lv))))),
       aiZone,
+      ch.custom ? h('details.icon-change', h('summary', '🎨 Changer l’icône du module'),
+        iconPicker(ch.icon || null, (k) => { setCustomChapterIcon(ch.id, k || iconKey(ch.emoji) || SUBJECT_ICON[ch.subjectName] || null); route(); })) : null,
       ch.custom ? h('button.btn.ghost.small.danger', { type: 'button', onclick: () => { if (confirm('Supprimer ce module ?')) { removeCustomChapter(ch.id); go('#/'); } } }, '🗑️ Supprimer ce module') : null),
   );
 }
@@ -488,7 +491,7 @@ async function viewPlay(id, params) {
 function viewReview() {
   const items = reviewItems();
   if (!items.length) {
-    mount(app, h('section.card.empty', h('div.hero-emoji', '🌈'), h('h1', 'Rien à revoir !'),
+    mount(app, h('section.card.empty', ico('🌈', 'hero'), h('h1', 'Rien à revoir !'),
       h('p', 'Toutes tes erreurs ont été corrigées. Lance une nouvelle série pour continuer à progresser.'),
       h('a.btn.primary', { href: '#/' }, 'Retour à l’accueil')));
     return;
@@ -522,10 +525,10 @@ function viewBadges() {
       h('h2', `🏆 ${isFoot() ? 'Trophées' : 'Badges'} (${s.badges.length} / ${BV.length})`),
       h('div.badges', BV.map((b) => {
         const got = s.badges.includes(b.id);
-        return h('div.badge', { class: got ? 'unlocked' : 'locked' }, h('span.emoji', got ? b.emoji : '🔒'), h('strong', b.name), h('small', b.desc));
+        return h('div.badge', { class: got ? 'unlocked' : 'locked' }, ico(got ? b.emoji : '🔒'), h('strong', b.name), h('small', b.desc));
       }))),
-    h('a.card.todo-row.progress-link', { href: '#/boutique' }, h('span.emoji', '🛍️'), h('div', h('strong', 'La boutique'), h('small.muted', `Personnalise ton avatar · 🪙 ${s.coins} pièces`)), h('span.chev', '›')),
-    h('a.card.todo-row.progress-link', { href: '#/progression' }, h('span.emoji', '📈'), h('div', h('strong', 'Ma progression'), h('small.muted', 'Activité, maîtrise par matière, erreurs fréquentes, défi du jour')), h('span.chev', '›')),
+    h('a.card.todo-row.progress-link', { href: '#/boutique' }, ico('🛍️'), h('div', h('strong', 'La boutique'), h('small.muted', `Personnalise ton avatar · 🪙 ${s.coins} pièces`)), h('span.chev', '›')),
+    h('a.card.todo-row.progress-link', { href: '#/progression' }, ico('📈'), h('div', h('strong', 'Ma progression'), h('small.muted', 'Activité, maîtrise par matière, erreurs fréquentes, défi du jour')), h('span.chev', '›')),
     diplomasSection(),
     lockerSection(() => { renderHeader(); viewBadges(); }),
   );
@@ -537,6 +540,8 @@ function viewAtelier() {
   const request = h('textarea.text', { rows: 3, maxlength: 300, placeholder: 'Exemples : « les homophones c’est / s’est / ses / ces », « le complément du nom », « les fractions », « le passé composé »…' });
   const level = h('select.text', [1, 2, 3].map((l) => h('option', { value: l, selected: l === 2 }, LEVEL_NAMES[l])));
   const status = h('div');
+  let pickedIcon = null; // null = automatique : icône de l'emoji proposé par l'IA, sinon celle de la matière
+  const picker = iconPicker(null, (k) => { pickedIcon = k; });
   const btn = h('button.btn.ai.big', { type: 'button', onclick: create }, '✨ Créer mon module');
   const suggestions = [...(isFoot() ? ['les fractions avec le football', 'le passé composé en racontant un match', 'les records du sport et les grands nombres'] : []), 'les homophones c’est / s’est / sait', 'le complément du nom', 'les types de phrases', 'le passé composé', 'les mots invariables', 'la fable et sa morale'];
 
@@ -547,6 +552,7 @@ function viewAtelier() {
     mount(status, box);
     try {
       const ch = await aiModule({ subject: subject.value, request: request.value.trim(), level: Number(level.value) });
+      ch.icon = pickedIcon || iconKey(ch.emoji) || SUBJECT_ICON[subject.value] || undefined;
       addCustomChapter(ch);
       const badges = checkBadges();
       if (badges.length) { confetti(); toast(`Nouveau badge : ${badges[0].emoji} ${badges[0].name}`, 'ok'); }
@@ -562,13 +568,14 @@ function viewAtelier() {
 
   mount(app, h('section.card.atelier',
     h('h1', '✨ Atelier IA'),
-    h('a.card.atelier-cta.inline', { href: '#/redaction' }, h('span.emoji', isFoot() ? '🎙️' : '✍️'), h('div', h('strong', isFoot() ? 'Atelier du commentateur' : 'Atelier d’écriture'), h('p.muted', 'Écris un court texte et reçois un retour bienveillant.'))),
+    h('a.card.atelier-cta.inline', { href: '#/redaction' }, ico(isFoot() ? '🎙️' : '✍️'), h('div', h('strong', isFoot() ? 'Atelier du commentateur' : 'Atelier d’écriture'), h('p.muted', 'Écris un court texte et reçois un retour bienveillant.'))),
     h('p', 'Demande un module sur mesure : l’IA écrit une fiche de leçon et des exercices adaptés à la 6e. Le module est enregistré et tu peux en redemander à l’infini.'),
     h('div.ai-status'),
     h('label', 'Matière'), subject,
     h('label', 'Qu’aimerais-tu apprendre ou revoir ?'), request,
     h('div.suggestions', suggestions.map((t) => h('button.chip', { type: 'button', onclick: () => { request.value = t; subject.value = /fraction|nombres/.test(t) ? 'Mathématiques' : 'Français'; } }, t))),
     h('label', 'Difficulté'), level,
+    h('details.icon-choose', h('summary', '🎨 Choisir l’icône du module (facultatif)'), picker),
     h('div.actions', btn),
     status),
   s.customChapters.length ? h('section.card', h('h2', 'Mes modules'), h('div.grid', s.customChapters.map(chapterCard))) : null);
@@ -643,8 +650,22 @@ function viewParent() {
         h('button.btn.secondary', { type: 'button', onclick: () => fileInput.click() }, '📂 Importer'), fileInput,
         h('button.btn.ghost.danger', { type: 'button', onclick: () => { if (confirm('Effacer toute la progression ? Cette action est définitive.')) { resetAll(); go('#/', true); } } }, '🗑️ Tout réinitialiser')),
       pinSettings()),
+    iconSettings(),
     healthSection(),
   );
+}
+
+/** 🎨 Charte graphique : style des icônes 3D (la couleur des pastilles suit le thème choisi dans la boutique). */
+function iconSettings() {
+  const cur = iconStyle();
+  return h('section.card.icon-settings',
+    h('h2', '🎨 Charte graphique : icônes'),
+    h('p.small.muted', 'Les icônes 3D illustrent les matières, les chapitres, les jeux et les récompenses. La couleur des pastilles suit le thème (boutique ou mode foot).'),
+    h('div.icon-style-choices', { role: 'radiogroup', 'aria-label': 'Style des icônes' }, ICON_STYLES.map(([id, label]) => h('label.icon-style', { 'data-style': id },
+      h('input', { type: 'radio', name: 'icon-style', value: id, checked: cur === id, onchange: () => { setSetting('iconStyle', id); applyIconStyle(); renderTabbar(); route(); toast('Style des icônes enregistré ✅', 'ok'); } }),
+      h('span.preview', ['equerre-compas', 'microscope', 'globe'].map((k) => (id === 'emoji' ? h('span.emoji', { 'aria-hidden': 'true' }, ['📐', '🔬', '🌍'][['equerre-compas', 'microscope', 'globe'].indexOf(k)]) : h('span.emoji.i3d', { 'aria-hidden': 'true' }, h('img', { src: `img/icons3d/${k}.webp`, alt: '', width: 48, height: 48 }))))),
+      h('span', label)))),
+    h('details', h('summary', 'Voir toutes les icônes disponibles'), iconGallery()));
 }
 
 /** 🩺 État de l'application : stockage, copie de secours, journal des erreurs d'interface. */
@@ -731,6 +752,7 @@ function focusPage() {
 }
 function routeUnsafe() {
   applyTheme();
+  applyIconStyle();
   applySkin();
   renderHeader();
   renderTabbar();

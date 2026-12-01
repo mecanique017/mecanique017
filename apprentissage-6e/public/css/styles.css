@@ -886,3 +886,54 @@ body:not(.has-tabbar) .speech-bar { bottom: calc(16px + env(safe-area-inset-bott
 .graph-list summary { cursor: pointer; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .gnode rect { transition: none; } }
 .logo-img { width: 32px; height: 32px; border-radius: 8px; display: block; }
+
+/* ─── Icônes 3D (img/icons3d) ─────────────────────────────────────────────
+   Style choisi dans Parents → Charte graphique : <html data-icons="pastille|3d|emoji">.
+   La pastille prend la couleur de la matière (--c) ou du thème (--primary) : boutique, mode foot, sombre. */
+.i3d { display: inline-grid; place-items: center; flex: none; line-height: 1; }
+.i3d img { width: 1.25em; height: 1.25em; object-fit: contain; display: block; filter: drop-shadow(0 .05em .07em rgb(0 0 0 / .22)); user-select: none; -webkit-user-drag: none; }
+:root[data-icons="pastille"] .i3d:not(.ico) {
+  padding: .1em; border-radius: .36em;
+  background: radial-gradient(circle at 30% 22%, color-mix(in srgb, var(--c, var(--primary)) 6%, var(--surface)), color-mix(in srgb, var(--c, var(--primary)) 20%, var(--surface)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, var(--primary)) 24%, transparent), 0 2px 6px color-mix(in srgb, var(--c, var(--primary)) 14%, transparent);
+}
+:root[data-icons="pastille"] .i3d:not(.ico) img { width: 1.12em; height: 1.12em; }
+.todo-row .emoji.i3d { width: auto; }
+.hero-emoji.i3d { margin-inline: auto; }
+.hero-emoji.i3d img { width: 1.5em; height: 1.5em; }
+.tabbar a .ico.i3d img { width: 1.25em; height: 1.25em; filter: grayscale(.5) drop-shadow(0 1px 1px rgb(0 0 0 / .2)); opacity: .8; transition: filter .15s, opacity .15s; }
+.tabbar a.active .ico.i3d img { filter: none; opacity: 1; }
+.badge.locked .i3d img { filter: grayscale(1); }
+.gnode .gicon { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-emoji.i3d img { animation: i3d-float 3.2s ease-in-out infinite; }
+  a:hover > .i3d img, a:focus-visible > .i3d img { transform: translateY(-2px) scale(1.06); transition: transform .15s; }
+}
+@keyframes i3d-float { 50% { transform: translateY(-6px); } }
+
+/* Choix du style (Parents) */
+.icon-style-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
+.icon-style { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 2px solid var(--border); border-radius: 14px; cursor: pointer; font-weight: 700; }
+.icon-style:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
+.icon-style:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+.icon-style input { position: absolute; opacity: 0; }
+.icon-style .preview { display: flex; gap: 8px; font-size: 1.6rem; }
+.icon-style[data-style="3d"] .i3d { padding: 0 !important; background: none !important; box-shadow: none !important; }
+.icon-style[data-style="pastille"] .i3d { padding: .1em; border-radius: .36em; background: color-mix(in srgb, var(--primary) 16%, var(--surface)); }
+
+/* Galerie et sélecteur d'icônes (modules) */
+.icon-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-top: 10px; }
+.icon-gallery figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.icon-gallery .emoji { font-size: 2.4rem; }
+.icon-gallery figcaption { font-size: .75rem; color: var(--muted); }
+.icon-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; margin-top: 8px; max-height: 260px; overflow-y: auto; padding: 4px; }
+.icon-opt { display: grid; place-items: center; aspect-ratio: 1; border: 2px solid var(--border); border-radius: 12px; cursor: pointer; background: var(--surface); }
+.icon-opt img { width: 44px; height: 44px; object-fit: contain; }
+.icon-opt input { position: absolute; opacity: 0; }
+.icon-opt:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--surface)); }
+.icon-opt:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 1px; }
+.icon-auto { font-weight: 900; font-size: .8rem; color: var(--primary); }
+details.icon-choose, details.icon-change { margin: 12px 0; }
+details.icon-choose summary, details.icon-change summary { cursor: pointer; font-weight: 800; }
+.subject-tile .i3d, .chapter .i3d, .lesson-head .i3d, .badge .i3d { width: fit-content; justify-self: start; align-self: flex-start; }
+.badge .i3d { justify-self: center; align-self: center; margin-inline: auto; }

@@ -1,5 +1,6 @@
 // Lecteur de séries d'exercices : affichage, 2 essais avec indice, retour bienveillant, XP, écran de fin.
 import { h, md, clear, add, mount, confetti, speak, canSpeak } from './dom.js';
+import { ico } from './icons3d.js';
 import { checkAnswer, describeAnswer, TYPE_LABELS } from '../core/exercise.js';
 import { recordAnswer, finishSeries, getState, bumpStat, updateSrs, trackMission, addDiploma } from '../core/state.js';
 import { phrase, endMessage } from '../core/gamification.js';
@@ -476,14 +477,14 @@ export function runSeries(root, opts) {
     const { bonus, events, badges: rawBadges, isRecord, best } = finishSeries({ chapterId: chapter.id, subject: chapter.subject, mode: opts.mode || (exam ? 'brevet' : 'series'), score: timed ? good : firstTry, total: results.length, timed: !!timed, recordKey: timed?.match ? `${chapter.id}:match` : undefined });
     const badges = rawBadges.map(badgeView);
     const banners = () => allEvents.map((e) => e.type === 'level-up' ? h('div.banner.level', `⬆️ ${isFoot() ? 'Promotion dans la division supérieure !' : `Niveau ${e.level} atteint !`}`) : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null);
-    const badgeBox = () => (badges.length ? h('div.new-badges', h('h3', isFoot() ? 'Nouveaux trophées' : 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', h('span.emoji', b.emoji), h('strong', b.name), h('small', b.desc)))) : null);
+    const badgeBox = () => (badges.length ? h('div.new-badges', h('h3', isFoot() ? 'Nouveaux trophées' : 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', ico(b.emoji), h('strong', b.name), h('small', b.desc)))) : null);
     // Défi entre amis : comparaison et bouton de partage.
     const friendBox = () => (opts.friend ? h('div.banner.friend', good > opts.friend.score ? `🏆 Tu as battu ${opts.friend.name} (${opts.friend.score}) !` : good === opts.friend.score ? `🤝 Égalité avec ${opts.friend.name} (${opts.friend.score}) !` : `💪 ${opts.friend.name} a fait ${opts.friend.score}. Encore un essai pour le battre ?`) : null);
     const shareBtn = () => (opts.onShare ? h('button.btn.secondary', { type: 'button', onclick: () => opts.onShare(good) }, '📤 Défier un ami') : null);
     if (exam) {
       if (diploma) confetti();
       mount(stage, h('article.card.end',
-        h('div.hero-emoji', diploma ? '🎓' : '📚'),
+        ico(diploma ? '🎓' : '📚', 'hero'),
         h('h2', diploma ? `Brevet obtenu, mention ${diploma.mention} !` : good >= exam.pass - 2 ? 'Pas encore… mais tu y es presque !' : 'Pas encore… continue à t’entraîner, tu vas y arriver !'),
         h('p.big-score', `${good} / ${exam.total}`),
         h('p', diploma ? 'Ton diplôme est prêt : tu peux l’imprimer ou l’enregistrer en PDF.' : `Il faut ${exam.pass} bonnes réponses sur ${exam.total}. Relis la leçon, entraîne-toi et retente ta chance !`),
@@ -498,7 +499,7 @@ export function runSeries(root, opts) {
     if (penalty) {
       if (good >= 4) confetti();
       mount(stage, h('article.card.end',
-        h('div.hero-emoji', good === penalty.shots ? '🏆' : good >= 3 ? '⚽' : '🧤'),
+        ico(good === penalty.shots ? '🏆' : good >= 3 ? '⚽' : '🧤', 'hero'),
         h('h2', good === penalty.shots ? 'Sans faute ! Quel sang-froid !' : good >= 3 ? 'Belle séance de tirs au but !' : 'Le gardien était en forme… revanche ?'),
         h('div.shots.big', results.map((r) => h('i', { class: r.correct ? 'in' : 'out' }, r.correct ? '⚽' : '✖'))),
         h('p.big-score', `${good} tir${good > 1 ? 's' : ''} au but marqué${good > 1 ? 's' : ''} sur ${penalty.shots}`),
@@ -514,7 +515,7 @@ export function runSeries(root, opts) {
       const win = good > opponent, draw = good === opponent;
       if (win) confetti();
       mount(stage, h('article.card.end',
-        h('div.hero-emoji', win ? '🏆' : draw ? '🤝' : '💪'),
+        ico(win ? '🏆' : draw ? '🤝' : '💪', 'hero'),
         h('h2', win ? 'Victoire !' : draw ? 'Match nul, bien accroché !' : 'Défaite… mais on prépare la revanche !'),
         h('p.final-score', h('span', 'Toi'), h('b', `${good} – ${opponent}`), h('span', 'Adversaire')),
         h('p.muted', 'Chaque bonne réponse est un but pour toi, chaque erreur un but pour l’adversaire.'),
@@ -532,7 +533,7 @@ export function runSeries(root, opts) {
     if (timed) {
       if (isRecord) confetti();
       mount(stage, h('article.card.end',
-        h('div.hero-emoji', isRecord ? '🏆' : '⚡'),
+        ico(isRecord ? '🏆' : '⚡', 'hero'),
         h('h2', isRecord ? 'Nouveau record personnel !' : good ? 'Bien joué !' : 'Le chrono, ça s’apprivoise !'),
         h('p.big-score', `${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} en ${timed.seconds} s`),
         h('p', `Ton record sur ce chapitre : ${best}`),
@@ -561,7 +562,7 @@ export function runSeries(root, opts) {
       ...allEvents.map((e) => e.type === 'level-up'
         ? h('div.banner.level', isFoot() ? '⬆️ Promotion dans la division supérieure !' : `⬆️ Niveau ${e.level} atteint ! Bravo !`)
         : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null),
-      badges.length ? h('div.new-badges', h('h3', 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', h('span.emoji', b.emoji), h('strong', b.name), h('small', b.desc)))) : null,
+      badges.length ? h('div.new-badges', h('h3', 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', ico(b.emoji), h('strong', b.name), h('small', b.desc)))) : null,
       h('div.actions.center',
         h('button.btn.secondary', { type: 'button', onclick: opts.onLesson }, '📘 Revoir la leçon'),
         h('button.btn.primary.big', { type: 'button', onclick: opts.onReplay }, '🔄 Nouvelle série'),

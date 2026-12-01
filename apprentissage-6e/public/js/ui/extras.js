@@ -1,6 +1,7 @@
 // Vues et composants complémentaires : révision du jour, mission de la semaine, vestiaire, défis entre amis,
 // rédaction, brevets et diplômes, rapport parents, code parent, lecture à voix haute des leçons.
 import { h, md, mount, add, clear, toast, confetti, speak, canSpeak } from './dom.js';
+import { ico } from './icons3d.js';
 import {
   getState, setProfile, setSetting, notion, weekMission, dueChapterIds, dueReviewItems, activityLog, addRedaction, checkBadges,
 } from '../core/state.js';
@@ -26,7 +27,7 @@ export function reviewTodayCard() {
   const due = dueChapterIds().map(getChapter).filter(Boolean);
   if (!due.length) return null;
   return h('a.card.today-card', { href: '#/jouer/__jour' },
-    h('span.emoji', '📅'),
+    ico('📅'),
     h('div',
       h('strong', 'Ta révision du jour (≈ 5 min)'),
       h('p.muted', `À revoir pour bien retenir : ${due.slice(0, 3).map((c) => `${c.emoji} ${c.title}`).join(' · ')}${due.length > 3 ? '…' : ''}`)),
@@ -38,7 +39,7 @@ export function missionCard() {
   const m = w.mission;
   const pct = Math.round((w.progress / m.target) * 100);
   return h('section.card.mission-card', { class: w.done ? 'done' : '' },
-    h('span.emoji', w.done ? '✅' : m.emoji),
+    ico(w.done ? '✅' : m.emoji),
     h('div',
       h('small', isFoot() ? '🗓️ Objectif du coach cette semaine' : '🗓️ Mission de la semaine'),
       h('strong', m.text),
@@ -63,7 +64,7 @@ export function lockerSection(onChange) {
   const club = h('input.text', { type: 'text', maxlength: 30, value: s.profile.club || '', placeholder: isFoot() ? 'Le nom de ton club (ex. FC Les Comètes)' : 'Le nom de ton équipe', 'aria-label': isFoot() ? 'Mon club' : 'Mon équipe' });
   return h('section.card.locker',
     h('h2', isFoot() ? '🎽 Vestiaire' : '🎨 Personnalisation'),
-    h('a.card.todo-row', { href: '#/boutique' }, h('span.emoji', '🛍️'), h('div', h('strong', 'La boutique'), h('small.muted', `Avatars, tenues, accessoires, badges, titres et thèmes · tu as 🪙 ${s.coins} pièces`)), h('span.chev', '›')),
+    h('a.card.todo-row', { href: '#/boutique' }, ico('🛍️'), h('div', h('strong', 'La boutique'), h('small.muted', `Avatars, tenues, accessoires, badges, titres et thèmes · tu as 🪙 ${s.coins} pièces`)), h('span.chev', '›')),
     h('h3', isFoot() ? 'Mon club' : 'Mon équipe'),
     h('div.row', club, h('button.btn.secondary', { type: 'button', onclick: () => { setProfile({ club: club.value.trim() }); toast('Enregistré ✅', 'ok'); onChange(); } }, 'Enregistrer')));
 }
@@ -90,7 +91,7 @@ export function viewFriendChallenge(app, params, go) {
   const name = (params.get('n') || 'Un ami').slice(0, 20);
   if (!ch) return mount(app, h('section.card.empty', h('h1', 'Défi introuvable'), h('a.btn.primary', { href: '#/' }, 'Accueil')));
   mount(app, h('section.card.friend-invite',
-    h('div.hero-emoji', mode === 'match' ? '🏟️' : '⚡'),
+    ico(mode === 'match' ? '🏟️' : '⚡', 'hero'),
     h('h1', `${name} te lance un défi !`),
     h('p.big-score', mode === 'match' ? `${score} but${score > 1 ? 's' : ''} en 90 secondes` : `${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} en 60 secondes`),
     h('p', `Chapitre : ${ch.emoji} ${ch.title}`),
@@ -281,7 +282,7 @@ export function viewPinGate(app, onOk) {
     if (code.length >= 4) tryCode(); // déverrouille dès que le code est bon
   };
   mount(app, h('section.card.pin-gate',
-    h('div.hero-emoji', '🔒'), h('h1', 'Espace parents'), msg, dots,
+    ico('🔒', 'hero'), h('h1', 'Espace parents'), msg, dots,
     h('div.pin-pad', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✓'].map((k) => h('button.pin-key', { type: 'button', 'aria-label': k === '⌫' ? 'Effacer' : k === '✓' ? 'Valider' : k, onclick: () => press(k) }, k))),
     h('a.btn.ghost', { href: '#/' }, '← Retour')));
   render();
@@ -446,7 +447,7 @@ export function parentMessagesCard() {
   if (!msgs.length) return null;
   const m = msgs[msgs.length - 1];
   const card = h('section.card.parent-msg',
-    h('span.emoji', '💌'),
+    ico('💌'),
     h('div',
       h('small', `Message de ${m.from || 'tes parents'}${msgs.length > 1 ? ` · ${msgs.length} nouveaux messages` : ''}`),
       h('p.msg-text', m.text),

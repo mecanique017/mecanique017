@@ -657,6 +657,14 @@ export function addCustomChapter(ch) {
   save();
   emit({ type: 'custom' });
 }
+/** Icône 3D choisie pour un module (null = automatique). */
+export function setCustomChapterIcon(id, icon) {
+  const c = state.customChapters.find((x) => x.id === id);
+  if (!c) return;
+  if (icon) c.icon = String(icon).slice(0, 40); else delete c.icon;
+  save();
+  emit({ type: 'custom' });
+}
 export function removeCustomChapter(id) {
   state.customChapters = state.customChapters.filter((c) => c.id !== id);
   delete state.notions[id];
