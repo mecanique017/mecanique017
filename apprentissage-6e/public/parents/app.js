@@ -381,5 +381,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.ser
   renderTopbarAvatar();
   await handleHash();
   render();
+  window.__capBooted?.(); // démarrage réussi (garde-fou ../js/boot.js)
   refresh(true);
 })();

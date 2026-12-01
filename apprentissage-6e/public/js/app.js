@@ -840,3 +840,4 @@ onMessages((msgs) => {
   if (!location.hash || location.hash === '#/') route();
 });
 route();
+window.__capBooted?.(); // démarrage réussi : le garde-fou (js/boot.js) n'interviendra pas
