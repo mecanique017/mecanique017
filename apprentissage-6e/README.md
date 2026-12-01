@@ -81,16 +81,19 @@ Suivre l'enfant **depuis le téléphone du parent**, sans prendre le sien :
 - **Modules IA** : choix de l'icône à la création (ou *Auto* selon la matière), modifiable ensuite depuis la page du module.
 - Pour ajouter une icône : déposer `ma-cle.webp` dans `img/icons3d/`, l'ajouter à `ICONS` (et si besoin à `BY_EMOJI`), puis lancer `npm run sw`.
 
-## 🧑‍🚀 Avatars 3D
+## 🧑‍🚀 Avatars (élève et parent)
 
-- **41 portraits** (192 px, WebP) dans `public/img/avatars/`, disponibles hors ligne, répartis en **6 collections** : Animaux stylés, Héros CAP, Super-héros, Aventuriers, Grands esprits, Emblèmes. Les avatars emoji restent disponibles.
-- `public/js/content/avatars.js` contient le catalogue (module pur). Un avatar est enregistré comme `p:<clé>` (portrait) ou comme emoji. Toute valeur inconnue est remplacée par 🦊.
-- `public/js/ui/avatar-picker.js` contient l'affichage rond (`avatarVisual`) et le sélecteur par collections.
-- **Où choisir son avatar** :
-  - à l'**inscription** ;
-  - dans **Mon profil** (`#/profil`), accessible en touchant l'avatar sur l'accueil ou depuis Succès.
-- **Où il s'affiche** : l'en-tête, les ligues (les joueurs simulés ont aussi des portraits) et l'appli **Parents**.
-- Le cadre autour du portrait prend la couleur de la **tenue** achetée dans la boutique. Les accessoires se placent par-dessus.
+- **Images** : `public/assets/avatars/<catégorie>/<id>.webp` (portraits carrés de 192 px, disponibles hors ligne). Il y a 6 catégories : `animaux`, `super-heros`, `football`, `histoire-sciences`, `concepts`, `pop-culture`.
+- **Index** : `public/js/content/avatars.js`, typé par `Avatar` dans `types.d.ts`. Chaque avatar a `id`, `label`, `category`, `src` et `roles` (`eleve` et/ou `parent`, pour la mise en avant).
+  - Pour **ajouter** un avatar : déposer l'image dans le bon dossier, ajouter une ligne dans `DATA`, puis lancer `npm run sw`.
+  - Pour **remplacer** une image : écraser le fichier en gardant le même nom.
+- **Enregistrement** : `p:<id>` dans le profil. Les emojis historiques restent acceptés. Toute valeur inconnue revient à l'avatar par défaut : renard pour l'élève, hibou pour le parent.
+- **Composant** `public/js/ui/avatar-picker.js` :
+  - `avatarField()` : aperçu de l'avatar et bouton « Changer d'avatar » ;
+  - `openAvatarModal()` : modale `<dialog>` avec l'onglet ⭐ *Suggestions* selon le rôle, *Tous*, les onglets par catégorie et une recherche. L'avatar choisi s'affiche en aperçu, puis on clique sur *Valider* ou *Annuler*. Les images ont une taille fixe et un chargement différé (`loading="lazy"`).
+- **Où choisir** :
+  - à l'**inscription** de l'élève (avatar par défaut déjà attribué) et dans **Mon profil** (`#/profil`) ;
+  - côté **Parents**, à la première connexion, dans ⚙️ Réglages ou en touchant l'avatar de l'en-tête. Ce choix est enregistré sur l'appareil.
 
 ## 🛡️ Architecture v2 : sécurité, résilience, synchronisation
 

@@ -1,67 +1,115 @@
 // @ts-check
-// Avatars 3D de CAP Études (portraits WebP 192 px dans img/avatars/), groupés en collections.
-// Un avatar est enregistré sous forme de texte : un emoji (« 🦊 ») ou un portrait (« p:renard »).
-// Module PUR (aucun DOM) : utilisé par l'appli, les ligues simulées et les tests.
+// Index des avatars de CAP Études : une entrée par image de public/assets/avatars/<catégorie>/<id>.webp.
+// Pour AJOUTER un avatar : déposer l'image (WebP ou PNG carré, ≥ 192 px) dans le dossier de sa catégorie,
+// puis ajouter une ligne dans AVATARS. Pour REMPLACER une image : écraser le fichier (même nom), rien d'autre.
+// Un avatar est enregistré dans le profil sous la forme « p:<id> » (ou un emoji pour les avatars historiques).
+// Module PUR (aucun DOM) : utilisé par l'appli élève, l'appli parents, les ligues simulées et les tests.
 
-/** @typedef {{ key: string, name: string }} Portrait */
-/** @typedef {{ id: string, name: string, emoji: string, items: Portrait[] }} AvatarCollection */
+/** @typedef {import('../types').Avatar} Avatar */
+/** @typedef {import('../types').AvatarCategory} AvatarCategory */
+/** @typedef {import('../types').AccountRole} AccountRole */
 
-/** @type {AvatarCollection[]} */
-export const AVATAR_COLLECTIONS = [
-  { id: 'animaux', name: 'Animaux stylés', emoji: '🦊', items: [
-    { key: 'renard', name: 'Renard' }, { key: 'chat', name: 'Chat bleu' }, { key: 'hibou', name: 'Hibou' },
-    { key: 'panda', name: 'Panda' }, { key: 'loup', name: 'Loup' }, { key: 'ours', name: 'Ours' }] },
-  { id: 'cap', name: 'Héros CAP', emoji: '🎓', items: [
-    { key: 'etudiant', name: 'Étudiant CAP' }, { key: 'cyber', name: 'Cyber-gamer' }, { key: 'chevalier', name: 'Chevalier' },
-    { key: 'eclair', name: 'Super Éclair' }] },
-  { id: 'heros', name: 'Super-héros', emoji: '🦸', items: [
-    { key: 'heroine-etoile', name: 'Héroïne étoile' }, { key: 'armure-rouge', name: 'Armure rouge' }, { key: 'jade-masquee', name: 'Jade masquée' },
-    { key: 'chevalier-noir', name: 'Chevalier noir' }, { key: 'flash-orange', name: 'Flash orange' }, { key: 'inventeur-masque', name: 'Inventeur masqué' }] },
-  { id: 'aventure', name: 'Aventuriers', emoji: '🏹', items: [
-    { key: 'magicienne', name: 'Magicienne' }, { key: 'archer', name: 'Archer' }, { key: 'pilote', name: 'Pilote spatial' },
-    { key: 'elfe', name: 'Elfe' }, { key: 'cyborg', name: 'Cyborg' }, { key: 'mecano', name: 'Mécano' },
-    { key: 'astronaute', name: 'Astronaute' }, { key: 'ninja', name: 'Ninja' }, { key: 'createur', name: 'Créateur tech' }, { key: 'mage-capuche', name: 'Mage à capuche' }] },
-  { id: 'savants', name: 'Grands esprits', emoji: '🔭', items: [
-    { key: 'leonard', name: 'Léonard de Vinci' }, { key: 'einstein', name: 'Albert Einstein' }, { key: 'curie', name: 'Marie Curie' },
-    { key: 'tesla', name: 'Nikola Tesla' }, { key: 'cleopatre', name: 'Cléopâtre' }, { key: 'darwin', name: 'Charles Darwin' }] },
-  { id: 'emblemes', name: 'Emblèmes', emoji: '🔮', items: [
-    { key: 'eau', name: 'Eau' }, { key: 'feu', name: 'Feu' }, { key: 'nature', name: 'Nature' },
-    { key: 'air', name: 'Air' }, { key: 'esprit', name: 'Esprit' }, { key: 'grimoire', name: 'Grimoire' },
-    { key: 'atomes', name: 'Atomes' }, { key: 'cosmos', name: 'Cosmos' }, { key: 'science', name: 'Science' }] },
+const BASE = 'assets/avatars';
+
+/** Catégories, dans l'ordre d'affichage des onglets. */
+/** @type {{ id: AvatarCategory, label: string, emoji: string }[]} */
+export const AVATAR_CATEGORIES = [
+  { id: 'animaux', label: 'Animaux', emoji: '🦊' },
+  { id: 'super-heros', label: 'Super-héros', emoji: '🦸' },
+  { id: 'football', label: 'Football', emoji: '⚽' },
+  { id: 'histoire-sciences', label: 'Histoire & sciences', emoji: '🔭' },
+  { id: 'concepts', label: 'Concepts', emoji: '🔮' },
+  { id: 'pop-culture', label: 'Pop culture', emoji: '🎮' },
 ];
 
-/** Avatars emoji gratuits (historiques). */
+/**
+ * [id, libellé, rôles mis en avant] par catégorie. Sans rôle : proposé à tous, mis en avant pour personne.
+ * @type {Record<AvatarCategory, Array<[string, string, AccountRole[]?]>>}
+ */
+const DATA = {
+  animaux: [
+    ['renard', 'Renard', ['eleve']], ['chat', 'Chat bleu', ['eleve']], ['hibou', 'Hibou', ['eleve', 'parent']],
+    ['panda', 'Panda', ['eleve']], ['loup', 'Loup', ['eleve']], ['ours', 'Ours', ['eleve', 'parent']],
+  ],
+  'super-heros': [
+    ['eclair', 'Super Éclair', ['eleve']], ['heroine-etoile', 'Héroïne étoile', ['eleve']], ['armure-rouge', 'Armure rouge', ['eleve']],
+    ['jade-masquee', 'Jade masquée', ['eleve']], ['chevalier-noir', 'Chevalier noir'], ['flash-orange', 'Flash orange', ['eleve']],
+    ['inventeur-masque', 'Inventeur masqué'],
+  ],
+  football: [
+    ['foot-meneuse', 'Meneuse de jeu', ['eleve']], ['foot-numero10', 'Numéro 10', ['eleve']], ['foot-attaquante', 'Attaquante', ['eleve']],
+    ['foot-milieu', 'Milieu', ['eleve']], ['foot-defenseur', 'Défenseur'], ['foot-capitaine', 'Capitaine'],
+    ['foot-arbitre', 'Arbitre', ['parent']], ['foot-coach', 'Coach', ['parent']],
+  ],
+  'histoire-sciences': [
+    ['einstein', 'Albert Einstein', ['parent']], ['curie', 'Marie Curie', ['parent']], ['leonard', 'Léonard de Vinci', ['parent']],
+    ['tesla', 'Nikola Tesla', ['parent']], ['cleopatre', 'Cléopâtre', ['parent']], ['darwin', 'Charles Darwin', ['parent']],
+  ],
+  concepts: [
+    ['grimoire', 'Grimoire', ['parent']], ['cosmos', 'Cosmos', ['parent']], ['nature', 'Nature', ['parent']],
+    ['eau', 'Eau'], ['feu', 'Feu'], ['air', 'Air'], ['esprit', 'Esprit', ['parent']], ['atomes', 'Atomes'], ['science', 'Science'],
+  ],
+  'pop-culture': [
+    ['etudiant', 'Étudiant CAP', ['eleve']], ['cyber', 'Cyber-gamer', ['eleve']], ['ninja', 'Ninja', ['eleve']],
+    ['astronaute', 'Astronaute', ['eleve', 'parent']], ['magicienne', 'Magicienne'], ['archer', 'Archer'], ['elfe', 'Elfe'],
+    ['chevalier', 'Chevalier'], ['pilote', 'Pilote spatial'], ['cyborg', 'Cyborg'], ['mecano', 'Mécano'],
+    ['createur', 'Créateur tech', ['parent']], ['mage-capuche', 'Mage à capuche'],
+  ],
+};
+
+/** Catalogue complet (ordre : catégories puis ordre d'apparition). */
+/** @type {Avatar[]} */
+export const AVATARS = AVATAR_CATEGORIES.flatMap(({ id: category }) => DATA[category].map(([id, label, roles]) => ({
+  id, label, category, src: `${BASE}/${category}/${id}.webp`, roles: roles || [],
+})));
+
+/** @type {Map<string, Avatar>} */
+const BY_ID = new Map(AVATARS.map((a) => [a.id, a]));
+export const PORTRAIT_KEYS = AVATARS.map((a) => a.id);
+
+/** Avatars emoji historiques (toujours acceptés, proposés dans l'onglet « Emojis » côté élève). */
 export const EMOJI_AVATARS = ['🦊', '🐼', '🦉', '🐯', '🐬', '🦄', '🐢', '🐙', '🦁', '🐧', '🚀', '⚽', '🥅', '🏆', '👟', '🧤', '🦅', '🐺'];
 
-/** @type {Map<string, Portrait & { collection: string }>} */
-const BY_KEY = new Map(AVATAR_COLLECTIONS.flatMap((c) => c.items.map((p) => [p.key, { ...p, collection: c.id }])));
-export const PORTRAIT_KEYS = [...BY_KEY.keys()];
+/** Avatar attribué automatiquement si aucun choix n'est fait. */
+/** @type {Record<AccountRole, string>} */
+export const DEFAULT_AVATARS = { eleve: 'p:renard', parent: 'p:hibou' };
+export const DEFAULT_AVATAR = DEFAULT_AVATARS.eleve;
 
-/** Avatar par défaut à l'inscription. */
-export const DEFAULT_AVATAR = 'p:renard';
+/** Avatar du catalogue désigné par « p:<id> », ou null. @param {unknown} ref */
+export function avatarById(ref) {
+  const m = typeof ref === 'string' ? /^p:([a-z0-9-]{1,40})$/.exec(ref) : null;
+  return (m && BY_ID.get(m[1])) || null;
+}
+/** @param {unknown} ref */
+export const portraitKey = (ref) => avatarById(ref)?.id ?? null;
+/** @param {unknown} ref */
+export const isPortrait = (ref) => avatarById(ref) !== null;
+/** Chemin de l'image (relatif à public/) d'un id du catalogue. @param {string} id */
+export const portraitUrl = (id) => BY_ID.get(id)?.src || `${BASE}/animaux/renard.webp`;
+/** Nom lisible (lecteurs d'écran, aperçu). @param {unknown} ref */
+export const avatarName = (ref) => avatarById(ref)?.label ?? String(ref || '');
+/** Catégorie d'un avatar ('emoji' pour un emoji). @param {unknown} ref */
+export const avatarCollection = (ref) => avatarById(ref)?.category ?? 'emoji';
 
-/** @param {unknown} id */
-export const portraitKey = (id) => {
-  const m = typeof id === 'string' ? /^p:([a-z0-9-]{1,30})$/.exec(id) : null;
-  return m && BY_KEY.has(m[1]) ? m[1] : null;
-};
-/** @param {unknown} id */
-export const isPortrait = (id) => portraitKey(id) !== null;
-/** @param {string} key */
-export const portraitUrl = (key) => `img/avatars/${key}.webp`;
-/** Nom lisible d'un avatar (pour les lecteurs d'écran). @param {unknown} id */
-export const avatarName = (id) => {
-  const k = portraitKey(id);
-  return k ? /** @type {Portrait} */ (BY_KEY.get(k)).name : String(id || '');
-};
-/** Collection d'un avatar (onglet ouvert par défaut dans le sélecteur). @param {unknown} id */
-export const avatarCollection = (id) => {
-  const k = portraitKey(id);
-  return k ? /** @type {{ collection: string }} */ (BY_KEY.get(k)).collection : 'emoji';
-};
-/** Valeur sûre : portrait connu, ou emoji/texte court ; sinon l'avatar par défaut. @param {unknown} id */
-export const sanitizeAvatar = (id, fallback = '🦊') => {
-  if (isPortrait(id)) return /** @type {string} */ (id);
-  if (typeof id === 'string' && id && !id.startsWith('p:') && [...id].length <= 4) return id;
+/** Avatars mis en avant pour un type de compte (les autres restent accessibles). @param {AccountRole} role */
+export const featuredFor = (role) => AVATARS.filter((a) => a.roles.includes(role));
+
+/** Recherche simple (sans accents ni majuscules) sur le libellé et la catégorie. @param {string} q */
+export function searchAvatars(q) {
+  const norm = (/** @type {string} */ t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const n = norm(q.trim());
+  if (!n) return AVATARS;
+  const cat = (/** @type {AvatarCategory} */ c) => AVATAR_CATEGORIES.find((x) => x.id === c)?.label || c;
+  return AVATARS.filter((a) => norm(`${a.label} ${cat(a.category)} ${a.id}`).includes(n));
+}
+
+/**
+ * Valeur sûre à enregistrer : portrait connu (« p:<id> ») ou emoji court ; sinon `fallback`.
+ * @param {unknown} ref
+ * @param {string} [fallback]
+ */
+export function sanitizeAvatar(ref, fallback = '🦊') {
+  if (isPortrait(ref)) return /** @type {string} */ (ref);
+  if (typeof ref === 'string' && ref && !ref.startsWith('p:') && !/[<>"'&]/.test(ref) && [...ref].length <= 4) return ref;
   return fallback;
-};
+}

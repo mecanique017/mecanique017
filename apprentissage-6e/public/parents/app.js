@@ -5,7 +5,8 @@ import { h, mount, add, toast } from '../js/ui/dom.js';
 import { rpc, cleanCode, prettyCode, linkUrl, isValidCode } from '../js/core/family-api.js';
 import qrcode from '../js/vendor/qrcode.js';
 import { mergeSnapshots } from '../js/core/merge.js';
-import { avatarVisual } from '../js/ui/avatar-picker.js';
+import { avatarVisual, avatarField, openAvatarModal } from '../js/ui/avatar-picker.js';
+import { DEFAULT_AVATARS, sanitizeAvatar, avatarName } from '../js/content/avatars.js';
 
 /** Avatar de l'enfant : portrait 3D (« p:… ») ou emoji. */
 const kidAvatar = (a) => h('span.kid-av', { 'aria-hidden': 'true' }, avatarVisual(a || '🧒', '../'));
@@ -23,6 +24,25 @@ const REFRESH_MS = 60 * 1000;
 const load = () => { try { return { children: [], current: null, from: '', ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { children: [], current: null, from: '' }; } };
 let db = load();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* navigation privée */ } };
+
+// --- Avatar du parent (enregistré sur cet appareil ; avatar par défaut si aucun choix) -------------
+const parentAvatar = () => sanitizeAvatar(db.avatar, DEFAULT_AVATARS.parent);
+function setParentAvatar(ref) {
+  db.avatar = sanitizeAvatar(ref, DEFAULT_AVATARS.parent);
+  persist(); renderTopbarAvatar();
+  toast(`Avatar : ${avatarName(db.avatar)} ✅`, 'ok', 2000);
+}
+/** Avatar du parent dans l'en-tête : un appui ouvre la modale de choix. */
+function renderTopbarAvatar() {
+  const bar = document.querySelector('.topbar');
+  if (!bar) return;
+  bar.querySelector('.parent-av')?.remove();
+  bar.append(h('button.parent-av', {
+    type: 'button', 'aria-label': `Mon avatar de parent : ${avatarName(parentAvatar())}. Changer`, title: 'Changer mon avatar',
+    onclick: async () => { const r = await openAvatarModal({ value: parentAvatar(), role: 'parent', base: '../', title: 'Mon avatar de parent' }); if (r) { setParentAvatar(r); render(); } },
+  }, h('span.avatar-jersey.has-portrait', avatarVisual(parentAvatar(), '../', { size: 96 }))));
+}
+const parentAvatarField = (label) => avatarField({ value: parentAvatar(), role: 'parent', base: '../', label, onChange: setParentAvatar });
 const cacheGet = (code) => { try { return JSON.parse(localStorage.getItem(CACHE + code)); } catch { return null; } };
 const cacheSet = (code, v) => { try { localStorage.setItem(CACHE + code, JSON.stringify(v)); } catch { /* plein */ } };
 const currentChild = () => db.children.find((c) => c.code === db.current) || db.children[0] || null;
@@ -135,6 +155,7 @@ function viewWelcome() {
         h('p', 'Suivez les progrès de votre enfant depuis votre téléphone, sans prendre le sien.'))),
     h('section.card',
       h('h2', '🔐 Se connecter'),
+      h('div.parent-avatar-setup', h('p.small.muted', 'Votre avatar (attribué par défaut, modifiable à tout moment) :'), parentAvatarField('Votre avatar')),
       loginForm(),
       h('p.small.muted', 'Pas encore de compte ? Il se crée une seule fois sur le téléphone de l’enfant : CAP Études → 👪 Parents → 📡 Application parents → « Créer / relier mon compte parent ».')),
     h('section.card',
@@ -307,7 +328,8 @@ function settingsSection(child) {
   qrBox.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true, alt: 'QR code pour l’autre parent' });
   return h('section.card',
     h('h2', '⚙️ Réglages'),
-    h('label', 'Nom affiché'), h('div.row', name, h('button.btn.secondary', { type: 'button', onclick: () => { child.name = name.value.trim() || child.name; child.renamed = true; persist(); render(); } }, 'Enregistrer')),
+    h('label', 'Mon avatar de parent'), parentAvatarField('Avatar actuel'),
+    h('label', 'Nom affiché de l’enfant'), h('div.row', name, h('button.btn.secondary', { type: 'button', onclick: () => { child.name = name.value.trim() || child.name; child.renamed = true; persist(); render(); } }, 'Enregistrer')),
     h('details',
       h('summary', '👫 Ajouter l’autre parent'),
       h('div.share-row', qrBox, h('div',
@@ -325,7 +347,7 @@ function settingsSection(child) {
       h('button.btn.ghost', { type: 'button', onclick: () => {
         if (!confirm('Se déconnecter de cet appareil ? (Rien n’est effacé chez l’enfant.)')) return;
         db.children.forEach((c) => { try { localStorage.removeItem(CACHE + c.code); } catch { /* */ } });
-        db = { children: [], current: null, from: db.from, login: db.login };
+        db = { children: [], current: null, from: db.from, login: db.login, avatar: db.avatar };
         persist(); render();
       } }, '🚪 Se déconnecter')),
     db.login ? h('p.small.muted', `Connecté en tant que ${db.login}`) : null);
@@ -356,6 +378,7 @@ setInterval(() => { if (document.visibilityState === 'visible') refresh(true); }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 (async () => {
+  renderTopbarAvatar();
   await handleHash();
   render();
   refresh(true);
