@@ -51,6 +51,12 @@ Contrôle à l'essai : similarité d'empreinte vocale de 0,93 entre le clone et 
 
 **Débit (29/11/2026, « la voix est lente »)** : la voix réelle de l'utilisateur est à environ 18 caractères par seconde, le clone à environ 13. Le générateur utilise donc `exaggeration=0.6`, `cfg_weight=0.65` (débit plus soutenu), une respiration de 0,16 s entre les phrases, et une accélération finale `atempo` de 1,2 qui garde la hauteur de la voix. Pour ajuster sans toucher au code : `VOIX_TEMPO=1.1` (plus lent) ou `VOIX_TEMPO=1.3` (plus rapide) devant la commande.
 
+## Changement de voix (02/12/2026)
+Le conteneur a été remplacé et la référence du 29/11 a été perdue (elle n'est jamais versionnée).
+Nouvelle référence : la voix du narrateur de la chaîne TikTok de jeux vidéo (GTA VI) que l'utilisateur déclare posséder (« Je suis propriétaire de cette chaîne TikTok. C'est bien ma voix », 02/12/2026).
+Extrait 9,56 s → 36,58 s (27 s), musique de fond retirée par DeepFilterNet3 (sans limite d'atténuation) : plancher de bruit -40,7 → -47,8 dB, puis même chaîne ffmpeg que ci-dessus.
+Pour éviter une nouvelle perte : garder la vidéo source dans le téléphone et la renvoyer si la référence manque.
+
 ## Utilisation
 ```
 /tmp/voixclone/bin/python voix_perso/generer_voix_clone.py tiktok_xxx/montage_xxx.py

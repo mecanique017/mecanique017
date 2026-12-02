@@ -23,7 +23,7 @@ Sources :
 • Nouvelle Énergie revendique 140 000 adhérents (France 3, 22/11/2026)
 • Éric Zemmour : jusqu'à 17 % dans les sondages à l'automne 2021, 7,07 % au 1er tour le 10/04/2022 (ministère de l'Intérieur)
 Extraits : live de La Menace, TF1-LCI via TikTok ; droit de citation. On critique une stratégie et la lecture d'un sondage, pas une personne.
-Voix off générée par IA.
+Voix off générée par IA (voix de l'auteur, avec son accord).
 
 ## Créneau conseillé
 18 h – 21 h 30. Activer le label « Contenu généré par l'IA ».
