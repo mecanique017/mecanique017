@@ -1,6 +1,6 @@
 # Lisnard : la bulle et les sondages
 
-Vidéo TikTok Canal Rouge (durée à confirmer au rendu).
+Vidéo TikTok Canal Rouge (2 min 25).
 Angle demandé : David Lisnard serait une « tromperie », et « les sondages nous mentent ».
 Formulation retenue pour rester juste : la « Lisnardmania » est en partie une fabrication (vidéos IA en masse, assumées par son publicitaire), et les sondages ne votent pas (photo, marge d'erreur, précédent Zemmour). L'accusation de l'influenceur La Menace est présentée comme une accusation, sans preuve publiée.
 Une question (« À qui ça profite ? »). Chiffre « fais le calcul » : avec tous les candidats, Mélenchon 17,5 % devant Lisnard 15 % ; le 22 % de la une est un scénario hypothétique, à 2 points de Mélenchon, dans la marge d'erreur.
