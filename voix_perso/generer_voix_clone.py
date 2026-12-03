@@ -112,7 +112,7 @@ def generer_phrase(txt, graine):
         ecart = abs(np.log(ratio))
         if ecart < ecart_min:
             meilleur, ecart_min = x, ecart
-        if 0.65 <= ratio <= 1.45:                # durée plausible : ni coupée, ni marmonnement
+        if 0.65 <= ratio <= 1.25:                # durée plausible : ni coupée, ni bégaiement en fin de phrase
             break
         print(f"     essai {essai + 1} rejeté (durée x{ratio:.2f}) : « {txt[:40]}… »", flush=True)
     return accelerer(meilleur)

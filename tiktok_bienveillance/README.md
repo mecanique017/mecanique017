@@ -1,6 +1,6 @@
 # Ils ne sont pas bêtes : on leur a désigné le mauvais coupable
 
-Vidéo TikTok Canal Rouge (durée à confirmer au rendu), style néon, voix clonée de l'utilisateur.
+Vidéo TikTok Canal Rouge (1 min 56), style néon, voix clonée de l'utilisateur.
 Demande : une vidéo bienveillante sur les électeurs d'extrême droite, « ignorants et renfermés sur eux ».
 Angle retenu : on ne traite pas ces électeurs d'ignorants. Ce serait contraire à la bienveillance demandée et aux règles de la chaîne (on critique des idées, pas des gens), et ça braque ceux qu'on veut convaincre. Message : ce n'est pas de la bêtise, c'est une colère réelle dirigée vers le mauvais coupable ; on peut changer.
 Source principale : le témoignage d'un ancien colleur d'affiches pour Zemmour devenu électeur de gauche (« ce problème, tu l'imputes aux mauvaises personnes »).
