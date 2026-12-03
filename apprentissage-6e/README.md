@@ -354,3 +354,14 @@ ANTHROPIC_API_KEY=test ANTHROPIC_BASE_URL=http://127.0.0.1:3999 npm start   # ch
 - Notifications push sur le téléphone du parent (fin de séance, diplôme obtenu).
 - Objectifs fixés par le parent (ex. 3 séances par semaine) avec récompense.
 - Rapport hebdomadaire envoyé aux parents par e-mail.
+
+## Objectif du jour : 8/20 minimum par matière
+
+L’objectif du jour est atteint quand l’élève a gagné **60 XP** ET a **au moins 8/20 de moyenne dans chaque matière travaillée** dans la journée (`public/js/core/daily-goal.js`, module pur testé).
+Barème par réponse : juste du 1er coup = 20, juste au 2e essai = 12, fausse = 0 (jusqu’à 6 si partiellement juste).
+Si une matière est sous 8/20, un bandeau ⚠️ (accueil + fin de série) indique **la ou les matières à retravailler** avec leur moyenne du jour ; l’appli parents l’affiche aussi.
+
+## Culture générale, physique-chimie et SVT
+
+- **Culture générale** (`content/culture/`) : 6 chapitres (le monde, la France, arts et lettres, inventions et découvertes, sport, nature et corps humain).
+- **Physique-chimie** et **SVT** couvrent désormais la **6e → Terminale** (`content/pc/`, `content/svt/` pour le collège et les compléments, `content/lycee/` pour le reste) : 12 chapitres chacune.

@@ -1,4 +1,5 @@
 // Application : routeur (#/...), en-tête, et toutes les vues.
+import { dailyGoalWarning, failingText } from './ui/daily-goal-view.js';
 import { registerServiceWorker } from './ui/sw-update.js';
 import { h, md, clear, add, mount, toast, confetti } from './ui/dom.js';
 import { avatarField } from './ui/avatar-picker.js';
@@ -14,6 +15,7 @@ import {
   getState, onChange, setProfile, setSetting, notion, record, currentStreak, reviewItems, addCustomChapter, dueChapterIds, weekMission,
   dueReviewItems, dailyChallenge, recordDailyChallenge, DAILY_CHALLENGE, wasRecovered, storageHealth, recordListen, streakInfo, setGrade,
   removeCustomChapter, setCustomChapterIcon, checkBadges, exportData, importData, resetAll, poolCount, poolGet,
+  dailyStatus,
 } from './core/state.js';
 import { masteryLabel, DAILY_GOAL, levelFromMastery } from './core/gamification.js';
 import {
@@ -45,12 +47,13 @@ function renderHeader() {
   const s = getState();
   const lv = levelView(s.xp);
   const streak = currentStreak();
-  const dailyPct = Math.min(100, Math.round((s.daily.date === todayKey() ? s.daily.xp : 0) / DAILY_GOAL * 100));
+  const ds = dailyStatus();
+  const dailyPct = ds.reached ? 100 : Math.min(ds.failing.length ? 99 : 100, Math.round(ds.xp / DAILY_GOAL * 100));
   mount(header, 
     h('a.brand', { href: '#/', 'aria-label': 'CAP Études, accueil' }, h('img.logo-img', { src: 'icons/favicon-64.png', alt: '', width: 32, height: 32 }), h('span', 'CAP Études')),
     h('div.stats',
       h('span.stat', { title: `Série : ${streak} jour(s) d’affilée` }, streak ? '🔥' : '🌑', h('b', String(streak))),
-      h('span.stat.goal', { title: `Objectif du jour : ${DAILY_GOAL} XP`, style: { '--pct': dailyPct + '%' } }, '🎯', h('b', dailyPct + '%')),
+      h('span.stat.goal', { title: ds.failing.length ? `Objectif du jour : moyenne sous 8/20 en ${failingText(ds)}` : `Objectif du jour : ${DAILY_GOAL} XP et au moins 8/20 dans chaque matière`, style: { '--pct': dailyPct + '%' } }, ds.failing.length ? '⚠️' : '🎯', h('b', dailyPct + '%')),
       h('a.stat.level', { href: '#/succes', title: `${lv.title} – encore ${unit(lv.toNext)} pour le niveau suivant` },
         avatarEl(), h('span.lvl', lv.chip),
         h('span.xpbar', h('i', { style: { width: Math.round(lv.progress * 100) + '%' } })))),
@@ -212,8 +215,8 @@ function viewHome() {
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
   const streak = currentStreak();
-  const dailyXp = s.daily.date === todayKey() ? s.daily.xp : 0;
-  const dailyPct = Math.min(100, Math.round((dailyXp / DAILY_GOAL) * 100));
+  const ds = dailyStatus();
+  const dailyPct = ds.reached ? 100 : Math.min(ds.failing.length ? 99 : 100, Math.round((ds.xp / DAILY_GOAL) * 100));
 
   // « À faire » : seulement ce qui est utile aujourd'hui.
   const due = dueChapterIds().map(getChapter).filter(Boolean);
@@ -237,7 +240,9 @@ function viewHome() {
           h('h1', `${hello} ${s.profile.name} !`),
           equippedTitle() ? h('p.title-chip', equippedTitle()) : null,
           h('p.muted', `${gradeLabel()} · ${lv.label} · ${streak ? `🔥 ${streak} jour${streak > 1 ? 's' : ''}` : 'Allume ta flamme 🔥'} · 🧊 ${streakInfo().freezes} · `, h('a', { href: '#/boutique' }, `🪙 ${s.coins}`)))),
-      h('div.daily', h('span', dailyPct >= 100 ? '🎯 Objectif du jour atteint !' : `🎯 Objectif du jour : ${dailyPct} %`), h('div.mbar', h('i', { style: { width: dailyPct + '%' } })))),
+      h('div.daily', h('span', ds.reached ? '🎯 Objectif du jour atteint !' : `🎯 Objectif du jour : ${dailyPct} %`), h('div.mbar', h('i', { style: { width: dailyPct + '%' } })),
+        h('small.muted', `${DAILY_GOAL} XP et au moins 8/20 de moyenne dans chaque matière travaillée`)),
+      dailyGoalWarning(ds)),
     parentMessagesCard(),
     sug.chapter ? h('a.card.start-card', { href: `#/chapitre/${sug.chapter.id}`, style: { '--c': sug.chapter.color } },
       h('small', `▶️ ${sug.reason}`),

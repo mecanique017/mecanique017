@@ -45,7 +45,8 @@ const BY_EMOJI = {
 /** Icône conseillée par matière (y compris celles des modules IA). */
 export const SUBJECT_ICON = {
   francais: 'cahier-crayon', maths: 'equerre-compas', sciences: 'microscope', 'histoire-geo': 'globe', anglais: 'livre-ouvert',
-  perso: 'dossier-crayon', civisme: 'medaille', 'physique-chimie': 'fiole', svt: 'adn',
+  perso: 'dossier-crayon', civisme: 'medaille', 'physique-chimie': 'fiole', svt: 'adn', culture: 'cerveau',
+  'Culture générale': 'cerveau',
   'Français': 'cahier-crayon', 'Mathématiques': 'calculatrice', 'Sciences': 'microscope', 'Histoire-Géographie': 'globe', 'Sciences et technologie': 'microscope', 'Enseignement moral et civique': 'livre-histoire', 'Anglais': 'livre-ouvert',
   'Physique-chimie': 'fiole', 'SVT': 'adn', 'SES': 'progression', 'Philosophie': 'cerveau', 'Arts plastiques': 'palette', 'Musique': 'cle-de-sol',
 };

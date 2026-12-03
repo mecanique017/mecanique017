@@ -1081,3 +1081,9 @@ dialog.av-modal.fallback { position: fixed; inset: 4vh 12px auto; margin: 0 auto
 .ac-portrait img{width:96px;height:96px;border-radius:50%;object-fit:cover}
 .ac-portrait[aria-pressed="true"]{border-color:#6c47ff;box-shadow:0 0 0 3px rgba(108,71,255,.25)}
 .ac-portrait .small{color:#6c47ff;font-weight:800}
+
+/* Objectif du jour : alerte « moyenne sous 8/20 » */
+.banner.daily-warn{display:block;text-align:left;background:#fff4e5;color:#7a3e00;border:2px solid #ffb347;border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.45}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .banner.daily-warn{background:#3a2a12;color:#ffd9a3;border-color:#b8741a}}
+:root[data-theme="dark"] .banner.daily-warn{background:#3a2a12;color:#ffd9a3;border-color:#b8741a}
+.home-hello .daily small{display:block;margin-top:4px}

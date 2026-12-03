@@ -46,6 +46,7 @@ import l1Suites from './lycee/suites.js';
 import ltLimites from './lycee/limites.js';
 import { META } from './graph-meta.js';
 import { CIVISME_SUBJECT } from './civisme/index.js';
+import { CULTURE_SUBJECT } from './culture/index.js';
 import pcMatiere from './lycee/physique/matiere.js';
 import pcMouvement from './lycee/physique/mouvement.js';
 import pcEnergie from './lycee/physique/energie.js';
@@ -60,6 +61,23 @@ import hGuerre14 from './lycee/histoire/guerre14.js';
 import hGuerre39 from './lycee/histoire/guerre39.js';
 import hGuerreFroide from './lycee/histoire/guerre-froide.js';
 import { addExtraBanks } from './banques-plus/index.js';
+// Physique-chimie et SVT du collège (6e → 3e) et compléments de lycée.
+import pc6Melanges from './pc/melanges.js';
+import pc5Circuits from './pc/circuits.js';
+import pc4Reactions from './pc/atomes-reactions.js';
+import pc4LumiereSon from './pc/lumiere-son.js';
+import pc3Electricite from './pc/electricite.js';
+import pc3Gravitation from './pc/gravitation.js';
+import pc1Ondes from './pc/ondes.js';
+import pcTleAcides from './pc/acides-bases.js';
+import svt6Nutrition from './svt/nutrition.js';
+import svt5Respiration from './svt/respiration.js';
+import svt4Geologie from './svt/geologie.js';
+import svt4Nerveux from './svt/systeme-nerveux.js';
+import svt3Immunite from './svt/immunite.js';
+import svt3Ecosystemes from './svt/ecosystemes.js';
+import svt1Lithosphere from './svt/lithosphere.js';
+import svtTleClimat from './svt/climat.js';
 
 // --- Niveaux scolaires (collège → lycée) -----------------------------------------------
 export const GRADES = [
@@ -119,25 +137,27 @@ export const SUBJECTS = [
     domains: ['Vocabulaire', 'Grammaire'],
     chapters: [aVocab, aNombres, aGrammaire, c5Preterit],
   },
-  // Lycée : physique-chimie et SVT (2nde → Terminale), dans le prolongement des sciences du collège.
+  // Physique-chimie et SVT : de la 6e à la Terminale (la matière « Sciences » garde la 6e « Sciences et technologie »).
   {
     id: 'physique-chimie',
     name: 'Physique-chimie',
     emoji: '⚗️',
     color: '#8e44ad',
-    domains: ['Constitution de la matière', 'Mouvement et interactions', 'Énergie'],
-    chapters: [pcMatiere, pcMouvement, pcEnergie, pcNewton],
+    domains: ['Constitution de la matière', 'Électricité', 'Des signaux pour observer et communiquer', 'Mouvement et interactions', 'Énergie', 'Ondes et signaux', 'Constitution et transformations de la matière'],
+    chapters: [pc6Melanges, pc5Circuits, pc4Reactions, pc4LumiereSon, pc3Electricite, pc3Gravitation, pcMatiere, pcMouvement, pcEnergie, pc1Ondes, pcNewton, pcTleAcides],
   },
   {
     id: 'svt',
     name: 'SVT',
     emoji: '🧬',
     color: '#27ae60',
-    domains: ['Le vivant et son évolution', 'Génétique'],
-    chapters: [svtCellule, svtBiodiversite, svtGenetique, svtMeiose],
+    domains: ['Le vivant et son évolution', 'Le corps humain et la santé', 'La planète Terre', 'Écosystèmes et environnement', 'Génétique', 'La Terre, la vie et l’organisation du vivant', 'Enjeux planétaires contemporains'],
+    chapters: [svt6Nutrition, svt5Respiration, svt4Geologie, svt4Nerveux, svt3Immunite, svt3Ecosystemes, svtCellule, svtBiodiversite, svtGenetique, svt1Lithosphere, svtMeiose, svtTleClimat],
   },
   // Civisme : vivre ensemble, valeurs de la République, respect de la diversité, relations, citoyenneté numérique.
   CIVISME_SUBJECT,
+  // Culture générale : repères sur le monde, la France, les arts, les sciences, le sport et la nature.
+  CULTURE_SUBJECT,
 ];
 
 // Les chapitres de français n'ont pas de subjectName : on le complète.
