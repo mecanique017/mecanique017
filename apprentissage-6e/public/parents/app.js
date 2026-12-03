@@ -9,6 +9,12 @@ import { mergeSnapshots } from '../js/core/merge.js';
 import { avatarVisual, avatarField, openAvatarModal } from '../js/ui/avatar-picker.js';
 import { DEFAULT_AVATARS, sanitizeAvatar, avatarName } from '../js/content/avatars.js';
 
+/** Noms des matières (l'appli parents ne charge pas tout le contenu pédagogique). */
+const SUBJECT_NAMES = {
+  francais: 'Français', maths: 'Maths', sciences: 'Sciences', 'histoire-geo': 'Histoire-Géo', anglais: 'Anglais',
+  'physique-chimie': 'Physique-chimie', svt: 'SVT', civisme: 'Civisme', culture: 'Culture générale', perso: 'Modules perso',
+};
+
 /** Avatar de l'enfant : portrait 3D (« p:… ») ou emoji. */
 const kidAvatar = (a) => h('span.kid-av', { 'aria-hidden': 'true' }, avatarVisual(a || '🧒', '../'));
 
@@ -237,7 +243,8 @@ function viewDashboard(child, data) {
         kpi('Réussite', today.answered ? pct(today.correct, today.answered) + ' %' : '—'),
         kpi('Temps', `${Math.round((today.ms || 0) / 60000)} min`),
         kpi('Série', `🔥 ${s.streak?.current ?? 0} j`, `record ${s.streak?.best ?? 0} j`)),
-      bar(pct(daily.xp, daily.goal), daily.reached ? 'var(--ok)' : '')),
+      bar(pct(daily.xp, daily.goal), daily.reached ? 'var(--ok)' : ''),
+      daily.below8?.length ? h('p.small', `⚠️ Moyenne du jour sous 8/20 en : ${daily.below8.map((b) => `${SUBJECT_NAMES[b.subject] || b.subject} (${String(b.note).replace('.', ',')}/20)`).join(', ')}. L’objectif du jour sera validé quand chaque matière travaillée aura au moins 8/20.`) : null),
     h('section.card',
       h('div.title-row', h('h2', range === 7 ? '📅 Les 7 derniers jours' : '📅 Les 30 derniers jours'),
         h('button.btn.ghost.small-btn', { type: 'button', onclick: () => { range = range === 7 ? 30 : 7; render(); } }, range === 7 ? 'Voir 30 jours' : 'Voir 7 jours')),

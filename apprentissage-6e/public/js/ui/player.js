@@ -3,7 +3,8 @@ import { h, md, clear, add, mount, confetti, speak, canSpeak } from './dom.js';
 import { ico } from './icons3d.js';
 import { frKeyboard } from './keyboard.js';
 import { checkAnswer, describeAnswer, TYPE_LABELS } from '../core/exercise.js';
-import { recordAnswer, finishSeries, getState, bumpStat, updateSrs, trackMission, addDiploma } from '../core/state.js';
+import { recordAnswer, finishSeries, getState, bumpStat, updateSrs, trackMission, addDiploma, dailyStatus } from '../core/state.js';
+import { dailyGoalWarning } from './daily-goal-view.js';
 import { phrase, endMessage } from '../core/gamification.js';
 import { shuffle, makeRng, isNumericAnswer } from '../core/utils.js';
 import { renderFigure } from './figure.js';
@@ -457,7 +458,8 @@ export function runSeries(root, opts) {
     const { bonus, events, badges: rawBadges, isRecord, best, validation } = finishSeries({ chapterId: chapter.id, subject: chapter.subject, mode: opts.mode || (exam ? 'brevet' : 'series'), score: timed ? good : firstTry, total: results.length, timed: !!timed });
     const badges = rawBadges.map(badgeView);
     const validationBanner = validation?.validated ? h('div.banner.goal', validation.firstValidation ? `🏅 Module validé ! +${validation.coins} pièces` : `✅ Module encore validé : +${validation.coins} pièces`) : null;
-    const banners = () => [validationBanner, ...allEvents.map((e) => e.type === 'level-up' ? h('div.banner.level', `⬆️ Niveau ${e.level} atteint !`) : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null)];
+    const dailyWarn = () => dailyGoalWarning(dailyStatus());
+    const banners = () => [validationBanner, dailyWarn(), ...allEvents.map((e) => e.type === 'level-up' ? h('div.banner.level', `⬆️ Niveau ${e.level} atteint !`) : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null)];
     const badgeBox = () => (badges.length ? h('div.new-badges', h('h3', 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', ico(b.emoji), h('strong', b.name), h('small', b.desc)))) : null);
     // Défi entre amis : comparaison et bouton de partage.
     const friendBox = () => (opts.friend ? h('div.banner.friend', good > opts.friend.score ? `🏆 Tu as battu ${opts.friend.name} (${opts.friend.score}) !` : good === opts.friend.score ? `🤝 Égalité avec ${opts.friend.name} (${opts.friend.score}) !` : `💪 ${opts.friend.name} a fait ${opts.friend.score}. Encore un essai pour le battre ?`) : null);
@@ -509,6 +511,7 @@ export function runSeries(root, opts) {
       ...allEvents.map((e) => e.type === 'level-up'
         ? h('div.banner.level', `⬆️ Niveau ${e.level} atteint ! Bravo !`)
         : e.type === 'daily-goal' ? h('div.banner.goal', '🎯 Objectif du jour atteint !') : null),
+      dailyGoalWarning(dailyStatus()),
       badges.length ? h('div.new-badges', h('h3', 'Nouveaux badges'), badges.map((b) => h('div.badge.unlocked', ico(b.emoji), h('strong', b.name), h('small', b.desc)))) : null,
       h('div.actions.center',
         h('button.btn.secondary', { type: 'button', onclick: opts.onLesson }, '📘 Revoir la leçon'),

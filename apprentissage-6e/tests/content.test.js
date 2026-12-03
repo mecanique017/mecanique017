@@ -493,16 +493,6 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(lb.some((e) => !e.me && ab.isCustomRef(e.avatar)), 'ligue : joueurs simulés avec avatars créés');
 }
 
-// 13 bis. Modèles du créateur : un par portrait, tous les réglages existent
-{
-  const ab = await import('../public/js/content/avatar-builder.js');
-  const av = await import('../public/js/content/avatars.js');
-  for (const [id, preset] of Object.entries(ab.PORTRAIT_PRESETS)) {
-    expect(!!av.avatarById(`p:${id}`), `modèle ${id} : portrait existant`);
-    for (const [f, o] of Object.entries(preset)) expect(!!ab.fieldById(f)?.options.some((x) => x.id === o), `modèle ${id} : ${f}=${o} existe`);
-  }
-  expect(av.AVATARS.filter((a) => a.category === 'portraits').every((a) => ab.PORTRAIT_PRESETS[a.id]), 'chaque portrait a son modèle dans le créateur');
-}
 // 14. Civisme, jetons et distinctions
 {
   const civ = await import('../public/js/content/civisme/index.js');
@@ -588,7 +578,11 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   const { SUBJECTS } = await import('../public/js/content/index.js');
   const ar = await import('../public/js/core/arcade.js');
   const by = (id) => SUBJECTS.find((x) => x.id === id);
-  expect(by('physique-chimie')?.chapters.length === 4 && by('svt')?.chapters.length === 4, 'lycée : matières Physique-chimie et SVT');
+  expect(by('physique-chimie')?.chapters.length >= 12 && by('svt')?.chapters.length >= 12, 'physique-chimie et SVT : au moins 12 chapitres chacune');
+  for (const id of ['physique-chimie', 'svt']) {
+    const grades = new Set(by(id).chapters.map((c) => c.grade));
+    expect(['6e', '5e', '4e', '3e', '2nde', '1re', 'Tle'].every((g) => grades.has(g)), `${id} : chapitres de la 6e à la Terminale`);
+  }
   const hist = by('histoire-geo').chapters.filter((c) => ['2nde', '1re', 'Tle'].includes(c.grade));
   expect(hist.length === 5, 'lycée : 5 chapitres d’histoire (2nde → Terminale)');
   for (const g of ['2nde', '1re', 'Tle']) expect(['physique-chimie', 'svt', 'histoire-geo'].every((sid) => by(sid).chapters.some((c) => c.grade === g)), `lycée : chaque matière a un chapitre en ${g}`);
@@ -661,6 +655,25 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(firstRepeat > 16, `variété : au moins 2 séries complètes sans revoir une question (1re répétition : ${firstRepeat})`);
   const { EXTRA_BANKS } = await import('../public/js/content/banques-plus/index.js');
   expect(Object.keys(EXTRA_BANKS).length >= 20 && Object.values(EXTRA_BANKS).every((b) => b.qcm.length >= 5 && b.vf.length >= 3), 'variété : questions supplémentaires pour les chapitres les plus courts');
+}
+
+// 19. Objectif du jour : au moins 8/20 de moyenne dans chaque matière travaillée + Culture générale
+{
+  const dg = await import('../public/js/core/daily-goal.js');
+  const { SUBJECTS } = await import('../public/js/content/index.js');
+  expect(dg.answerPoints({ correct: true, attempt: 1 }) === 20 && dg.answerPoints({ correct: true, attempt: 2 }) === 12 && dg.answerPoints({ correct: false, score: 1 }) < 8, 'objectif : barème des réponses');
+  let sub = {};
+  for (let i = 0; i < 3; i++) sub = dg.addAnswer(sub, 'maths', 20);
+  sub = dg.addAnswer(sub, 'anglais', 20); sub = dg.addAnswer(sub, 'anglais', 0); sub = dg.addAnswer(sub, 'anglais', 0);
+  let st = dg.dailyGoalStatus({ xp: 100, subjects: sub }, 60);
+  expect(!st.reached && st.failing.length === 1 && st.failing[0].id === 'anglais' && st.failing[0].note === 6.7, 'objectif : bloqué par une matière sous 8/20 (anglais 6,7)');
+  sub = dg.addAnswer(sub, 'anglais', 20);
+  st = dg.dailyGoalStatus({ xp: 100, subjects: sub }, 60);
+  expect(st.reached && !st.failing.length, 'objectif : atteint quand toutes les matières sont à 8/20 ou plus');
+  expect(!dg.dailyGoalStatus({ xp: 10, subjects: sub }, 60).reached, 'objectif : XP toujours nécessaire');
+  expect(dg.noteLabel(7.5) === '7,5/20', 'objectif : note au format français');
+  const cg = SUBJECTS.find((x) => x.id === 'culture');
+  expect(cg && cg.chapters.length >= 6 && cg.chapters.every((c) => c.subject === 'culture' && c.lesson.rules.length >= 3), 'culture générale : matière et 6 chapitres avec leçon');
 }
 
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);

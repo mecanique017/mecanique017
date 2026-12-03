@@ -50,7 +50,9 @@ export function mergeSnapshots(devices, fallback = null) {
   const daily = { goal: today.goal || 60, xp: 0, reached: false };
   const day = (latest.sentAt || '').slice(0, 10);
   for (const s of list) if ((s.sentAt || '').slice(0, 10) === day) daily.xp += Number(s.daily?.xp) || 0;
-  daily.reached = daily.xp >= daily.goal;
+  // Moyennes sous 8/20 (dernier appareil utilisé) : l'objectif n'est atteint que si aucune matière n'est sous la barre.
+  daily.below8 = Array.isArray(today.below8) ? today.below8.filter((b) => b && typeof b.subject === 'string').slice(0, 12) : [];
+  daily.reached = daily.xp >= daily.goal && !daily.below8.length;
   const all = (k) => list.flatMap((s) => s[k] || []);
   const byDateDesc = (a, b) => ((b.date || '') > (a.date || '') ? 1 : -1);
 

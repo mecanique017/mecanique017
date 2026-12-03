@@ -5,6 +5,7 @@ import { todayKey, daysBetween, signature, isoWeek, addDays } from './utils.js';
 import { missionOfWeek, MISSION_REWARD, JERSEYS, AVATAR_UNLOCKS } from './missions.js';
 import { applyActivity, displayedStreak, questBoard, advanceQuests, shopItem, canBuy, settleLeague, leaderboard, MAX_FREEZES } from './rewards.js';
 import { XP, DAILY_GOAL, newBadges, levelInfo, BADGES } from './gamification.js';
+import { answerPoints, addAnswer, dailyGoalStatus } from './daily-goal.js';
 import { sanitizeAvatar } from '../content/avatars.js';
 import { COIN_RULES, seriesReward, isSituation } from './wallet.js';
 import { normalizeConfig, encodeConfig, missingItems, isBuilderItem, itemId } from '../content/avatar-builder.js';
@@ -53,7 +54,7 @@ function defaults() {
     quests: null, // quêtes du jour et de la semaine
     league: { tier: 0, week: '' }, // ligue hebdomadaire
     weeklyXp: {}, // semaine ISO -> XP gagnée
-    daily: { date: todayKey(), xp: 0, goalReached: false },
+    daily: { date: todayKey(), xp: 0, goalReached: false, subjects: {} },
     notions: {}, // chapterId -> { attempts, correct, mastery, lastSeen, errors: {notion: n}, srs? }
     review: [], // exercices ratés : { sig, chapterId, exercise, date, box, due, fails }
     badges: [],
@@ -136,7 +137,12 @@ export function normalizeState(raw) {
   s.profile.jersey = str(s.profile.jersey, 20, 'bleu');
   s.xp = Math.round(num(raw.xp, 0, 0, 1e8));
   s.streak = { count: num(raw.streak?.count, 0, 0, 1e5), best: num(raw.streak?.best, 0, 0, 1e5), last: dateKey(raw.streak?.last) };
-  s.daily = { date: dateKey(raw.daily?.date) || todayKey(), xp: num(raw.daily?.xp, 0, 0, 1e6), goalReached: !!raw.daily?.goalReached };
+  s.daily = { date: dateKey(raw.daily?.date) || todayKey(), xp: num(raw.daily?.xp, 0, 0, 1e6), goalReached: !!raw.daily?.goalReached, subjects: {} };
+  if (isObj(raw.daily?.subjects)) {
+    for (const [k, v] of Object.entries(raw.daily.subjects).slice(0, 40)) {
+      if (/^[\w-]{1,40}$/.test(k) && isObj(v)) s.daily.subjects[k] = { pts: num(v.pts, 0, 0, 1e7), n: num(v.n, 0, 0, 1e6) };
+    }
+  }
   s.stats = { ...d.stats };
   if (isObj(raw.stats)) for (const [k, v] of Object.entries(raw.stats)) if (/^[a-zA-Z]{1,30}$/.test(k)) s.stats[k] = num(v, 0, 0, 1e8);
   s.notions = {};
@@ -269,7 +275,7 @@ export function setSetting(k, v) { state.settings[k] = v; save(); }
 
 function rollDaily() {
   const t = todayKey();
-  if (state.daily.date !== t) state.daily = { date: t, xp: 0, goalReached: false };
+  if (state.daily.date !== t) state.daily = { date: t, xp: 0, goalReached: false, subjects: {} };
 }
 
 /** Met à jour la série de jours consécutifs (appelé à chaque activité) ; les gels de série protègent les jours manqués. */
@@ -303,7 +309,9 @@ function addXp(n) {
   rollDaily();
   state.daily.xp += n;
   const events = [];
-  if (!state.daily.goalReached && state.daily.xp >= DAILY_GOAL) {
+  // Objectif du jour : XP suffisante ET au moins 8/20 de moyenne dans chaque matière travaillée aujourd'hui.
+  const st = dailyGoalStatus(state.daily, DAILY_GOAL);
+  if (!state.daily.goalReached && st.reached) {
     state.daily.goalReached = true;
     state.stats.dailyGoals++;
     events.push({ type: 'daily-goal' });
@@ -375,6 +383,9 @@ export function recordAnswer({ chapterId, exercise, attempt, correct, score, com
   if (correct && attempt === 2) state.stats.secondTry++;
   if (exercise.type === 'dictee' && correct && attempt === 1) state.stats.perfectDictees++;
 
+  rollDaily();
+  state.daily.subjects = addAnswer(state.daily.subjects || {}, subject, answerPoints({ correct, attempt, score }));
+
   let xp = correct ? (attempt === 1 ? XP.firstTry : XP.secondTry) : XP.effort;
   if (correct && combo > 0 && combo % 3 === 0) xp += XP.streakBonus;
 
@@ -404,6 +415,8 @@ function logActivity({ answered = 0, correct = 0, ms = 0, xp = 0, subject = '' }
   while (keys.length > 90) delete state.log[keys.shift()];
 }
 export const activityLog = () => state.log;
+/** Objectif du jour en direct : XP + moyenne ≥ 8/20 dans chaque matière travaillée aujourd'hui. */
+export function dailyStatus() { rollDaily(); return dailyGoalStatus(state.daily, DAILY_GOAL); }
 
 // --- Mission de la semaine ----------------------------------------------------------------
 function currentWeek() {

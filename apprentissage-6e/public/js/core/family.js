@@ -7,6 +7,7 @@
 import { getState, onSave, notion, weekMission, dueChapterIds, currentStreak } from './state.js';
 import { allChapters, weaknesses } from './generator.js';
 import { levelInfo, DAILY_GOAL, BADGES } from './gamification.js';
+import { dailyGoalStatus } from './daily-goal.js';
 import { SUBJECTS } from '../content/index.js';
 import { todayKey, addDays } from './utils.js';
 import { rpc, prettyCode, linkUrl } from './family-api.js';
@@ -81,7 +82,7 @@ export function buildSnapshot(state = getState()) {
     xp: state.xp,
     level: { n: lv.level, title: lv.title, progress: Math.round(lv.progress * 100) },
     streak: { current: currentStreak(), best: state.streak.best },
-    daily: state.daily.date === t ? { xp: state.daily.xp, goal: DAILY_GOAL, reached: !!state.daily.goalReached } : { xp: 0, goal: DAILY_GOAL, reached: false },
+    daily: state.daily.date === t ? (() => { const g = dailyGoalStatus(state.daily, DAILY_GOAL); return { xp: state.daily.xp, goal: DAILY_GOAL, reached: g.reached, below8: g.failing.map((f) => ({ subject: f.id, note: f.note })).slice(0, 12) }; })() : { xp: 0, goal: DAILY_GOAL, reached: false },
     stats: state.stats,
     log, lastLogDay: lastLog,
     subjects: SUBJECTS.map((s) => ({ id: s.id, name: s.name, emoji: s.emoji })),
