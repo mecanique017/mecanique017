@@ -10,7 +10,7 @@ Avant toute nouvelle vidéo, lire et appliquer **`prompts_motion/REGLES_CANAL_RO
 
 - **Accroche choc dès la première seconde.**
 - **Durée de 60 à 90 secondes par défaut**, sauf durée demandée.
-- **Fond blanc bleu-blanc-rouge**, avec le logo Canal Rouge en version claire sur toutes les images. Le moteur de référence est `tiktok_reaction/montage_reaction.py`.
+- **Scènes néon** (depuis le 03/12/2026) : fond bleu nuit, titres néon, bonshommes, étiquettes qui s'allument, sous-titres mot à mot (`branding/neon.py`, section 2 point 3 du fichier de règles), logo Canal Rouge sur toutes les images. Le moteur de référence est `tiktok_ukraine/montage_ukraine.py`.
 - **Appel « abonne-toi et partage » au milieu de la vidéo** (vers 40 à 55 %), en plus de l'appel final.
 - **Écriture inspirée de @enmarge.media** : citation exacte en ouverture, « on a fait le calcul » sur la vie courante, tutoiement, « qui paie ? », limite honnête, question finale (détail dans le fichier de règles, section 7).
 - **Voix** : la voix clonée de l'utilisateur (`voix_perso/`, section 10 du fichier de règles), avec en secours edge-tts `fr-FR-RemyMultilingualNeural` à +3 %. Écriture « dossier » à la L'Astérisque (section 9). L'enregistrement de référence ne va jamais dans le dépôt, qui est public.

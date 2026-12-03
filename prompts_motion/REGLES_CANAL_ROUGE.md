@@ -21,10 +21,15 @@ Ces règles viennent de l'audit du compte @kopp3051 du 10/11/2026 (30 vidéos an
 2. **Durée par défaut : 60 à 90 secondes.** Les exceptions :
    - si l'utilisateur demande une durée précise, on la respecte ;
    - pour un gros sujet, proposer une série (partie 1/2/3) plutôt qu'une vidéo de 2 min 30.
-3. **Style visuel par défaut : fond blanc, couleurs bleu-blanc-rouge**, avec le logo Canal Rouge en version claire :
-   - bleu `#0055A4`, rouge `#EF4135`, texte bleu nuit ;
-   - appel du logo : `appliquer_logo(arr, clair=True)` ;
-   - moteur de référence : `tiktok_reaction/montage_reaction.py`.
+3. **Style visuel par défaut depuis le 03/12/2026 : scènes « néon »** (demande de l'utilisateur, d'après une vidéo de référence) :
+   - fond bleu nuit étoilé, titre néon lumineux, bonshommes en bâtons sur une ligne de sol ;
+   - étiquettes, piles de barres et icônes qui s'allument une par une, cercle de protection, compteur néon, cadre d'alerte qui clignote, citation dans un cadre néon ;
+   - sous-titres blancs en bas à gauche qui s'écrivent mot à mot, le mot suivant en gris ;
+   - module : `branding/neon.py` (démo : `python3 branding/neon.py demo.mp4`) ; moteur de référence : `tiktok_ukraine/montage_ukraine.py` (`THEME_NEON = True`) ;
+   - chaque séquence peut définir `neon=dict(...)` (voir l'en-tête de `branding/neon.py`) ; sinon une scène est créée automatiquement à partir de l'étiquette et du gag (compteur, tampon, citation, fiches, appel à l'abonnement) ;
+   - les extraits gardent leur encart, sur fond nuit ; logo en version pour fond sombre : `appliquer_logo(arr, clair=False)` ;
+   - accents bleu-blanc-rouge sur la barre de progression et la bande du bas.
+   Ancien style (fond blanc bleu-blanc-rouge, `appliquer_logo(arr, clair=True)`) : mettre `THEME_NEON = False`.
 4. **Logo Canal Rouge sur toutes les images**, extraits compris. Ne pas l'ajouter après coup sur d'anciennes vidéos, sauf demande.
 5. **Voix** : **la voix clonée de l'utilisateur** (depuis le 15/11/2026, voir `voix_perso/README.md`) via `voix_perso/generer_voix_clone.py`. Si la référence n'est pas disponible dans la session (machine réinitialisée), demander à l'utilisateur de renvoyer son enregistrement, ou utiliser en secours edge-tts `fr-FR-RemyMultilingualNeural`, débit +3 %. Henri et Kokoro sont jugées trop robotiques.
 6. **Sources** : chaque chiffre ou citation a sa source à l'écran.

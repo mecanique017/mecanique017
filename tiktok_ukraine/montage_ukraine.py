@@ -46,6 +46,8 @@ GAP, INTRO_PAD, OUTRO_PAD = 0.50, 0.15, 1.8
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "branding"))
 from canal_rouge import appliquer_logo                      # logo Canal Rouge (anti-vol)
+import neon                                                  # scènes néon (branding/neon.py)
+THEME_NEON = True                                            # fond nuit aussi pour les extraits
 BUILD = os.path.join(HERE, "build")
 OUT_AUDIO = os.path.join(HERE, "voix_off_ukraine.mp3")
 OUT_VIDEO = os.path.join(HERE, "tiktok_ukraine.mp4")
@@ -1180,7 +1182,7 @@ def draw_source(img, text, local):
     f = font(FONT_BOLD, 30)
     d = ImageDraw.Draw(img)
     tw = d.textlength(text, font=f)
-    while tw > W - 230 and f.size > 20:
+    while tw > W - 230 and f.size > 15:
         f = font(FONT_BOLD, f.size - 1)
         tw = d.textlength(text, font=f)
     x1 = W - 40 + (1 - p) * (tw + 300)
@@ -1239,9 +1241,10 @@ def render_extract(ex, t, total):
     ex_label = ex["label"]
     rd = _readers.setdefault(id(ex), ClipReader(ex))
     fr = rd.frame(k)
-    img = Image.new("RGB", (W, H), (250, 251, 255))
+    img = Image.new("RGB", (W, H), (8, 14, 30) if THEME_NEON else (250, 251, 255))
     d = ImageDraw.Draw(img)
     lt = t - ex["t0"]
+    TXT = WHITE if THEME_NEON else NAVY
     z = 1.0 + 0.03 * (lt / max(ex["t1"] - ex["t0"], 0.1))           # zoom lent
     BW, BH = rd.BOX_W, rd.BOX_H
     if fr is not None:
@@ -1268,22 +1271,22 @@ def render_extract(ex, t, total):
                 cur = (cur + " " + m).strip()
         lignes.append(cur)
         for n, li in enumerate(lignes):
-            d.text((W / 2, y0 + BH + 110 + n * 80), li, font=qf, fill=NAVY, anchor="mm",
-                   stroke_width=6, stroke_fill=WHITE)
+            d.text((W / 2, y0 + BH + 110 + n * 80), li, font=qf, fill=TXT, anchor="mm",
+                   stroke_width=6, stroke_fill=(8, 14, 30) if THEME_NEON else WHITE)
     blink = int(t * 2) % 2 == 0
     lab = "▶ EXTRAIT"
     d.rounded_rectangle([60, 150, 60 + d.textlength(lab, font=font(FONT_BLACK, 46)) + 50, 226], radius=14, fill=RED)
     d.text((85, 188), lab, font=font(FONT_BLACK, 46), fill=WHITE, anchor="lm")
     d.ellipse([W - 110, 168, W - 70, 208], fill=RED if blink else (250, 200, 200))
-    d.text((W - 130, 188), "SON D'ORIGINE", font=font(FONT_BOLD, 30), fill=NAVY, anchor="rm")
+    d.text((W - 130, 188), "SON D'ORIGINE", font=font(FONT_BOLD, 30), fill=TXT, anchor="rm")
     lf_ = font(FONT_BOLD, 30)
     while d.textlength(ex_label, font=lf_) > W - 120 and lf_.size > 20:
         lf_ = font(FONT_BOLD, lf_.size - 1)
-    d.text((60, 262), ex_label, font=lf_, fill=BLUE, anchor="lm")
+    d.text((60, 262), ex_label, font=lf_, fill=(120, 175, 255) if THEME_NEON else BLUE, anchor="lm")
     cf = font(FONT_BOLD, 24)
     while d.textlength(EXTRACT_CREDIT, font=cf) > W - 60 and cf.size > 14:
         cf = font(FONT_BOLD, cf.size - 1)
-    d.text((W / 2, H - 92), EXTRACT_CREDIT, font=cf, fill=(60, 70, 100), anchor="mm")
+    d.text((W / 2, H - 92), EXTRACT_CREDIT, font=cf, fill=(150, 165, 200) if THEME_NEON else (60, 70, 100), anchor="mm")
     pw = W * min(t / total, 1)
     d.rectangle([0, 0, W, 12], fill=(220, 225, 235))
     for k_, col_ in enumerate((BLUE, (200, 205, 215), RED)):
@@ -1300,13 +1303,15 @@ def render_extract(ex, t, total):
 def render_frame(t, total):
     ex = extract_at(t)
     arr = render_extract(ex, t, total) if ex else render_frame_narr(t, total)
-    return appliquer_logo(arr, clair=True)                                   # logo sur TOUTES les images
+    return appliquer_logo(arr, clair=not THEME_NEON)                         # logo sur TOUTES les images
 
 
 def render_frame_narr(t, total):
     i, seg = seg_at(t)
     nxt = SEGMENTS[i + 1]["t0"] if i + 1 < len(SEGMENTS) else total
     dur, local = nxt - seg["t0"], t - seg["t0"]
+    if seg.get("neon") or THEME_NEON:
+        return render_neon(seg, local, dur, t, total, i)
     img = background(seg, i, local, dur, t)
 
     # --- texte cinétique : groupe courant, mots qui apparaissent un par un (pop)
@@ -1377,6 +1382,27 @@ def render_frame_narr(t, total):
     if shake > 0.5:
         sx, sy = int(shake * math.sin(t * 93)), int(shake * math.cos(t * 71))
         arr = np.roll(np.roll(arr, sx, axis=1), sy, axis=0)
+    return np.clip(arr, 0, 255).astype(np.uint8)
+
+
+def render_neon(seg, local, dur, t, total, i=0):
+    """Séquence en scène néon (fond nuit, bonshommes, étiquettes, sous-titres mot à mot)."""
+    spec = seg.get("neon") or neon.auto_spec(seg, i)
+    img = neon.scene(spec, local, dur, t, chunks=seg["chunks"]).convert("RGBA")
+    if not seg.get("neon") and (seg.get("gag") or {}).get("kind") == "image":
+        draw_gag(img, seg, local, t)                             # photo fournie : gardée en carte
+    if seg.get("source"):
+        draw_source(img, seg["source"], local)
+    d = ImageDraw.Draw(img)
+    pw = W * min(t / total, 1)                                   # barre de progression tricolore
+    d.rectangle([0, 0, W, 10], fill=(30, 40, 70))
+    for k_, col_ in enumerate((BLUE, (200, 205, 215), RED)):
+        d.rectangle([pw * k_ / 3, 0, pw * (k_ + 1) / 3, 10], fill=col_)
+    for k_, col_ in enumerate((BLUE, WHITE, RED)):
+        d.rectangle([W * k_ / 3, H - 10, W * (k_ + 1) / 3, H], fill=col_)
+    arr = np.asarray(img.convert("RGB")).astype(np.float32)
+    if local < 0.12:                                             # fondu depuis le noir
+        arr *= 0.35 + 0.65 * local / 0.12
     return np.clip(arr, 0, 255).astype(np.uint8)
 
 
