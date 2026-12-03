@@ -1,6 +1,6 @@
 # Ukraine : le vrai calcul
 
-Vidéo TikTok Canal Rouge (2 min 04), voix clonée de l'utilisateur.
+Vidéo TikTok Canal Rouge (1 min 57, style néon), voix clonée de l'utilisateur.
 Angle demandé : la France s'appauvrit, on doit arrêter d'aider l'Ukraine, ce n'est pas notre guerre. La position est présentée comme une opinion (« Pour nous »), avec des faits vérifiés.
 Formulation retenue : « la France est en faillite » est remplacée par des faits vérifiables (récession, 9,8 millions de pauvres).
 Une question (« À qui ça profite ? »). Chiffre « fais le calcul » : Valérie Hayer dit « moins de 2 € par Français et par mois ». L'aide bilatérale (7,9 Md€) donne un peu plus de 2 € par mois ; avec la part française de l'aide européenne (26,2 Md€), on arrive à près de 7 € par mois.

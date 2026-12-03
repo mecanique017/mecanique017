@@ -208,9 +208,9 @@ def scene(spec, lt, dur, t, mots=None, chunks=None):
         if pos == "haut":
             cx, cy = W / 2 + (k - (len(tags) - 1) / 2) * (tw + 90), y_badge + 150
         elif pos == "centre":
-            cx, cy = W / 2, SOL_Y - 470 + k * 92
+            cx, cy = W / 2, SOL_Y - 540 + k * 84
         else:
-            cx, cy = 60 + 30 + max(tw, 260) / 2, SOL_Y - 470 + k * 92
+            cx, cy = 60 + 30 + max(tw, 260) / 2, SOL_Y - 540 + k * 84
         c = col(cname, int(255 * a))
         box = [cx - max(tw, 260) / 2 - 30, cy - 34, cx + max(tw, 260) / 2 + 30, cy + 34]
         _cadre(dl, box, c, width=5)

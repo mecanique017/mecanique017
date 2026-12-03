@@ -41,7 +41,7 @@ from PIL import Image, ImageDraw, ImageFont
 # 0. CONFIGURATION
 # ---------------------------------------------------------------------------
 W, H, FPS, SR = 1080, 1920, 30, 44100
-GAP, INTRO_PAD, OUTRO_PAD = 0.50, 0.15, 1.8
+GAP, INTRO_PAD, OUTRO_PAD = 0.25, 0.10, 1.5
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "branding"))
@@ -78,26 +78,26 @@ BG = {  # (centre, bord) des fonds dégradés
 SEGMENTS = [
     dict(voice="Une eurodéputée macroniste a sorti sa calculette. Écoute bien.",
          sub="Une **eurodéputée macroniste** a sorti **sa calculette** :",
-         tag="LES COMPTES", bg="rouge", mark="2€", gag=None,
+         tag="LES COMPTES", neon=dict(title="2 € PAR MOIS ?", color="orange", people=[dict(x=0.3, label="HAYER", color="bleu"), dict(x=0.72, label="TOI")], icons=("euro", 2, "jaune")), bg="rouge", mark="2€", gag=None,
          source="Public Sénat, « Bonjour chez vous », 30/11/2026",
          extract=dict(file="v1.mp4", src=0.0, end=12.66, label="Valérie Hayer (Renew) : « moins de 2 € par Français et par mois »")),
     dict(voice="On a refait le calcul. Aide directe de la France depuis deux mille vingt-deux : sept virgule neuf milliards, d'après l'institut de Kiel. Divisé par tous les Français, sur cinquante-cinq mois : un peu plus de deux euros par mois. Déjà plus que ce qu'elle dit.",
          sub="On a **refait le calcul**. Aide directe de la France depuis 2022 : **7,9 milliards** (Institut de Kiel). Par Français, sur 55 mois : **un peu plus de 2 € par mois**.",
-         tag="FAIS LE CALCUL", bg="noir", mark="7,9",
+         tag="FAIS LE CALCUL", neon=dict(title="FAIS LE CALCUL", color="orange", badge=("AIDE DIRECTE : 7,9 MD€", "bleu"), number=dict(n=209, div=100, decimals=2, fmt="{} €", color="jaune", label="par Français et par mois"), people=[dict(x=0.5, label="TOI")]), bg="noir", mark="7,9",
          gag=dict(kind="counter", n=209, div=100, decimals=2, fmt="{} €", label="par Français et par mois : 7,9 Md€ ÷ 68,6 M ÷ 55 mois", e="🧮", sfx="buzzer"),
          source="Institut de Kiel (août 2026) · Insee (population)"),
     dict(voice="Et si on ajoute la part française de l'aide européenne, l'institut arrive à vingt-six milliards. Là, c'est près de sept euros par mois. Soit trois fois et demie son estimation.",
          sub="Avec la **part française de l'aide européenne** : **26,2 milliards**. Soit **près de 7 € par mois**. **3,5 fois** son chiffre.",
-         tag="LE VRAI TOTAL", bg="rouge", mark="26",
+         tag="LE VRAI TOTAL", neon=dict(title="LE VRAI TOTAL", color="rouge", badge=("AVEC LA PART EUROPÉENNE : 26,2 MD€", "bleu"), number=dict(n=694, div=100, decimals=2, fmt="{} €", color="rouge", label="par Français et par mois : 3,5 fois plus"), people=[dict(x=0.5, label="TOI")]), bg="rouge", mark="26",
          gag=dict(kind="counter", n=694, div=100, decimals=2, fmt="{} €", label="par Français et par mois avec la part de l'aide européenne (26,2 Md€)", e="💶", sfx="buzzer"),
          source="Institut de Kiel : bilatéral + part européenne de la France"),
     dict(voice="Sa réponse ? Ce sont des prêts.",
          sub="Sa réponse ? **Ce sont des prêts** :",
-         tag="« DES PRÊTS »", bg="noir", mark="?", gag=None,
-         extract=dict(file="v1.mp4", src=66.44, end=78.8, label="« Des prêts qui ont vocation à être remboursés »")),
+         tag="« DES PRÊTS »", neon=dict(title="« CE SONT DES PRÊTS »", color="bleu", people=[dict(x=0.5, label="HAYER", color="bleu", say="Des prêts !")]), bg="noir", mark="?", gag=None,
+         extract=dict(file="v1.mp4", src=66.44, end=74.78, label="« Des prêts qui ont vocation à être remboursés »")),
     dict(voice="Des prêts garantis par le budget européen. Donc par nous. Et un nouveau prêt de quarante-cinq milliards est déjà sur la table, pour deux mille vingt-sept.",
          sub="Des prêts **garantis par le budget européen**. Donc **par nous**. Et un **nouveau prêt de 45 milliards** est sur la table pour 2027.",
-         tag="LA GARANTIE", bg="rouge", mark="45",
+         tag="LA GARANTIE", neon=dict(title="GARANTI PAR NOUS", color="rouge", people=[dict(x=0.13, label="BRUXELLES"), dict(x=0.87, label="TOI", color="bleu")], tags=[("45 MILLIARDS", "rouge"), ("PRÊT 2027", "rouge"), ("GARANTIE UE", "rouge")], stack=(6, "jaune"), alert=("TON AVIS : 0", "rouge")), bg="rouge", mark="45",
          gag=dict(kind="stamp", text="GARANTI PAR NOUS", sfx="boom"),
          source="Commission européenne, 18/11/2026 · franceinfo · Le Monde, 27/11/2026"),
     dict(voice="Avant la suite : abonne-toi, et partage. Parce que ce débat, on ne veut pas qu'on l'ait.",
@@ -105,33 +105,33 @@ SEGMENTS = [
          tag="PARTAGE", bg="noir", mark="↗", gag=dict(kind="cta")),
     dict(voice="Pendant ce temps, chez nous, presque dix millions de pauvres. Un record. Et l'économie est en récession.",
          sub="Pendant ce temps, en France : **9,8 millions de pauvres**. Un **record**. Et l'économie est **en récession**.",
-         tag="ET NOUS ?", bg="rouge", mark="9,8M",
+         tag="ET NOUS ?", neon=dict(title="ET NOUS ?", color="bleu", badge=("EN RÉCESSION", "rouge"), number=dict(n=98, div=10, decimals=1, fmt="{} millions", color="rouge", label="de pauvres en France (Insee, 2024)"), people=[dict(x=0.32, label="TOI"), dict(x=0.68, label="TA VOISINE")]), bg="rouge", mark="9,8M",
          gag=dict(kind="counter", n=98, div=10, decimals=1, fmt="{} millions", label="de personnes sous le seuil de pauvreté (Insee, 2024)", e="🏚️", sfx="buzzer"),
          source="Insee, pauvreté 2024 (15,4 %) · Observatoire des inégalités, 01/12/2026 · Insee, PIB T3 2026"),
     dict(voice="Et elle ajoute ça.",
          sub="Et elle **ajoute** :",
-         tag="« PAS UN CHOIX »", bg="noir", mark="!", gag=None,
+         tag="« PAS UN CHOIX »", neon=dict(title="« PAS UN CHOIX »", color="rose", people=[dict(x=0.5, label="HAYER", color="bleu", say="Pas un choix !")]), bg="noir", mark="!", gag=None,
          extract=dict(file="v1.mp4", src=29.94, end=47.96, label="« Ça ne devrait pas être un choix de chacun des pays »")),
     dict(voice="Pas un choix ? En démocratie, c'est aux Français de choisir. Pour nous, ce n'est pas notre guerre. La priorité, c'est la paix, par la négociation. Et ceux qui ne bouclent plus leurs fins de mois.",
          sub="**Pas un choix ?** En démocratie, c'est **aux Français** de choisir. Pour nous, **ce n'est pas notre guerre**. La priorité : **la paix négociée**. Et ceux qui ne bouclent plus **leurs fins de mois**.",
-         tag="NOTRE POSITION", bg="rouge", mark="☮",
+         tag="NOTRE POSITION", neon=dict(title="PAS NOTRE GUERRE", color="rouge", people=[dict(x=0.8, label="TOI", color="bleu")], tags=[("LA PAIX NÉGOCIÉE", "vert"), ("LES FINS DE MOIS", "vert"), ("LE CHOIX DES FRANÇAIS", "vert")]), bg="rouge", mark="☮",
          gag=dict(kind="stamp", text="LA PAIX D'ABORD", sfx="boom")),
     dict(voice="Alors, à qui ça profite, de nous dire que ça ne coûte presque rien ? À ceux qui ne veulent pas de débat.",
          sub="**À qui ça profite**, de nous dire que ça **ne coûte rien** ? À ceux qui **ne veulent pas de débat**.",
-         tag="À QUI ÇA PROFITE ?", bg="noir", mark="?",
+         tag="À QUI ÇA PROFITE ?", neon=dict(title="À QUI ÇA PROFITE ?", color="rouge", people=[dict(x=0.27, label="EUX"), dict(x=0.75, label="TOI", color="bleu")], circle=0, alert=("PAS DE DÉBAT", "rouge")), bg="noir", mark="?",
          gag=dict(kind="stamp", text="À QUI ÇA PROFITE ?", sfx="boom")),
     dict(voice="La limite : la Russie a envahi l'Ukraine, et une partie de ces sommes sont des prêts. Et ce n'est pas l'Ukraine qui a creusé notre dette : les baisses d'impôts depuis deux mille dix-sept coûtent soixante-deux milliards par an, d'après les juges des comptes publics. C'est presque huit fois l'aide directe envoyée à l'Ukraine.",
          sub="La limite : **la Russie a envahi** l'Ukraine, et une partie de ces sommes sont **des prêts**. Et notre dette ? Baisses d'impôts depuis 2017 : **62 milliards par an** (Cour des comptes). **Près de 8 fois** toute l'aide directe à l'Ukraine.",
-         tag="LA LIMITE", bg="rouge", mark="×8", serious=True, gag=None,
+         tag="LA LIMITE", neon=dict(title="LA LIMITE", color="blanc", people=[dict(x=0.83, label="TOI")], tags=[("LA RUSSIE A ENVAHI", "blanc"), ("UNE PARTIE = DES PRÊTS", "blanc"), ("62 MD€/AN DE BAISSES D'IMPÔTS", "jaune")]), bg="rouge", mark="×8", serious=True, gag=None,
          source="Cour des comptes (impact 2023) · Institut de Kiel"),
     dict(voice="Et toi : l'aide à l'Ukraine, on continue, ou on arrête ? Dis-le en commentaire. Abonne-toi, et partage.",
          sub="Et toi : l'aide à l'Ukraine, **on continue** ou **on arrête** ? Dis-le en commentaire. **Abonne-toi**, **PARTAGE**.",
-         tag="À TOI", bg="noir", mark="?", serious=True, gag=dict(kind="cta")),
+         tag="À TOI", neon=dict(title="ON CONTINUE OU ON ARRÊTE ?", color="bleu", badge=("DIS-LE EN COMMENTAIRE", "blanc"), people=[dict(x=0.5, label="TOI", say="Abonne-toi !")]), bg="noir", mark="?", serious=True, gag=dict(kind="cta")),
 ]
 EXTRACT_DIR = os.path.join(HERE, "build", "src")                 # vidéo fournie (non versionnée)
 EXTRACT_SRC = os.path.join(EXTRACT_DIR, "v1.mp4")
 EXTRACT_CREDIT = "Extraits : Public Sénat (via TikTok) · droit de citation"
-EXT_PAD = 0.25
+EXT_PAD = 0.12
 
 SPOKEN = {"2022": "deux mille vingt-deux", "7,9": "sept virgule neuf", "55": "cinquante-cinq", "2": "deux", "26,2": "vingt-six", "7": "sept",
           "45": "quarante-cinq", "2027": "deux mille vingt-sept", "9,8": "neuf virgule huit", "2017": "deux mille dix-sept", "62": "soixante-deux", "8": "huit"}
@@ -1294,7 +1294,10 @@ def render_extract(ex, t, total):
     for k_, col_ in enumerate((BLUE, WHITE, RED)):                 # bande tricolore en bas
         d.rectangle([W * k_ / 3, H - 14, W * (k_ + 1) / 3, H], fill=col_)
     arr = np.asarray(img).astype(np.float32)
-    if lt < 0.18 or ex["t1"] - t < 0.12:                              # neige TV à l'entrée / la sortie
+    if THEME_NEON:                                                     # néon : simple fondu, pas de neige TV
+        if lt < 0.1:
+            arr *= 0.4 + 0.6 * lt / 0.1
+    elif lt < 0.18 or ex["t1"] - t < 0.12:                            # neige TV à l'entrée / la sortie
         noise = np.random.default_rng(int(t * 1000)).integers(0, 255, (H // 4, W // 4, 1)).repeat(4, 0).repeat(4, 1)
         arr = arr * 0.4 + noise * 0.6
     return np.clip(arr, 0, 255).astype(np.uint8)
