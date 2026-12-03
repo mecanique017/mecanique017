@@ -248,7 +248,8 @@ def scene(spec, lt, dur, t, mots=None, chunks=None):
             x += math.sin(lt * 0.9) * 120
             phase = lt * 7
         ech = p.get("scale", 0.75 if spec.get("number") else 1.0)
-        haut = _bonhomme(dn, x, SOL_Y, c, ech, phase, bras=math.sin(lt * 2 + k) * 6)
+        x += math.sin(t * 1.3 + k * 2) * 6                  # balancement léger, jamais figé
+        haut = _bonhomme(dn, x, SOL_Y, c, ech, phase, bras=math.sin(lt * 2.4 + k) * 16)
         if cname != "blanc":
             _bonhomme(dl, x, SOL_Y, c, ech, phase)
         if p.get("label"):
@@ -340,10 +341,16 @@ def scene(spec, lt, dur, t, mots=None, chunks=None):
     petit = lum.resize((W // 4, H // 4), Image.BILINEAR).filter(ImageFilter.GaussianBlur(7))
     halo = np.asarray(petit.resize((W, H), Image.BILINEAR)).astype(np.float32)
     arr = fond.copy()
-    arr += halo[..., :3] * (halo[..., 3:4] / 255.0) * 1.6
+    arr += halo[..., :3] * (halo[..., 3:4] / 255.0) * (1.45 + 0.35 * math.sin(t * 2.6))   # halo qui respire
     base = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
     base.alpha_composite(net)
-    return base.convert("RGB")
+    base = base.convert("RGB")
+    z = 1.0 + 0.045 * ease(lt / max(dur, 0.5)) + 0.006 * math.sin(t * 1.7)   # caméra : zoom avant lent + respiration
+    if z > 1.001:
+        zw, zh = int(W * z), int(H * z)
+        dy = int(8 * math.sin(t * 1.1))
+        base = base.resize((zw, zh), Image.BILINEAR).crop(((zw - W) // 2, (zh - H) // 2 + dy, (zw - W) // 2 + W, (zh - H) // 2 + dy + H))
+    return base
 
 
 CYCLE = ["orange", "bleu", "rouge", "jaune", "rose", "vert"]
