@@ -1,9 +1,9 @@
 # Ménard condamné : la promesse impossible
 
-Vidéo TikTok Canal Rouge (durée à confirmer au rendu), voix clonée de l'utilisateur.
+Vidéo TikTok Canal Rouge (1 min 46), voix clonée de l'utilisateur.
 Message central (demande de l'utilisateur) : un maire doit respecter la loi, comme tout le monde.
 Sujet : Robert Ménard, maire de Béziers, condamné le 01/12/2026 pour avoir refusé en 2023 de marier une Française et un Algérien sous OQTF ; il accuse Gérald Darmanin de lui avoir promis un changement de la loi.
-Une question (« À qui ça profite ? »). Chiffre « fais le calcul » : jusqu'à 5 ans de prison et 75 000 € encourus (art. 432-1 du code pénal) ; il est condamné à 10 000 €, moins d'un septième de l'amende maximale.
+Une question (« À qui ça profite ? »). Chiffre « fais le calcul » : jusqu'à 5 ans de prison et 75 000 € encourus (art. 432-1 du code pénal) ; il est condamné à 10 000 € et zéro prison.
 La promesse est impossible : le Conseil constitutionnel a jugé en 2003 que le séjour irrégulier ne peut faire obstacle, par lui-même, au mariage.
 3 extraits avec la vraie voix de Robert Ménard (BFMTV).
 Limite honnête : appel possible ; un maire peut signaler un mariage suspect au procureur (art. 175-2 du code civil), ce qui a été fait, et le procureur n'a pas fait opposition.
