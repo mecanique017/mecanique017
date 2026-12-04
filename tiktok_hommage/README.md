@@ -1,6 +1,6 @@
 # Hommage national : les victimes ont dit non
 
-Vidéo TikTok Canal Rouge (durée à confirmer au rendu), style néon, voix clonée de l'utilisateur.
+Vidéo TikTok Canal Rouge (2 min 14), style néon, voix clonée de l'utilisateur.
 Sujet : l'hommage national aux victimes de l'attentat raciste de Trappes et La Verrière (Invalides, 04/12/2026). Quinze victimes directes, dont le père de Pengo Bossio Wangi, ont demandé que le RN ne vienne pas ; le RN est venu. Le maire de Trappes, Ali Rabeh, refuse de parler à CNews.
 Une question (« À qui ça profite ? »). Chiffre : 15 victimes ont demandé le retrait du RN.
 Sur LCI, le criminologue Alain Bauer rappelle que « les familles ont tous les droits » ; elles ont dit non, et n'ont pas été écoutées.
