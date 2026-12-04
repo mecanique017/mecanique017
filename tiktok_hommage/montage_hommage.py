@@ -113,11 +113,11 @@ SEGMENTS = [
          tag="LA RÉPONSE DU RN", bg="rouge", mark="RN", gag=None,
          neon=dict(title="LA RÉPONSE DU RN", color="bleu", people=[dict(x=0.5, label="BARDELLA")]),
          extract=dict(file="v4.mp4", src=6.44, end=21.96, label="Jordan Bardella (LCI) : « La République ne peut pas être à la carte »")),
-    dict(voice="Et une minute plus tard.",
-         sub="Et **une minute plus tard** :",
+    dict(voice="Et sur le même plateau, un criminologue le reconnaît.",
+         sub="Sur le même plateau, **un criminologue** le reconnaît :",
          tag="LES FAMILLES", bg="noir", mark="?", gag=None,
-         neon=dict(title="LES FAMILLES", color="orange", people=[dict(x=0.5, label="BARDELLA")]),
-         extract=dict(file="v4.mp4", src=64.36, end=68.84, label="« Les familles, elles ont tous les droits »")),
+         neon=dict(title="LES FAMILLES", color="orange", people=[dict(x=0.5, label="ALAIN BAUER")]),
+         extract=dict(file="v4.mp4", src=64.36, end=68.84, label="Alain Bauer, criminologue (LCI) : « Les familles ont tous les droits »")),
     dict(voice="Les familles ont tous les droits. Sauf celui d'être écoutées.",
          sub="Les familles ont **tous les droits**. Sauf celui d'être **écoutées**.",
          tag="LA CONTRADICTION", bg="rouge", mark="≠", gag=None,
@@ -143,7 +143,7 @@ SEGMENTS = [
 ]
 EXTRACT_DIR = os.path.join(HERE, "build", "src")                 # vidéos fournies (non versionnées)
 EXTRACT_SRC = os.path.join(EXTRACT_DIR, "v1.mp4")
-EXTRACT_CREDIT = "Extraits : BFMTV, Paris Match, LCI (via TikTok) · droit de citation"
+EXTRACT_CREDIT = "Extraits : reportage aux Invalides, HugoDécrypte, LCI (via TikTok) · droit de citation"
 EXT_PAD = 0.12
 
 SPOKEN = {"23": "vingt-trois", "26": "vingt-six", "7": "sept", "15": "quinze", "1972": "mille neuf cent soixante-douze", "2022": "deux mille vingt-deux"}
