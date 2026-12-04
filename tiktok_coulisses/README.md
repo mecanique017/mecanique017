@@ -1,6 +1,6 @@
 # Hommage à Pengo : la cour et le chagrin d'une mère
 
-Vidéo TikTok Canal Rouge (durée à confirmer au rendu), style néon, voix clonée de l'utilisateur.
+Vidéo TikTok Canal Rouge (1 min 50), style néon, voix clonée de l'utilisateur.
 Suite de `tiktok_hommage` (angle différent) : les images des responsables politiques qui se retrouvent entre eux, souriants, juste avant l'hommage national aux Invalides (04/12/2026), commentées par l'éditorialiste Isabelle Saporta, face au discours de la mère de Pengo Bossio Wangi.
 Demande de l'utilisateur : « C'est honteux ce que ces politiciens ont fait ».
 Aucun responsable politique n'est nommé : les images ne permettent pas de savoir qui disait quoi.
