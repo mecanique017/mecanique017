@@ -47,8 +47,9 @@ function fromGenerators(chapter, level, count) {
   for (let n = 0; n < count; n++) {
     const c = pickFresh(() => {
       const { gen } = pickGenerator(chapter);
-      // Variation de difficulté autour du niveau cible.
-      const lv = Math.min(3, Math.max(1, level + (rng() < 0.2 ? (rng() < 0.5 ? -1 : 1) : 0)));
+      // Variation de difficulté autour du niveau cible, orientée vers le haut (séries plus exigeantes).
+      const r = rng();
+      const lv = Math.min(3, Math.max(1, level + (r < 0.3 ? 1 : r < 0.35 ? -1 : 0)));
       return { ex: validateExercise(gen(rng, lv)), chapterId: chapter.id };
     }, { exclude: seen, tries: 30 });
     if (!c || seen.has(c.key)) continue;

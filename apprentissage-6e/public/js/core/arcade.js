@@ -48,14 +48,14 @@ export function arcadeSubjects(subjects, grade) {
 }
 
 /**
- * Niveau de départ (1 à 3) d'après la maîtrise moyenne des chapitres joués ; au lycée, jamais en dessous de 2
+ * Niveau de départ (2 ou 3) d'après la maîtrise moyenne des chapitres joués ; au lycée, jamais en dessous de 2
  * pour les jeux d'analyse, afin de proposer des défis plus complexes.
  * @param {number[]} masteries maîtrises (0–100)
  * @param {{ grade?: string, game?: string }} [opts]
  */
 export function startLevel(masteries, { grade = '6e', game = 'quiz' } = {}) {
   const avg = masteries.length ? masteries.reduce((a, b) => a + b, 0) / masteries.length : 0;
-  let lvl = avg >= 75 ? 3 : avg >= 40 ? 2 : 1;
+  let lvl = avg >= 50 ? 3 : 2; // exigence relevée : jamais en dessous de « Moyen » au départ
   if (cycleOf(grade) === 'lycee' && gameById(game)?.cycle === 'lycee') lvl = Math.max(2, lvl);
   return lvl;
 }

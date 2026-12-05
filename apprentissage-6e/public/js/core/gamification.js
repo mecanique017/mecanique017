@@ -27,7 +27,9 @@ export function masteryLabel(m, attempts) {
 }
 
 /** Difficulté adaptative à partir de la maîtrise. */
-export const levelFromMastery = (m = 0) => (m < 40 ? 1 : m < 75 ? 2 : 3);
+// Exigence relevée : on démarre au niveau « Moyen », le niveau « Difficile » arrive dès 50 % de maîtrise.
+// Le niveau « Facile » reste accessible en cours de série après des erreurs (difficulté adaptative).
+export const levelFromMastery = (m = 0) => (m < 50 ? 2 : 3);
 
 // Exercices faits dans une matière (d'après le préfixe des chapitres : math-, sci-, sinon français).
 const attemptsIn = (s, prefix) => Object.entries(s.notions)

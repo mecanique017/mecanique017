@@ -17,11 +17,17 @@ const byLevel = (list, level) => {
  */
 function bag(list) {
   let rest = [];
+  const hasHard = list.some((x) => (x.l || 1) >= 2);
   return (rng, level) => {
     for (let k = 0; k <= list.length * 2; k++) {
       if (!rest.length) rest = shuffle(rng, list.slice());
       const it = rest.pop();
-      if ((it.l || 1) <= level) return it;
+      const l = it.l || 1;
+      if (l > level) continue;
+      // Exigence relevée : au niveau Difficile, les questions faciles sont souvent remises en fin de sac
+      // au profit des questions de niveau 2 et 3.
+      if (level >= 3 && l === 1 && hasHard && k < list.length && rng() < 0.6) { rest.unshift(it); continue; }
+      return it;
     }
     return pick(rng, byLevel(list, level));
   };

@@ -365,3 +365,11 @@ Si une matière est sous 8/20, un bandeau ⚠️ (accueil + fin de série) indiq
 
 - **Culture générale** (`content/culture/`) : 6 chapitres (le monde, la France, arts et lettres, inventions et découvertes, sport, nature et corps humain).
 - **Physique-chimie** et **SVT** couvrent désormais la **6e → Terminale** (`content/pc/`, `content/svt/` pour le collège et les compléments, `content/lycee/` pour le reste) : 12 chapitres chacune.
+
+## Exigence relevée (toutes les matières)
+
+- Niveau de départ « Moyen » (au lieu de « Facile ») ; « Difficile » dès 50 % de maîtrise.
+- En cours de série : on monte après 2 réussites du premier coup ; on ne redescend qu’après 2 erreurs (ou 3 réussites au 2e essai).
+- Les séries tirent plus souvent des questions au-dessus du niveau cible ; au niveau Difficile, les questions faciles sont mises de côté au profit des questions de niveau 2 et 3.
+- `content/banques-plus/expert.js` : plus de 70 chapitres reçoivent des questions « expert » (niveaux 2-3).
+- `content/banques-plus/physique-chimie.js` : 12 chapitres de physique-chimie enrichis (méthodes rédigées, pièges, ~120 questions, ~30 calculs à valeurs aléatoires).

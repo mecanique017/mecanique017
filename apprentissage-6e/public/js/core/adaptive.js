@@ -1,7 +1,7 @@
 // Difficulté adaptative EN TEMPS RÉEL pendant une série (règles pures, testables).
 // - 2 bonnes réponses du premier coup d'affilée → niveau supérieur ;
-// - une erreur → niveau inférieur (l'élève reprend confiance) ;
-// - 2 réponses trouvées seulement au 2e essai d'affilée → niveau inférieur.
+// - 2 erreurs d'affilée → niveau inférieur (une seule erreur ne suffit plus : exigence relevée) ;
+// - 3 réponses trouvées seulement au 2e essai d'affilée → niveau inférieur.
 export function createAdaptive(start = 1, { min = 1, max = 3 } = {}) {
   let level = Math.min(max, Math.max(min, start));
   let up = 0, down = 0;
@@ -15,7 +15,8 @@ export function createAdaptive(start = 1, { min = 1, max = 3 } = {}) {
         return null;
       }
       up = 0;
-      if (!correct || ++down >= 2) {
+      down += correct ? 1 : 1.5; // erreur : 1,5 ; réussite au 2e essai : 1
+      if (down >= 3) {
         down = 0;
         if (level > min) { level--; return 'down'; }
       }
