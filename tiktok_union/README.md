@@ -3,7 +3,7 @@
 Vidéo TikTok Canal Rouge, style néon, voix clonée.
 Angle demandé : Mélenchon annonce qu'il fera tout pour l'indépendance de la Kanaky s'il est élu ; pour Canal Rouge, c'est le seul vrai homme de gauche (présenté à l'écran comme l'opinion de la chaîne).
 Une question (« À qui ça profite ? »). Chiffre « fais le calcul » : 40 ans sur la liste de l'ONU des territoires à décoloniser (1986 → 2026).
-Limite honnête : trois référendums ont dit non (2018, 2020, 2021, le dernier boycotté par les indépendantistes) ; rien ne se fera sans le vote des Calédoniens.
+Limite honnête : trois référendums ont dit non (2018, 2020, 2021, le dernier boycotté par les indépendantistes) ; c'est aux Calédoniens de trancher, par un vote.
 3 extraits avec la vraie voix de Jean-Luc Mélenchon (vidéo fournie, `build/src/v1.mp4`, non versionnée).
 
 ## Légende
