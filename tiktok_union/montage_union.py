@@ -81,7 +81,7 @@ SEGMENTS = [
          tag="KANAKY", bg="rouge", mark="!", gag=None,
          neon=dict(title="KANAKY", color="vert", people=[dict(x=0.5, label="MÉLENCHON", color="rouge")], badge=("LE BOURGET, 7 NOVEMBRE", "bleu")),
          source="Convention de La France insoumise, Le Bourget, 07/11/2026",
-         extract=dict(file="v1.mp4", src=82.78, end=103.88, label="Jean-Luc Mélenchon : « Assurer l'indépendance de la Kanaky »")),
+         extract=dict(file="v1.mp4", src=82.78, end=98.6, label="Jean-Luc Mélenchon : « Assurer l'indépendance de la Kanaky »")),
     dict(voice="Il parle aux Kanaks présents dans la salle. Et il cite une date.",
          sub="Il parle aux **Kanaks** dans la salle. Et il cite **une date** :",
          tag="1986", bg="noir", mark="★", gag=None,
