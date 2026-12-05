@@ -214,10 +214,13 @@ expect(gen.oneExercise(BUILTIN_CHAPTERS.find((c) => c.id === 'math-calcul'), 3) 
 const ad1 = createAdaptive(1);
 ad1.record({ correct: true, attempt: 1 });
 expect(ad1.record({ correct: true, attempt: 1 }) === 'up' && ad1.level === 2, 'adaptatif : pas de montée après 2 réussites');
-expect(ad1.record({ correct: false, attempt: 2 }) === 'down' && ad1.level === 1, 'adaptatif : pas de descente après une erreur');
+expect(ad1.record({ correct: false, attempt: 2 }) === null && ad1.level === 2, 'adaptatif : une seule erreur ne doit plus faire baisser le niveau');
+expect(ad1.record({ correct: false, attempt: 2 }) === 'down' && ad1.level === 1, 'adaptatif : pas de descente après deux erreurs');
 const ad2 = createAdaptive(3);
 ad2.record({ correct: true, attempt: 2 });
-expect(ad2.record({ correct: true, attempt: 2 }) === 'down', 'adaptatif : 2 réussites au 2e essai sans effet');
+expect(ad2.record({ correct: true, attempt: 2 }) === null, 'adaptatif : 2 réussites au 2e essai suffisent à baisser (trop facile)');
+expect(ad2.record({ correct: true, attempt: 2 }) === 'down', 'adaptatif : 3 réussites au 2e essai sans effet');
+{ const g = await import('../public/js/core/gamification.js'); expect(g.levelFromMastery(0) === 2 && g.levelFromMastery(60) === 3, 'difficulté : niveau de départ relevé'); }
 
 // 9.6 État : migration de schéma, normalisation, badges, import
 const v1 = { version: 1, profile: { name: 'Léo' }, xp: 50, badges: ['premier-pas', 'premier-pas', 'inconnu'], review: [{ sig: '1', chapterId: 'math-calcul', exercise: goodQcm, date: '2026-01-01' }], notions: {}, stats: {} };
@@ -555,7 +558,7 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   }
   expect(ar.cycleOf('3e') === 'college' && ar.cycleOf('2nde') === 'lycee', 'arcade : cycles collège / lycée');
   expect(ar.ARCADE_GAMES.filter((g) => g.cycle === 'college').length >= 2 && ar.ARCADE_GAMES.filter((g) => g.cycle === 'lycee').length >= 3, 'arcade : formats dynamiques au collège, problèmes et analyse au lycée');
-  expect(ar.startLevel([10, 20], { grade: '6e', game: 'quiz' }) === 1 && ar.startLevel([90], { grade: '6e' }) === 3 && ar.startLevel([0], { grade: '1re', game: 'escape' }) === 2 && ar.startLevel([0], { grade: '1re', game: 'quiz' }) === 1, 'arcade : niveau de départ adapté (et plus exigeant au lycée pour l’analyse)');
+  expect(ar.startLevel([10, 20], { grade: '6e', game: 'quiz' }) === 2 && ar.startLevel([90], { grade: '6e' }) === 3 && ar.startLevel([0], { grade: '1re', game: 'escape' }) === 2 && ar.startLevel([60], { grade: '1re', game: 'quiz' }) === 3, 'arcade : niveau de départ adapté (et plus exigeant au lycée pour l’analyse)');
   expect(ar.comboMultiplier(0) === 1 && ar.comboMultiplier(3) === 2 && ar.comboMultiplier(6) === 3, 'arcade : combos');
   expect(ar.arcadeReward({ game: 'quiz', good: 100 }) === 20 && ar.arcadeReward({ game: 'quiz', good: 10, level: 3 }) === 8 && ar.arcadeReward({ game: 'escape', rooms: 3, won: true }) === 36 && ar.arcadeReward({ game: 'labo', curves: 5, firstTry: 5 }) === 20, 'arcade : pièces plafonnées et bonus de niveau');
   const rp = makeRng(4); let okP = true;
@@ -674,6 +677,16 @@ expect(rw.settleLeague({ tier: 3, week: '2026-W49' }, '2026-W49', () => 0, { nam
   expect(dg.noteLabel(7.5) === '7,5/20', 'objectif : note au format français');
   const cg = SUBJECTS.find((x) => x.id === 'culture');
   expect(cg && cg.chapters.length >= 6 && cg.chapters.every((c) => c.subject === 'culture' && c.lesson.rules.length >= 3), 'culture générale : matière et 6 chapitres avec leçon');
+  // 20. Physique-chimie enrichie et questions « expert » (exigence relevée)
+  {
+    const pcs = BUILTIN_CHAPTERS.filter((c) => c.subject === 'physique-chimie');
+    expect(pcs.every((c) => c.lesson.rules.length >= 5 && c.lesson.pitfalls.length >= 4 && c.generators.length >= 8), 'physique-chimie : leçons enrichies et exercices supplémentaires dans chaque chapitre');
+    const { EXPERT_BANKS } = await import('../public/js/content/banques-plus/index.js');
+    const ids = new Set(BUILTIN_CHAPTERS.map((c) => c.id));
+    expect(Object.keys(EXPERT_BANKS).length >= 60 && Object.keys(EXPERT_BANKS).every((k) => ids.has(k)), 'expert : banques présentes et rattachées à des chapitres existants');
+    const subjectsCovered = new Set(BUILTIN_CHAPTERS.filter((c) => EXPERT_BANKS[c.id]).map((c) => c.subject));
+    expect(['francais', 'maths', 'sciences', 'histoire-geo', 'anglais', 'svt', 'civisme', 'culture'].every((s) => subjectsCovered.has(s)), 'expert : toutes les matières couvertes');
+  }
 }
 
 console.log(`\n${total} exercices testés — ${failures ? failures + ' ÉCHEC(S)' : 'tout est OK ✅'}`);
