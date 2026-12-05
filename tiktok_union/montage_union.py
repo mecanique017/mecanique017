@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Montage TikTok automatisé — L'union autour de Mélenchon (fond blanc, bleu-blanc-rouge)
+Montage TikTok automatisé — Mélenchon et la Kanaky (fond blanc, bleu-blanc-rouge)
 =========================================================================================
 
 Langage : Python 3 (Pillow + NumPy) + FFmpeg (mixage + encodage).
@@ -76,69 +76,59 @@ BG = {  # (centre, bord) des fonds dégradés
 #    Mots-clés : *mot* = surligné jaune ; **mot** = encadré rouge + impact sonore
 # ---------------------------------------------------------------------------
 SEGMENTS = [
-    dict(voice="Au Bourget, Mélenchon accueille des députés communistes. Écoute bien.",
-         sub="Au **Bourget**, Mélenchon accueille des **députés communistes** :",
-         tag="LE BOURGET", bg="rouge", mark="!", gag=None,
-         neon=dict(title="L'UNION", color="rouge", people=[dict(x=0.3, label="INSOUMIS", color="rouge"), dict(x=0.7, label="COMMUNISTES", color="rouge")], badge=("LE BOURGET, 7 NOVEMBRE", "bleu")),
+    dict(voice="Un candidat à la présidentielle promet l'indépendance de la Kanaky. Écoute bien.",
+         sub="Un candidat promet **l'indépendance de la Kanaky**. Écoute bien :",
+         tag="KANAKY", bg="rouge", mark="!", gag=None,
+         neon=dict(title="KANAKY", color="vert", people=[dict(x=0.5, label="MÉLENCHON", color="rouge")], badge=("LE BOURGET, 7 NOVEMBRE", "bleu")),
          source="Convention de La France insoumise, Le Bourget, 07/11/2026",
-         extract=dict(file="v1.mp4", src=0.0, end=13.04, label="Jean-Luc Mélenchon : « Une solidarité sans faille »")),
-    dict(voice="Et il les salue.",
-         sub="Et il **les salue** :",
-         tag="LES COMMUNISTES", bg="noir", mark="✊", gag=None,
-         neon=dict(title="FRÈRES ET SŒURS", color="rouge", people=[dict(x=0.5, label="MÉLENCHON", color="rouge")]),
-         extract=dict(file="v1.mp4", src=13.04, end=30.06, label="« La majorité des députés communistes de l'Assemblée »")),
-    dict(voice="Neuf députés du groupe communiste et ultramarin, sur dix-sept, le soutiennent. Et la direction du Parti communiste leur répond : vous vous mettez en dehors du parti.",
-         sub="**9 députés sur 17** du groupe communiste et ultramarin le soutiennent. La direction du PCF : « **en dehors du parti** ».",
-         tag="LA RÉPONSE DU PCF", bg="rouge", mark="9/17", gag=None,
-         neon=dict(title="9 SUR 17", color="orange", people=[dict(x=0.2, label="9 DÉPUTÉS", color="rouge"), dict(x=0.8, label="LA DIRECTION DU PCF")],
-                   alert=("« EN DEHORS DU PARTI »", "rouge")),
-         source="franceinfo · Libération/AFP, 07/11/2026"),
-    dict(voice="Sa réponse ?",
-         sub="Sa **réponse** ?",
-         tag="SE DISSOUDRE ?", bg="noir", mark="?", gag=None,
-         neon=dict(title="SE DISSOUDRE ?", color="bleu", people=[dict(x=0.5, label="MÉLENCHON", color="rouge")]),
-         extract=dict(file="v1.mp4", src=30.06, end=43.3, label="« Il n'est demandé à personne de se dissoudre »")),
-    dict(voice="Fais le calcul. Ces neuf députés votent comme les insoumis dans près de quatre-vingt-huit pour cent des scrutins, depuis deux mille vingt-quatre. L'union, elle existe déjà à l'Assemblée.",
-         sub="**Fais le calcul.** Ces 9 députés votent comme les insoumis dans **87,9 %** des scrutins depuis 2024. L'union existe **déjà à l'Assemblée**.",
-         tag="FAIS LE CALCUL", bg="rouge", mark="88%", gag=None,
-         neon=dict(title="FAIS LE CALCUL", color="orange", number=dict(n=879, div=10, decimals=1, fmt="{} %", color="jaune", label="des votes identiques à LFI depuis 2024"),
-                   people=[dict(x=0.35, label="INSOUMIS", color="rouge"), dict(x=0.65, label="COMMUNISTES", color="rouge")]),
-         source="nosparlementaires.fr (votes depuis 2024)"),
-    dict(voice="Avant la suite : abonne-toi, et partage. Parce que l'union, ça se construit aussi ici.",
-         sub="Avant la suite : **abonne-toi** et **PARTAGE**. L'union, ça se construit **aussi ici**.",
+         extract=dict(file="v1.mp4", src=82.78, end=103.88, label="Jean-Luc Mélenchon : « Assurer l'indépendance de la Kanaky »")),
+    dict(voice="Il parle aux Kanaks présents dans la salle. Et il cite une date.",
+         sub="Il parle aux **Kanaks** dans la salle. Et il cite **une date** :",
+         tag="1986", bg="noir", mark="★", gag=None,
+         neon=dict(title="UNE DATE", color="vert", people=[dict(x=0.3, label="MÉLENCHON", color="rouge"), dict(x=0.7, label="LES KANAKS", color="vert")]),
+         extract=dict(file="v1.mp4", src=59.94, end=76.3, label="« Depuis 1986 »")),
+    dict(voice="Pourquoi mille neuf cent quatre-vingt-six ? Cette année-là, l'ONU remet la Nouvelle-Calédonie sur sa liste des territoires à décoloniser. Fais le calcul : quarante ans plus tard, elle y est toujours.",
+         sub="**1986** : l'ONU remet la Nouvelle-Calédonie sur sa liste des **territoires à décoloniser**. **Fais le calcul** : 40 ans après, elle y est **toujours**.",
+         tag="FAIS LE CALCUL", bg="rouge", mark="40", gag=None,
+         neon=dict(title="FAIS LE CALCUL", color="orange", number=dict(n=40, fmt="{} ANS", color="jaune", label="sur la liste de l'ONU des territoires à décoloniser"),
+                   badge=("ONU, RÉSOLUTION 41/41", "bleu")),
+         source="ONU, Assemblée générale, résolution 41/41 du 02/12/1986"),
+    dict(voice="Avant la suite : abonne-toi, et partage. Parce que la Kanaky, les grandes chaînes n'en parlent presque jamais.",
+         sub="Avant la suite : **abonne-toi** et **PARTAGE**. La Kanaky, les grandes chaînes **n'en parlent presque jamais**.",
          tag="PARTAGE", bg="noir", mark="↗", gag=dict(kind="cta"),
          neon=dict(title="ABONNE-TOI · PARTAGE", color="rouge", people=[dict(x=0.5, label="TOI", color="bleu", say="Partage !")])),
-    dict(voice="Et puis il y a eu ce moment, pour la Kanaky.",
-         sub="Et puis ce moment, pour **la Kanaky** :",
-         tag="KANAKY", bg="rouge", mark="★", gag=None,
-         neon=dict(title="KANAKY", color="vert", people=[dict(x=0.5, label="MÉLENCHON", color="rouge")], badge=("NOUVELLE-CALÉDONIE", "bleu")),
-         extract=dict(file="v1.mp4", src=82.78, end=103.88, label="« Assurer l'indépendance de la Kanaky »")),
-    dict(voice="Le FLNKS, le front indépendantiste kanak, soutient sa candidature. Et lui s'engage à tout faire pour l'indépendance, s'il est élu.",
-         sub="Le **FLNKS**, front indépendantiste kanak, soutient sa candidature. Lui s'engage pour **l'indépendance**, s'il est élu.",
-         tag="LE FLNKS", bg="noir", mark="✓", gag=None,
-         neon=dict(title="LE SOUTIEN DU FLNKS", color="vert", people=[dict(x=0.3, label="FLNKS", color="vert"), dict(x=0.7, label="MÉLENCHON", color="rouge")]),
-         source="La 1ère (France Télévisions)"),
-    dict(voice="Alors, à qui ça profite, l'union ? Divisée, la gauche regarde Marine Le Pen en tête de tous les sondages. Rassemblée, elle peut viser le second tour. C'est la raison donnée par ces députés : barrer la route au Rassemblement national.",
-         sub="**À qui ça profite**, l'union ? Divisée, la gauche regarde **Le Pen en tête**. Rassemblée, elle vise **le second tour**. La raison de ces députés : **barrer la route au RN**.",
+    dict(voice="Alors, à qui ça profite ? En deux mille vingt-quatre, le gouvernement a voulu changer seul le corps électoral. Résultat : des émeutes, et quatorze morts. Lui propose l'inverse : écouter le peuple kanak. Et le front indépendantiste, le FLNKS, soutient sa candidature.",
+         sub="**À qui ça profite ?** En 2024, le gouvernement change seul le corps électoral : émeutes, **14 morts**. Lui propose l'inverse : **écouter le peuple kanak**. Le **FLNKS** le soutient.",
          tag="À QUI ÇA PROFITE ?", bg="rouge", mark="?", gag=None,
-         neon=dict(title="À QUI ÇA PROFITE ?", color="rouge", people=[dict(x=0.25, label="LA GAUCHE UNIE", color="rouge"), dict(x=0.75, label="LE RN")], stack=(6, "rouge"), alert=("BARRER LA ROUTE", "rouge")),
-         source="Libération/AFP, 07/11/2026"),
-    dict(voice="La limite : le Parti communiste a son propre candidat, Fabien Roussel. Et en Nouvelle-Calédonie, trois référendums ont dit non à l'indépendance, même si le dernier a été boycotté par les indépendantistes.",
-         sub="La limite : le PCF a **son propre candidat**, Fabien Roussel. Et en Nouvelle-Calédonie, **3 référendums** ont dit non, le dernier **boycotté** par les indépendantistes.",
+         neon=dict(title="À QUI ÇA PROFITE ?", color="rouge", people=[dict(x=0.25, label="LE GOUVERNEMENT"), dict(x=0.75, label="FLNKS", color="vert")],
+                   tags=[("2024 : RÉFORME IMPOSÉE", "rouge"), ("14 MORTS", "rouge"), ("FLNKS : SOUTIEN", "vert")]),
+         source="Le Monde, 13/12/2024 · La 1ère (France Télévisions)"),
+    dict(voice="Et à gauche, il rassemble : la majorité des députés communistes l'a rejoint.",
+         sub="Et à gauche, il **rassemble** : la majorité des **députés communistes** l'a rejoint.",
+         tag="L'UNION", bg="noir", mark="✊", gag=None,
+         neon=dict(title="L'UNION", color="rouge", people=[dict(x=0.3, label="INSOUMIS", color="rouge"), dict(x=0.7, label="COMMUNISTES", color="rouge")]),
+         source="franceinfo · Libération/AFP, 07/11/2026",
+         extract=dict(file="v1.mp4", src=30.06, end=43.3, label="« Il n'est demandé à personne de se dissoudre »")),
+    dict(voice="Pour nous, c'est ça, être de gauche : s'engager pour un peuple, devant tout le monde. Et pour Canal Rouge, c'est lui, le seul vrai homme de gauche de cette élection.",
+         sub="Pour nous, être de gauche, c'est **s'engager pour un peuple**, devant tout le monde. Pour Canal Rouge, c'est lui **le seul vrai homme de gauche**.",
+         tag="NOTRE AVIS", bg="rouge", mark="★", gag=None,
+         neon=dict(title="NOTRE AVIS", color="rouge", people=[dict(x=0.5, label="MÉLENCHON", color="rouge")], badge=("OPINION DE CANAL ROUGE", "blanc"))),
+    dict(voice="La limite : en Nouvelle-Calédonie, trois référendums ont dit non à l'indépendance. Le dernier a été boycotté par les indépendantistes. Et rien ne se fera sans le vote des Calédoniens.",
+         sub="La limite : **3 référendums** ont dit non. Le dernier, **boycotté** par les indépendantistes. Rien ne se fera **sans le vote des Calédoniens**.",
          tag="LA LIMITE", bg="noir", mark="!", serious=True, gag=None,
-         neon=dict(title="LA LIMITE", color="blanc", people=[dict(x=0.83, label="TOI")], tags=[("PCF : FABIEN ROUSSEL", "blanc"), ("2018 ET 2020 : NON", "blanc"), ("2021 : BOYCOTT", "blanc")]),
-         source="Libération/AFP · référendums de 2018, 2020 et 2021"),
-    dict(voice="Et toi : l'union derrière Mélenchon, tu y crois ? Dis-le en commentaire. Abonne-toi, et partage.",
-         sub="Et toi : **l'union derrière Mélenchon**, tu y crois ? Dis-le en commentaire. **Abonne-toi**, **PARTAGE**.",
+         neon=dict(title="LA LIMITE", color="blanc", people=[dict(x=0.83, label="TOI")], tags=[("2018 : NON À 56,7 %", "blanc"), ("2020 : NON À 53,3 %", "blanc"), ("2021 : BOYCOTT", "blanc")]),
+         source="Référendums du 04/11/2018, du 04/10/2020 et du 12/12/2021"),
+    dict(voice="Et toi : l'indépendance de la Kanaky, tu es pour ? Dis-le en commentaire. Abonne-toi, et partage.",
+         sub="Et toi : **l'indépendance de la Kanaky**, tu es pour ? Dis-le en commentaire. **Abonne-toi**, **PARTAGE**.",
          tag="À TOI", bg="rouge", mark="?", serious=True, gag=dict(kind="cta"),
-         neon=dict(title="TU Y CROIS ?", color="bleu", badge=("DIS-LE EN COMMENTAIRE", "blanc"), people=[dict(x=0.5, label="TOI", say="Abonne-toi !")])),
+         neon=dict(title="TU ES POUR ?", color="bleu", badge=("DIS-LE EN COMMENTAIRE", "blanc"), people=[dict(x=0.5, label="TOI", say="Abonne-toi !")])),
 ]
 EXTRACT_DIR = os.path.join(HERE, "build", "src")                 # vidéo fournie (non versionnée)
 EXTRACT_SRC = os.path.join(EXTRACT_DIR, "v1.mp4")
 EXTRACT_CREDIT = "Extraits : convention de La France insoumise au Bourget (via TikTok) · droit de citation"
 EXT_PAD = 0.12
 
-SPOKEN = {"9": "neuf", "17": "dix-sept", "87,9": "quatre-vingt-huit", "%": "pour cent", "2024": "deux mille vingt-quatre", "3": "trois"}
+SPOKEN = {"1986": "mille neuf cent quatre-vingt-six", "40": "quarante", "2024": "deux mille vingt-quatre", "14": "quatorze", "3": "trois"}
 
 
 # ---------------------------------------------------------------------------
@@ -1352,8 +1342,8 @@ def render_frame_narr(t, total):
     x0 = 60 - (1 - slide) * 400
     d.rectangle([x0, 160, x0 + tw + 50, 228], fill=(BLUE if i % 2 else RED) + (255,), outline=WHITE, width=3)
     d.text((x0 + 25, 194), seg["tag"], font=tf, fill=WHITE, anchor="lm")
-    d.text((W - 60, 194), "LE BOURGET", font=font(FONT_BOLD, 30), fill=NAVY, anchor="rm")
-    d.text((60, 262), "Sources : franceinfo · Libération · La 1ère", font=font(FONT_BOLD, 28),
+    d.text((W - 60, 194), "KANAKY", font=font(FONT_BOLD, 30), fill=NAVY, anchor="rm")
+    d.text((60, 262), "Sources : ONU · Le Monde · La 1ère · franceinfo", font=font(FONT_BOLD, 28),
            fill=(70, 80, 110), anchor="lm")
     # --- appel à l'action permanent en bas à partir de « La réponse »
     # --- gag visuel + encart « Source »
