@@ -1,6 +1,6 @@
 # Déshumaniser : une politique, pas un peuple
 
-Vidéo TikTok Canal Rouge (environ 3 min), style néon, voix clonée.
+Vidéo TikTok Canal Rouge (3 min 27), style néon, voix clonée.
 Demande : vidéo hostile aux actes israéliens à partir de trois vidéos (colon de Beit Iksa, enquête du Monde sur les prisons lue sur France Inter, loi sur la peine de mort et propos de Ben Gvir).
 Angle retenu : on attaque des actes et une politique (colons, prisons, loi, ministre), nommés et sourcés. La question de l'utilisateur (« problème mental ? reproduire la Seconde Guerre mondiale ? ») reçoit une réponse dans la vidéo : ce n'est ni une maladie ni un peuple, c'est une politique, et des Israéliens sont les premiers à la dénoncer. Pas de comparaison avec la Shoah ni de jugement sur « les Israéliens » en général : c'est faux, c'est le motif de retrait n°1 sur TikTok, et ça détourne l'attention des faits.
 Une question (« À qui ça profite ? »). Chiffre « fais le calcul » : au moins 98 morts en détention en deux ans, presque un par semaine.
