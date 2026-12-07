@@ -20,7 +20,7 @@ Sources :
 • Beit Iksa (Cisjordanie occupée), 15/05/2026 : colon armé retenant un fermier palestinien ligoté, soldats présents : images Al Jazeera English
 • « Dans l'enfer carcéral israélien » : Le Monde, 01/12/2026 (22 sources ; plus de 20 000 Palestiniens enfermés depuis le 7-Octobre, dont une partie sans charge ni procès)
 • Au moins 98 Palestiniens morts en détention depuis octobre 2023 : Physicians for Human Rights-Israel (Le Monde, 18/11/2025). « Presque un par semaine » : calcul de Canal Rouge (98 morts sur environ 108 semaines)
-• Loi sur la peine de mort : adoptée le 30/03/2026 par 62 voix contre 48, pendaison sous 90 jours ; Volker Türk (ONU) : son application aux résidents des territoires occupés « constituerait un crime de guerre » ; message de Ben Gvir après le vote : « Nous avions promis. Nous avons tenu. » ; recours de l'Association pour les droits civiques en Israël : BBC, 31/03/2026
+• Loi sur la peine de mort : adoptée le 30/03/2026 par 62 voix contre 48, pendaison sous 90 jours ; Volker Türk (ONU) : son application aux résidents des territoires occupés « constituerait un crime de guerre » ; message de Ben Gvir après le vote : « Nous avions promis. Nous avons tenu parole. » (« We promised. We delivered. ») ; recours de l'Association pour les droits civiques en Israël : BBC, 31/03/2026
 • Ben Gvir interdit de territoire français le 23/05/2026 : Reuters ; sanctions de l'UE bloquées faute d'unanimité : Times of Israel, 20/08/2026
 • B'Tselem, « Welcome to Hell » (août 2024) et enquête de janvier 2026 : cités par Le Monde
 • Tribunes autour de la potence prévues pour les familles des victimes : Times of Israel, 20/08/2026
