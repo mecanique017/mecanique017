@@ -270,7 +270,7 @@ def scene(spec, lt, dur, t, mots=None, chunks=None):
                 tw = dn.textlength(p["say"], font=f)
                 bx = [x - tw / 2 - 22, haut - 90, x + tw / 2 + 22, haut - 36]
                 _cadre(dn, bx, (235, 240, 255, int(230 * sa)), width=3, fill_a=0)
-                _texte_centre(dn, p["say"], haut - 63, f, (235, 240, 255, int(235 * sa)))
+                _texte_centre(dn, p["say"], haut - 63, f, (235, 240, 255, int(235 * sa)), x=x)
 
     # --- compteur néon
     if spec.get("number"):
