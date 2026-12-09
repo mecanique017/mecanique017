@@ -112,11 +112,11 @@ SEGMENTS = [
          tag="LE BILAN", bg="rouge", mark="!", gag=None,
          neon=dict(title="LE BILAN", color="orange", tags=[("0 MORT", "vert"), ("2 BLESSÉS", "orange"), ("2 ARRESTATIONS", "bleu")]),
          source="AFP · police nationale bolivienne, 08/12/2026",
-         extract=dict(file="v1.mp4", src=96.0, end=104.0, crop="576:262:0:352", mute=True, label="Caméra de surveillance de la clinique, 07/12/2026")),
+         extract=dict(file="v1.mp4", src=77.0, end=85.0, crop="576:262:0:352", mute=True, label="Caméra de surveillance de la clinique, 07/12/2026")),
     dict(voice="Le lendemain, la Bolivie l'expulse. Un avion de la police fédérale brésilienne le ramène à Goiânia, où il est placé en détention.",
          sub="Le **lendemain**, la Bolivie **l'expulse**. Un avion de la **police fédérale brésilienne** le ramène à **Goiânia**, en détention.",
          tag="EXPULSÉ", bg="noir", mark="✈", gag=None,
-         neon=dict(title="EXPULSÉ VERS LE BRÉSIL", color="bleu", badge=("MARDI 8 DÉCEMBRE", "bleu"), tags=[("SANTA CRUZ", "blanc"), ("GOIÂNIA", "vert")]),
+         neon=dict(title="EXPULSÉ VERS LE BRÉSIL", color="bleu", people=[dict(x=0.5, label="MARDI 8 DÉCEMBRE", color="bleu")], tags=[("SANTA CRUZ", "blanc"), ("GOIÂNIA", "vert")]),
          source="Reuters · O Popular, 08/12/2026"),
     dict(voice="Le contexte : la Bolivie est le troisième producteur mondial de cocaïne. Et Santa Cruz est devenue une plaque tournante pour les cartels brésiliens, qui s'y disputent les routes de la drogue.",
          sub="Le contexte : la Bolivie est le **3e producteur mondial de cocaïne**. Santa Cruz est devenue une **plaque tournante** des gangs brésiliens : **PCC** et **Comando Vermelho**.",
@@ -1281,7 +1281,7 @@ def render_extract(ex, t, total):
     d.rounded_rectangle([60, 150, 60 + d.textlength(lab, font=font(FONT_BLACK, 46)) + 50, 226], radius=14, fill=RED)
     d.text((85, 188), lab, font=font(FONT_BLACK, 46), fill=WHITE, anchor="lm")
     d.ellipse([W - 110, 168, W - 70, 208], fill=RED if blink else (250, 200, 200))
-    d.text((W - 130, 188), "SON D'ORIGINE", font=font(FONT_BOLD, 30), fill=TXT, anchor="rm")
+    d.text((W - 130, 188), "IMAGES D'ORIGINE" if ex.get("mute") else "SON D'ORIGINE", font=font(FONT_BOLD, 30), fill=TXT, anchor="rm")
     lf_ = font(FONT_BOLD, 30)
     while d.textlength(ex_label, font=lf_) > W - 120 and lf_.size > 20:
         lf_ = font(FONT_BOLD, lf_.size - 1)
