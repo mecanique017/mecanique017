@@ -92,19 +92,19 @@ SEGMENTS = [
          source="Reuters, 06/12/2026 · Forbes, 07/10/2026"),
     dict(voice="Et pendant ce temps-là, sur TikTok ? Des lives qui durent parfois vingt-quatre heures sans s'arrêter. Le sujet du jour : Dieu n'existe pas.",
          sub="Et pendant ce temps, sur **TikTok** ? Des lives de **24 heures d'affilée**. Sujet du jour : **« Dieu n'existe pas »**.",
-         tag="PENDANT CE TEMPS", bg="noir", mark="?", gag=dict(kind="image", file="dieu.png", h=760, cy=0.62),
+         tag="PENDANT CE TEMPS", bg="noir", mark="?", gag=dict(kind="image", file="dieu.png", h=560, cy=0.46),
          source="Captures de lives TikTok, décembre 2026"),
     dict(voice="Dans un autre live, chrétien ou musulman, prouvez-moi que le libre arbitre existe.",
          sub="Autre live : **chrétien ou musulman**, prouvez-moi que **le libre arbitre** existe.",
-         tag="LIVE 2", bg="rouge", mark="?", gag=dict(kind="image", file="libre.png", h=620, cy=0.62),
+         tag="LIVE 2", bg="rouge", mark="?", gag=dict(kind="image", file="libre.png", h=480, cy=0.46),
          source="Captures de lives TikTok, décembre 2026"),
     dict(voice="Ou encore : il n'y a que de faux dieux, de faux pasteurs et de faux prophètes, et ça débat pendant des heures.",
          sub="Ou encore : **de faux dieux**, **de faux pasteurs**, **de faux prophètes**.",
-         tag="LIVE 3", bg="noir", mark="?", gag=dict(kind="image", file="faux.png", h=760, cy=0.62),
+         tag="LIVE 3", bg="noir", mark="?", gag=dict(kind="image", file="faux.png", h=560, cy=0.46),
          source="Captures de lives TikTok, décembre 2026"),
     dict(voice="Et le top : qu'est-ce qui pousse un homme à ne pas toucher sa femme pendant des années ? Des débats stériles, toute la nuit, jusqu'au petit matin.",
          sub="Et le top : **qu'est-ce qui pousse un homme à ne pas toucher sa femme** pendant des années ? Des **débats stériles**, toute la nuit.",
-         tag="LIVE 4", bg="rouge", mark="?", gag=dict(kind="image", file="couple.png", h=620, cy=0.62),
+         tag="LIVE 4", bg="rouge", mark="?", gag=dict(kind="image", file="couple.png", h=480, cy=0.46),
          source="Captures de lives TikTok, décembre 2026"),
     dict(voice="Si toi aussi ça te fait mal au cœur, abonne-toi, et partage cette vidéo à un frère qui passe ses nuits en live.",
          sub="Si ça te fait mal au cœur : **abonne-toi**, et **PARTAGE** à un frère qui passe **ses nuits en live**.",
@@ -942,7 +942,7 @@ def draw_gag(img, seg, local, t):
             hh = g.get("h", 640)
             _gag_images[g["file"]] = im0.resize((int(im0.width * hh / im0.height), hh), Image.LANCZOS)
         im = _gag_images[g["file"]]
-        sc = max(k, 0.05)
+        sc = max(k, 0.05) * (1 + 0.035 * lt)          # léger zoom continu : l'image ne fige jamais
         w2, h2 = int(im.width * sc), int(im.height * sc)
         cyi = H * g.get("cy", 0.64)
         card(img, [W / 2 - w2 / 2 - 10, cyi - h2 / 2 - 10, W / 2 + w2 / 2 + 10, cyi + h2 / 2 + 10], fill=(255, 255, 255), outline=BLUE, radius=18)
