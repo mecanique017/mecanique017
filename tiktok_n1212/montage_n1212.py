@@ -76,8 +76,8 @@ BG = {  # (centre, bord) des fonds dégradés
 #    Mots-clés : *mot* = surligné jaune ; **mot** = encadré rouge + impact sonore
 # ---------------------------------------------------------------------------
 SEGMENTS = [
-    dict(voice="Elnet. Retiens bien ce nom. Selon L'Humanité, ce réseau pousserait David Lisnard vers l'Élysée. Écoute le journaliste qui a enquêté.",
-         sub="**ELNET.** Retiens bien ce nom. Selon **L'Humanité**, ce réseau pousserait **David Lisnard** vers l'Élysée. Écoute.",
+    dict(voice="Elnet. Retiens bien ce nom. D'après L'Humanité, ce réseau pousserait David Lisnard vers l'Élysée. Écoute le journaliste qui a enquêté.",
+         sub="**ELNET.** Retiens bien ce nom. D'après **L'Humanité**, ce réseau pousserait **David Lisnard** vers l'Élysée. Écoute.",
          tag="ELNET", bg="rouge", mark="!", gag=None,
          neon=dict(title="LES RÉSEAUX DE LISNARD", color="rouge", people=[dict(x=0.5, label="DAVID LISNARD", color="bleu")], alert=("LOBBY PRO-ISRAÉLIEN", "rouge")),
          source="L'Humanité, 12/2026 · registre HATVP",
@@ -108,8 +108,8 @@ SEGMENTS = [
          neon=dict(title="AGIR ENSEMBLE", color="jaune", people=[dict(x=0.28, label="BENSEMHOUN", color="jaune"), dict(x=0.72, label="LISNARD", color="bleu")], tags=[("PATRON D'ELNET FRANCE", "orange"), ("NEWSLETTER PRO-LISNARD", "blanc")]),
          source="L'Humanité, 12/2026 · Charlie Hebdo, 30/03/2026",
          extract=dict(file="v1.mp4", src=119.4, end=135.95, crop="576:820:0:60", label="Simon Guichard (L'Humanité) : le tweet d'Arié Bensemhoun, 09/2025")),
-    dict(voice="Alors, à qui ça profite ? D'un côté, des insoumis salis par de fausses accusations. De l'autre, un candidat de droite, au coude à coude avec Mélenchon dans les sondages, mis en avant par ce réseau.",
-         sub="Alors, **à qui ça profite ?** D'un côté, des **insoumis salis** par de fausses accusations. De l'autre, un **candidat de droite**, au coude à coude avec **Mélenchon**, mis en avant par ce réseau.",
+    dict(voice="Alors, à qui ça profite ? D'un côté, des insoumis salis par de fausses accusations. De l'autre, un candidat de droite, qui dispute la deuxième place à Mélenchon dans les sondages, et que ce réseau met en avant.",
+         sub="Alors, **à qui ça profite ?** D'un côté, des **insoumis salis** par de fausses accusations. De l'autre, un **candidat de droite** qui dispute **la 2e place à Mélenchon**, et que ce réseau met en avant.",
          tag="À QUI ÇA PROFITE ?", bg="rouge", mark="?", gag=None,
          neon=dict(title="À QUI ÇA PROFITE ?", color="rouge", stack=(6, "jaune"), people=[dict(x=0.25, label="LFI", color="rouge"), dict(x=0.75, label="LISNARD", color="bleu")], alert=("2E PLACE EN JEU", "jaune")),
          source="Sondages Ifop · Reuters, 10/12/2026"),
@@ -128,7 +128,7 @@ EXTRACT_SRC = os.path.join(EXTRACT_DIR, "v1.mp4")
 EXTRACT_CREDIT = "Extraits : L'Humanité (@lhumanitefr, TikTok) · droit de citation"
 EXT_PAD = 0.12
 
-SPOKEN = {"20 heures": "vingt heures", "3": "trois"}
+SPOKEN = {"20 heures": "vingt heures", "3": "trois", "2e": "deuxième"}
 
 
 # ---------------------------------------------------------------------------
