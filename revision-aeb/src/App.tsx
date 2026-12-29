@@ -11,7 +11,7 @@ import Schemas from './pages/Schemas'
 
 const PAGES = [
   ['accueil', 'Accueil'],
-  ['fiches', 'Fiches'],
+  ['fiches', 'Révision QCM'],
   ['schemas', 'Schémas'],
   ['examen', 'Examen blanc'],
   ['bonus', 'Bonus'],

@@ -16,7 +16,7 @@ Version sans Node : `npm run build` produit `dist/index.html`, un seul fichier a
 
 | Page | Rôle |
 |---|---|
-| Fiches | Filtres sujet / session / thème / statut, indices puis corrigé, pièges, règles de copie |
+| Révision QCM | Chaque question en un ou plusieurs QCM (`src/data/qcm.json`), choix mélangés, classement automatique, puis corrigé à rédiger |
 | Schémas | Zoom, repères masquables, saisie des noms et correction, éditeur de repères |
 | Examen blanc | 2 h, sujet complet ou mixte, auto-évaluation au barème, historique |
 | Bonus | 31 questions hors PDF |
@@ -41,3 +41,4 @@ Les PDF d'origine ne sont pas versionnés, car le dépôt est public. Pour rég�
 - Les PDF ne contiennent que les questions. Les corrigés sont des propositions, pas le corrigé officiel ; ils sont modifiables dans l'application.
 - `verification_requise: true` signale une réponse ou un repère à confirmer ; `note_verification` dit pourquoi.
 - Les coordonnées des repères sont en % de l'image.
+- Modifier un corrigé dans l'application ne change pas le QCM correspondant : il s'édite dans `src/data/qcm.json`.

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import donnees from '../src/data/questions.json'
 import { comparer } from '../src/lib/compare'
 import { noter, proposer, tirer } from '../src/lib/examen'
+import { enQcm, estJuste } from '../src/lib/qcm'
 import { duSujet, memeNotion } from '../src/lib/questions'
 import { lireEtat } from '../src/lib/store'
 import { fusionner } from '../src/lib/sync'
@@ -101,5 +102,30 @@ describe('sauvegarde sur le compte', () => {
     )
     expect(f.progression).toEqual({ a: 'acquis', b: 'a_revoir' })
     expect(f.historique.map((x) => x.date)).toEqual([1, 2, 3])
+  })
+})
+
+describe('révision en QCM', () => {
+  it('chaque question a au moins un QCM valable', () => {
+    for (const x of Q) {
+      const serie = enQcm(x)
+      expect(serie.length, x.id).toBeGreaterThan(0)
+      for (const c of serie) {
+        const nom = `${x.id} ${c.enonce}`
+        expect(new Set(c.choix).size, nom).toBe(c.choix.length)
+        expect(c.choix.length, nom).toBeGreaterThanOrEqual(3)
+        expect(c.bonnes.length, nom).toBeGreaterThan(0)
+        expect(c.bonnes.length, nom).toBeLessThan(c.choix.length)
+      }
+    }
+  })
+  it('un schéma donne un QCM par repère demandé', () => {
+    const serie = enQcm(q('pac-09'))
+    expect(serie).toHaveLength(11)
+    for (const c of serie) expect(c.choix[c.bonnes[0]]).toBe(q('pac-09').hotspots!.find((h) => h.id === c.repere)!.label)
+  })
+  it('exige toutes les bonnes réponses et elles seules', () => {
+    const c = { enonce: '', choix: ['a', 'b', 'c'], bonnes: [0, 2] }
+    expect([estJuste(c, [2, 0]), estJuste(c, [0]), estJuste(c, [0, 1, 2])]).toEqual([true, false, false])
   })
 })
