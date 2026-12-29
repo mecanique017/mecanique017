@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-fond: #f3f5f6;
+  --color-encre: #17212b;
+  --color-sourd: #55626f;
+  --color-trait: #cfd6dc;
+  --color-bleu: #1c4a80;
+  --color-bleu-pale: #e5edf6;
+  --color-repere: #b84a00;
+  --color-vert: #1c6b3f;
+  --color-vert-pale: #e3f1e8;
+  --color-rouge: #a92a2a;
+  --color-rouge-pale: #f9e7e6;
+  --color-ambre: #7a5200;
+  --color-ambre-pale: #fbf0d6;
+}
+
+@layer base {
+  body { @apply bg-fond text-encre antialiased; }
+  h1 { @apply text-2xl font-bold text-balance; }
+  h2 { @apply text-lg font-semibold text-balance; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-bleu); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-trait bg-white px-4 py-2 text-sm font-medium hover:border-bleu disabled:opacity-45; }
+  .btn-1 { @apply border-bleu bg-bleu text-white hover:bg-encre; }
+  .champ { @apply min-h-11 w-full rounded-md border border-trait bg-white px-3 py-2 text-base; }
+  .panneau { @apply rounded-lg border border-trait bg-white p-4 sm:p-6; }
+  .avis { @apply rounded-md bg-ambre-pale px-3 py-2 text-sm text-ambre; }
+}

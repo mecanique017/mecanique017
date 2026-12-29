@@ -1,0 +1,4 @@
+node_modules
+dist
+# Sujets originaux : à déposer localement, non publiés (dépôt public)
+sources/*.pdf
