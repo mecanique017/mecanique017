@@ -64,8 +64,18 @@ let erreur = false
 const abonnes = new Set<() => void>()
 const prevenir = () => abonnes.forEach((f) => f())
 
+let surModification: (() => void) | undefined
+/** Prévient la sauvegarde sur le compte à chaque changement fait par l'utilisateur. */
+export const enModification = (f: () => void) => { surModification = f }
+export const valeur = () => etat
+
 export function modifier(f: (e: Etat) => Etat) {
-  etat = f(etat)
+  remplacer(f(etat))
+  surModification?.()
+}
+
+export function remplacer(nouveau: Etat) {
+  etat = nouveau
   try {
     localStorage.setItem(CLE, JSON.stringify(etat))
     erreur = false
@@ -100,13 +110,4 @@ export function corriger(id: string, c: Partial<Etat['corrections'][string]>) {
     if (!Object.keys(suite).length) delete corrections[id]
     return { ...e, corrections }
   })
-}
-
-export function telecharger(nom: string, contenu: unknown) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(contenu, null, 2)], { type: 'application/json' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = nom
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

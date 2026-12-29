@@ -5,6 +5,7 @@ import { comparer } from '../src/lib/compare'
 import { noter, proposer, tirer } from '../src/lib/examen'
 import { duSujet, memeNotion } from '../src/lib/questions'
 import { lireEtat } from '../src/lib/store'
+import { fusionner } from '../src/lib/sync'
 import type { ExamenEnCours, Question } from '../src/types'
 
 const Q = donnees as Question[]
@@ -87,5 +88,18 @@ describe('import', () => {
   it('conserve corrections et historique', () => {
     const c = { 'pac-09': { verifie: true, hotspots: [{ id: '1', x: 5, y: 5, label: 'Berceau', alias: [], demande: true }] } }
     expect(lireEtat({ version: 1, corrections: c }).corrections).toEqual(c)
+  })
+})
+
+describe('sauvegarde sur le compte', () => {
+  it('fusionne deux appareils sans rien perdre ni dupliquer', () => {
+    const vide = lireEtat({ version: 1, corrections: {} })
+    const r = (date: number) => ({ date, sujet: 'mixte', points: 1, total: 20, note20: 1, dureeMin: 5, parTheme: {} }) as never
+    const f = fusionner(
+      { ...vide, progression: { a: 'acquis', b: 'acquis' }, historique: [r(1), r(3)] },
+      { ...vide, progression: { b: 'a_revoir' }, historique: [r(1), r(2)] },
+    )
+    expect(f.progression).toEqual({ a: 'acquis', b: 'a_revoir' })
+    expect(f.historique.map((x) => x.date)).toEqual([1, 2, 3])
   })
 })

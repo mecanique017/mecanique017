@@ -24,7 +24,7 @@ export default function Schemas({ id }: { id?: string }) {
     <div className="space-y-5">
       <h1>Schémas interactifs</h1>
       <label className="block max-w-lg text-sm">Schéma
-        <select className="champ mt-1" value={base.id} onChange={(e) => { location.hash = `#/schemas/${e.target.value}` }}>
+        <select className="champ mt-1" value={base.id} onChange={(e) => { location.hash = `#schemas-${e.target.value}` }}>
           {[...new Set(FIGURES.map(origine))].map((o) => (
             <optgroup key={o} label={o}>
               {FIGURES.filter((f) => origine(f) === o).map((f) => (

@@ -15,9 +15,9 @@ export default function Accueil() {
           <h1>Mise en situation professionnelle, auto-engins blindés</h1>
           <p className="mt-2 max-w-prose text-sourd">Les quatre sujets de février et septembre 2026, corrigés et découpés en fiches, schémas et examens blancs. Épreuve : 2 heures, coefficient 2.</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <a className="btn btn-1" href="#/fiches">Réviser les fiches</a>
-            <a className="btn" href="#/schemas">Travailler les schémas</a>
-            <a className="btn" href="#/examen">{examen ? 'Reprendre l’examen blanc' : 'Passer un examen blanc'}</a>
+            <a className="btn btn-1" href="#fiches">Réviser les fiches</a>
+            <a className="btn" href="#schemas">Travailler les schémas</a>
+            <a className="btn" href="#examen">{examen ? 'Reprendre l’examen blanc' : 'Passer un examen blanc'}</a>
           </div>
         </div>
         <section>

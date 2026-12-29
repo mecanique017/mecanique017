@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { demander } from '../components/Confirmation'
 import { Choix, Corrige, Entete, Figure, Pieges, ReglesCopie } from '../components/Question'
 import { comparer } from '../lib/compare'
 import { COEFFICIENT, DUREE_MS, noter, proposer, tirer } from '../lib/examen'
@@ -87,9 +88,9 @@ function Chrono({ debut }: { debut: number }) {
 function Epreuve({ examen, questions }: { examen: ExamenEnCours; questions: Question[] }) {
   const faits = questions.filter((q) => repondu(examen.reponses[q.id])).length
   const repondre = (id: string, r: Reponse) => majExamen((x) => ({ ...x, reponses: { ...x.reponses, [id]: { ...x.reponses[id], ...r } } }))
-  const rendre = () => {
-    if (!confirm(`Rendre la copie ? ${faits} question(s) traitée(s) sur ${questions.length}.`)) return
-    majExamen((x) => ({ ...x, fin: Math.min(Date.now(), x.debut + DUREE_MS) }))
+  const rendre = async () => {
+    if (!(await demander(`Rendre la copie ? ${faits} question(s) traitée(s) sur ${questions.length}.`, 'Rendre'))) return
+    majExamen((x) => ({ ...x, fin: x.fin ?? Math.min(Date.now(), x.debut + DUREE_MS) }))
     haut()
   }
   return (
@@ -99,7 +100,7 @@ function Epreuve({ examen, questions }: { examen: ExamenEnCours; questions: Ques
         <Chrono debut={examen.debut} />
         <span className="text-sm">{faits} / {questions.length} traitées</span>
         <div className="flex gap-2">
-          <button type="button" className="btn" onClick={() => confirm('Abandonner cet examen ? Vos réponses seront perdues.') && modifier((e) => ({ ...e, examen: null }))}>Abandonner</button>
+          <button type="button" className="btn" onClick={async () => { if (await demander('Abandonner cet examen ? Vos réponses seront perdues.', 'Abandonner l’examen')) modifier((e) => ({ ...e, examen: null })) }}>Abandonner</button>
           <button type="button" className="btn btn-1" onClick={rendre}>Rendre la copie</button>
         </div>
       </div>
@@ -206,7 +207,7 @@ function Bilan({ r, fermer }: { r: Resultat; fermer: () => void }) {
             <td className="w-24 text-right tabular-nums">{nombre(v.points)} / {nombre(v.total)}</td></tr>
         ))}</tbody>
       </table>
-      <div className="flex gap-3"><a className="btn" href="#/fiches">Revoir les fiches</a><button type="button" className="btn btn-1" onClick={fermer}>Retour aux examens</button></div>
+      <div className="flex gap-3"><a className="btn" href="#fiches">Revoir les fiches</a><button type="button" className="btn btn-1" onClick={fermer}>Retour aux examens</button></div>
     </div>
   )
 }

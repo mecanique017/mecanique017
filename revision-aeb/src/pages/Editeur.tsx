@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { demander } from '../components/Confirmation'
 import SchemaViewer from '../components/SchemaViewer'
 import { urlImage } from '../lib/questions'
-import { corriger, telecharger, useEtat } from '../lib/store'
+import { corriger, useEtat } from '../lib/store'
+import { telecharger } from '../lib/sync'
 import type { Hotspot, Question } from '../types'
 
 export default function Editeur({ q, origine }: { q: Question; origine: Question }) {
@@ -23,7 +25,7 @@ export default function Editeur({ q, origine }: { q: Question; origine: Question
 
   return (
     <div className="panneau space-y-5">
-      <p className="max-w-prose text-sm text-sourd">Glissez un repère pour le déplacer, touchez-le pour modifier son nom. Chaque changement est enregistré dans ce navigateur.</p>
+      <p className="max-w-prose text-sm text-sourd">Glissez un repère pour le déplacer, touchez-le pour modifier son nom. Chaque changement est enregistré.</p>
       {q.verification_requise && <p className="avis max-w-prose"><strong>À vérifier.</strong> {q.note_verification}</p>}
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
         <div>
@@ -34,9 +36,9 @@ export default function Editeur({ q, origine }: { q: Question; origine: Question
             {q.verification_requise
               ? <button type="button" className="btn" onClick={() => corriger(q.id, { verifie: true })}>Marquer comme vérifié</button>
               : perso?.verifie && <button type="button" className="btn" onClick={() => corriger(q.id, { verifie: undefined })}>Vérifié : annuler</button>}
-            <button type="button" className="btn" onClick={() => telecharger(`reperes-${q.id}.json`, { id: q.id, image_path: q.image_path, hotspots: liste })}>Exporter ces repères</button>
-            <button type="button" className="btn" disabled={!perso?.hotspots} onClick={() => {
-              if (confirm('Supprimer vos modifications de repères sur ce schéma ?')) { corriger(q.id, { hotspots: undefined }); setActif(undefined) }
+            <button type="button" className="btn" onClick={() => void telecharger(`reperes-${q.id}.json`, { id: q.id, image_path: q.image_path, hotspots: liste })}>Exporter ces repères</button>
+            <button type="button" className="btn" disabled={!perso?.hotspots} onClick={async () => {
+              if (await demander('Supprimer vos modifications de repères sur ce schéma ?', 'Supprimer')) { corriger(q.id, { hotspots: undefined }); setActif(undefined) }
             }}>Rétablir l’original</button>
           </div>
         </div>
