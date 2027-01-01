@@ -1,0 +1,3629 @@
+[
+  {
+    "id": "pac-01",
+    "zone": "pacifique",
+    "numero": 1,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Donnez l’ordre d’allumage d’un moteur 4 temps essence.",
+    "reponse_attendue": "Pour un moteur 4 cylindres en ligne : 1 – 3 – 4 – 2 (ordre le plus courant).",
+    "points_cles": [
+      "1 – 3 – 4 – 2 sur un 4 cylindres en ligne",
+      "Il existe aussi 1 – 2 – 4 – 3 sur certains moteurs",
+      "Un allumage tous les 180° de vilebrequin (720° / 4 cylindres)"
+    ],
+    "pieges_copie": [
+      "L’énoncé dit « 4 temps » et non « 4 cylindres » : écrire « pour un 4 cylindres en ligne » avant de donner l’ordre.",
+      "Ne pas répondre par les 4 temps (admission, compression…) : ce n’est pas la question."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-02",
+    "zone": "pacifique",
+    "numero": 2,
+    "theme": "trains_roulants",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quels sont les inconvénients de pneumatiques sous-gonflés sur un véhicule ? (Citez-en 4).",
+    "reponse_attendue": "1. Usure prématurée et irrégulière (les deux épaules de la bande de roulement).\n2. Surconsommation de carburant (résistance au roulement accrue).\n3. Échauffement du pneu, avec risque d’éclatement.\n4. Tenue de route dégradée et direction imprécise.\n\nAutres réponses recevables : distance de freinage allongée, risque d’aquaplanage accru, risque de déjantage.",
+    "points_cles": [
+      "Usure des épaules",
+      "Surconsommation",
+      "Échauffement / éclatement",
+      "Tenue de route et freinage dégradés"
+    ],
+    "pieges_copie": [
+      "0,25 point par réponse : 4 tirets nets, une idée par tiret.",
+      "« Usure » seul est vague : préciser « des bords extérieurs et intérieurs »."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-03",
+    "zone": "pacifique",
+    "numero": 3,
+    "theme": "trains_roulants",
+    "bareme": 1,
+    "type": "schema_hotspots",
+    "question": "Vous disposez de quatre pneumatiques présentant des usures anormales (A, B, C, D). Pour chacun d’entre eux, quelles peuvent être les causes possibles ? Précisez votre réponse en reportant les lettres associées sur votre copie de composition.",
+    "reponse_attendue": "A – Usure par plaques, localisée : amortisseurs défectueux, roue mal équilibrée, ou blocage de roue au freinage (méplat).\nB – Usure d’un seul côté : mauvais réglage de la géométrie (parallélisme ou carrossage).\nC – Usure des deux côtés : sous-gonflage.\nD – Usure au centre : surgonflage.",
+    "points_cles": [
+      "A : par plaques → amortisseur / équilibrage",
+      "B : un seul bord → parallélisme / carrossage",
+      "C : deux bords → sous-gonflage",
+      "D : centre → surgonflage"
+    ],
+    "pieges_copie": [
+      "Reporter la lettre devant chaque réponse : sans lettre, pas de point.",
+      "Donner la cause (sous-gonflage), pas seulement la description (usure des bords)."
+    ],
+    "session": "sep2026",
+    "image_path": "schemas/pacifique-q03-pneus.png",
+    "verification_requise": true,
+    "note_verification": "Pneu A : plusieurs causes sont défendables (amortisseurs, équilibrage, blocage au freinage). Les pneus B, C et D sont sans ambiguïté.",
+    "hotspots": [
+      {
+        "id": "A",
+        "x": 7.6,
+        "y": 95.7,
+        "label": "Amortisseurs défectueux ou mauvais équilibrage",
+        "alias": [
+          "amortisseur",
+          "amortisseur hs",
+          "amortisseur use",
+          "equilibrage",
+          "defaut equilibrage",
+          "suspension",
+          "blocage roue",
+          "freinage brutal"
+        ],
+        "demande": true,
+        "verification_requise": true,
+        "note": "Le sujet ne fournit pas de corrigé : cause à confirmer avec votre formateur."
+      },
+      {
+        "id": "B",
+        "x": 35.4,
+        "y": 95.7,
+        "label": "Mauvais réglage de la géométrie (parallélisme / carrossage)",
+        "alias": [
+          "parallelisme",
+          "carrossage",
+          "geometrie",
+          "train mal regle"
+        ],
+        "demande": true
+      },
+      {
+        "id": "C",
+        "x": 63.3,
+        "y": 95.7,
+        "label": "Sous-gonflage",
+        "alias": [
+          "sous gonflage",
+          "sous gonfle",
+          "sousgonflage",
+          "sousgonfle",
+          "manque pression",
+          "pression insuffisante"
+        ],
+        "demande": true
+      },
+      {
+        "id": "D",
+        "x": 91.1,
+        "y": 95.7,
+        "label": "Surgonflage",
+        "alias": [
+          "surgonflage",
+          "sur gonflage",
+          "surgonfle",
+          "sur gonfle",
+          "exces pression",
+          "trop pression",
+          "pression excessive"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "pac-04",
+    "zone": "pacifique",
+    "numero": 4,
+    "theme": "elec_ve",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Quelle est la valeur optimale de la tension en sortie d’alternateur avec un fonctionnement normal ?",
+    "reponse_attendue": "Environ 14 V : entre 13,8 V et 14,4 V, moteur tournant, sur un circuit 12 V.",
+    "points_cles": [
+      "Plage usuelle : 13,8 à 14,4 V",
+      "Moteur tournant, mesure aux bornes de la batterie"
+    ],
+    "pieges_copie": [
+      "Ne pas écrire 12 V : c’est la tension nominale du réseau (batterie au repos ≈ 12,6 V).",
+      "Mettre l’unité (V).",
+      "Un alternateur piloté peut sortir de cette plage : le signaler seulement si vous avez la place."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-05",
+    "zone": "pacifique",
+    "numero": 5,
+    "theme": "moteur_depollution",
+    "bareme": 0.75,
+    "type": "redaction",
+    "question": "Citez trois différents types de distribution sur un moteur 4 temps essence.",
+    "reponse_attendue": "Selon l’entraînement :\n1. par courroie crantée ;\n2. par chaîne ;\n3. par pignons (cascade d’engrenages).",
+    "points_cles": [
+      "Courroie",
+      "Chaîne",
+      "Pignons / cascade d’engrenages",
+      "Autre classement possible : soupapes latérales, culbutée (arbre à cames latéral), arbre(s) à cames en tête"
+    ],
+    "pieges_copie": [
+      "Question ambiguë : annoncer le critère choisi (« selon le mode d’entraînement »).",
+      "Ne pas mélanger les deux classements dans la même liste."
+    ],
+    "session": "sep2026",
+    "verification_requise": true,
+    "note_verification": "« Types de distribution » peut viser l’entraînement (courroie, chaîne, pignons) ou la position de l’arbre à cames (latéral, simple ou double arbre à cames en tête). Réponse retenue : l’entraînement."
+  },
+  {
+    "id": "pac-06",
+    "zone": "pacifique",
+    "numero": 6,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quels sont les problèmes les plus fréquents liés à la distribution sur un moteur essence 4 temps ? (Citez-en 4).",
+    "reponse_attendue": "1. Courroie usée, craquelée ou rompue (contact soupapes / pistons possible).\n2. Chaîne détendue ou allongée (bruit de claquement).\n3. Tendeur ou galet défectueux.\n4. Mauvais calage de la distribution (décalage d’une ou plusieurs dents).\n\nAutres réponses recevables : fuite d’huile ou de liquide de refroidissement sur la courroie, pompe à eau grippée, déphaseur d’arbre à cames défectueux.",
+    "points_cles": [
+      "Rupture ou usure de la courroie",
+      "Allongement de la chaîne",
+      "Tendeur / galets HS",
+      "Décalage du calage"
+    ],
+    "pieges_copie": [
+      "Citer un défaut ET l’organe : « galet tendeur grippé » plutôt que « galet ».",
+      "0,25 point par problème : s’arrêter à 4 réponses solides."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-07",
+    "zone": "pacifique",
+    "numero": 7,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quelle est la durée de vie moyenne d’une courroie de distribution (courroie sèche de distribution sur un moteur de RENAULT Clio 1,5 DCI) ?",
+    "reponse_attendue": "Environ 120 000 km ou 5 ans, au premier des deux termes atteint. La préconisation exacte dépend de la génération et de l’année : c’est le carnet d’entretien qui fait foi.",
+    "points_cles": [
+      "120 000 km",
+      "5 ans",
+      "Au premier des deux termes échu",
+      "Remplacer le kit complet (galets) et contrôler la pompe à eau"
+    ],
+    "pieges_copie": [
+      "Donner les DEUX critères : kilométrage et durée.",
+      "Écrire « au premier des deux termes échu »."
+    ],
+    "session": "sep2026",
+    "verification_requise": true,
+    "note_verification": "Intervalle variable selon la version : 120 000 km / 5 ans est le plus cité (Clio 3), un guide annonce 150 000 km / 6 ans pour la Clio 4. Chiffre officiel Renault non retrouvé : à confirmer dans un carnet d’entretien."
+  },
+  {
+    "id": "pac-08",
+    "zone": "pacifique",
+    "numero": 8,
+    "theme": "securite_atelier",
+    "bareme": 2,
+    "type": "redaction",
+    "question": "Quelles sont les précautions à prendre lors du levage d’un véhicule ? (3 réponses attendues par question).\na) À l’aide d’un cric d’atelier\nb) À l’aide d’un pont élévateur 2 colonnes",
+    "reponse_attendue": "a) Cric d’atelier\n1. Travailler sur un sol plat, dur et stable ; serrer le frein à main et caler les roues restées au sol.\n2. Placer le cric sous un point de levage prévu par le constructeur et respecter sa capacité (CMU).\n3. Poser le véhicule sur des chandelles avant toute intervention : ne jamais travailler sous un véhicule tenu par le seul cric.\n\nb) Pont 2 colonnes\n1. Vérifier que la masse du véhicule est inférieure à la capacité du pont et bien centrer le véhicule (centre de gravité entre les colonnes).\n2. Positionner les bras et tampons sous les points de levage du constructeur et vérifier le verrouillage des bras.\n3. Lever de quelques centimètres, contrôler la stabilité, puis monter ; s’assurer que personne n’est dans la zone et que les sécurités sont enclenchées.",
+    "points_cles": [
+      "Cric : sol plat, calage, frein à main",
+      "Cric : point de levage constructeur, CMU",
+      "Cric : chandelles obligatoires",
+      "Pont : masse / capacité, centrage",
+      "Pont : tampons sous les points de levage, bras verrouillés",
+      "Pont : essai à quelques centimètres, zone dégagée"
+    ],
+    "pieges_copie": [
+      "Traiter a) et b) séparément, 3 réponses chacun : 6 réponses pour 2 points.",
+      "Ne pas répéter « points de levage constructeur » comme unique idée dans les deux parties."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-09",
+    "zone": "pacifique",
+    "numero": 9,
+    "theme": "trains_roulants",
+    "bareme": 2.75,
+    "type": "schema_hotspots",
+    "question": "Indiquez, sur votre copie de composition, le nom des éléments repérés sur le schéma ci-dessous :\n→ 1 ; 2 ; 3 ; 4 ; 5 ; 6 ; 7 ; 9 ; 12 ; 14 ; 16.",
+    "reponse_attendue": "1 – Berceau (traverse) de train avant\n2 – Bras (triangle) inférieur de suspension\n3 – Rotule inférieure\n4 – Pivot (porte-moyeu, porte-fusée)\n5 – Moyeu de roue\n6 – Roulement de roue\n7 – Barre stabilisatrice (antiroulis)\n9 – Amortisseur (jambe de force McPherson)\n12 – Support supérieur d’amortisseur\n14 – Butée de choc (tampon)\n16 – Ressort de suspension hélicoïdal",
+    "points_cles": [
+      "11 éléments demandés, 0,25 point chacun",
+      "Train de type pseudo-McPherson",
+      "Le 8 (biellette) n’est pas demandé : ne pas le confondre avec la barre 7"
+    ],
+    "pieges_copie": [
+      "Seuls 11 repères sur 17 sont demandés : les autres ne rapportent rien.",
+      "Bien distinguer 4 (pivot), 5 (moyeu) et 6 (roulement).",
+      "Écrire « numéro – nom » sur la copie, jamais sur le schéma du sujet."
+    ],
+    "session": "sep2026",
+    "image_path": "schemas/pacifique-q09-train-avant.png",
+    "verification_requise": true,
+    "note_verification": "Les 11 repères demandés sont lisibles. Les noms des repères 10, 11 et 13, non demandés, sont déduits de la vue éclatée et restent à confirmer.",
+    "hotspots": [
+      {
+        "id": "1",
+        "x": 12.96,
+        "y": 59.57,
+        "label": "Berceau",
+        "alias": [
+          "traverse",
+          "berceau moteur",
+          "berceau train avant",
+          "traverse avant",
+          "faux chassis"
+        ],
+        "demande": true
+      },
+      {
+        "id": "2",
+        "x": 42.22,
+        "y": 93.09,
+        "label": "Bras inférieur de suspension",
+        "alias": [
+          "bras inferieur",
+          "triangle inferieur",
+          "triangle",
+          "triangle suspension",
+          "bras suspension"
+        ],
+        "demande": true
+      },
+      {
+        "id": "3",
+        "x": 55.3,
+        "y": 88.83,
+        "label": "Rotule inférieure",
+        "alias": [
+          "rotule",
+          "rotule suspension",
+          "rotule pivot",
+          "rotule bras"
+        ],
+        "demande": true
+      },
+      {
+        "id": "4",
+        "x": 80.25,
+        "y": 74.23,
+        "label": "Pivot",
+        "alias": [
+          "porte moyeu",
+          "porte fusee",
+          "pivot roue",
+          "fusee"
+        ],
+        "demande": true
+      },
+      {
+        "id": "5",
+        "x": 83.71,
+        "y": 79.61,
+        "label": "Moyeu",
+        "alias": [
+          "moyeu roue"
+        ],
+        "demande": true
+      },
+      {
+        "id": "6",
+        "x": 59.66,
+        "y": 80.31,
+        "label": "Roulement de roue",
+        "alias": [
+          "roulement",
+          "roulement moyeu"
+        ],
+        "demande": true
+      },
+      {
+        "id": "7",
+        "x": 45.61,
+        "y": 51.47,
+        "label": "Barre stabilisatrice",
+        "alias": [
+          "barre antiroulis",
+          "barre anti roulis",
+          "stabilisatrice",
+          "anti roulis",
+          "antiroulis",
+          "barre anti devers"
+        ],
+        "demande": true
+      },
+      {
+        "id": "8",
+        "x": 50.64,
+        "y": 44.41,
+        "label": "Biellette de barre stabilisatrice",
+        "alias": [
+          "biellette",
+          "biellette stabilisatrice",
+          "biellette antiroulis",
+          "biellette anti roulis"
+        ],
+        "demande": false
+      },
+      {
+        "id": "9",
+        "x": 75.35,
+        "y": 62.99,
+        "label": "Amortisseur",
+        "alias": [
+          "jambe force",
+          "jambe mc pherson",
+          "jambe mcpherson",
+          "corps amortisseur"
+        ],
+        "demande": true
+      },
+      {
+        "id": "10",
+        "x": 92.25,
+        "y": 4.68,
+        "label": "Capuchon de protection",
+        "alias": [
+          "capuchon",
+          "cache",
+          "obturateur",
+          "couvercle",
+          "cache poussiere"
+        ],
+        "demande": false,
+        "verification_requise": true,
+        "note": "Nom déduit de la forme : à confirmer."
+      },
+      {
+        "id": "11",
+        "x": 90.98,
+        "y": 10.68,
+        "label": "Rondelle / coupelle de butée",
+        "alias": [
+          "rondelle",
+          "coupelle",
+          "coupelle rebond"
+        ],
+        "demande": false,
+        "verification_requise": true,
+        "note": "Rondelle ou coupelle selon la nomenclature : à confirmer."
+      },
+      {
+        "id": "12",
+        "x": 95.4,
+        "y": 16.2,
+        "label": "Support supérieur d’amortisseur",
+        "alias": [
+          "support amortisseur",
+          "coupelle amortisseur",
+          "coupelle superieure amortisseur",
+          "platine amortisseur",
+          "support superieur",
+          "coupelle superieure",
+          "silentbloc amortisseur"
+        ],
+        "demande": true
+      },
+      {
+        "id": "13",
+        "x": 93.03,
+        "y": 26.82,
+        "label": "Roulement de butée (butée à billes)",
+        "alias": [
+          "butee billes",
+          "roulement butee",
+          "roulement amortisseur",
+          "roulement coupelle",
+          "roulement"
+        ],
+        "demande": false,
+        "verification_requise": true,
+        "note": "Butée à billes probable d’après sa position sous le support 12 : à confirmer."
+      },
+      {
+        "id": "14",
+        "x": 91.7,
+        "y": 32.89,
+        "label": "Butée de choc",
+        "alias": [
+          "tampon",
+          "butee talonnement",
+          "butee amortisseur",
+          "butee caoutchouc",
+          "butee",
+          "butee compression",
+          "tampon choc",
+          "butee attaque"
+        ],
+        "demande": true
+      },
+      {
+        "id": "15",
+        "x": 61.18,
+        "y": 5.8,
+        "label": "Coupelle supérieure de ressort",
+        "alias": [
+          "coupelle ressort",
+          "coupelle superieure",
+          "coupelle appui ressort",
+          "siege ressort"
+        ],
+        "demande": false
+      },
+      {
+        "id": "16",
+        "x": 59.96,
+        "y": 22.7,
+        "label": "Ressort de suspension",
+        "alias": [
+          "ressort",
+          "ressort helicoidal",
+          "ressort amortisseur"
+        ],
+        "demande": true
+      },
+      {
+        "id": "17",
+        "x": 64.39,
+        "y": 35.75,
+        "label": "Soufflet de protection",
+        "alias": [
+          "soufflet",
+          "soufflet amortisseur",
+          "protecteur amortisseur",
+          "cache poussiere"
+        ],
+        "demande": false
+      }
+    ]
+  },
+  {
+    "id": "pac-10",
+    "zone": "pacifique",
+    "numero": 10,
+    "theme": "securite_atelier",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quelles sont les protections intérieures à mettre dans un véhicule lors de son arrivée à l’atelier ? (Citez-en 4).",
+    "reponse_attendue": "1. Housse de siège.\n2. Housse (protection) de volant.\n3. Tapis de sol jetable.\n4. Housse de pommeau de levier de vitesses et de frein à main.",
+    "points_cles": [
+      "Housse de siège",
+      "Protection de volant",
+      "Tapis de sol",
+      "Housse de levier de vitesses / frein à main"
+    ],
+    "pieges_copie": [
+      "« Intérieures » : les housses d’aile et de calandre sont des protections extérieures, donc hors sujet.",
+      "0,25 point par réponse : exactement 4 éléments."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-11",
+    "zone": "pacifique",
+    "numero": 11,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quelles sont les 2 formations nécessaires aux professionnels pour intervenir sur un problème de climatisation sur un véhicule électrique ?",
+    "reponse_attendue": "1. Habilitation électrique pour véhicules électriques et hybrides (norme NF C 18-550).\n2. Attestation d’aptitude à la manipulation des fluides frigorigènes (catégorie V pour la climatisation automobile).",
+    "points_cles": [
+      "Habilitation électrique NF C 18-550 (symboles en « L »)",
+      "Attestation d’aptitude fluides frigorigènes, catégorie V",
+      "Raison : compresseur haute tension + gaz à effet de serre fluoré"
+    ],
+    "pieges_copie": [
+      "Ne pas confondre attestation d’aptitude (la personne) et attestation de capacité (l’entreprise).",
+      "Citer les deux risques : électrique et fluide."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-12",
+    "zone": "pacifique",
+    "numero": 12,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quelle habilitation faut-il pour consigner ou déconsigner un véhicule électrique ?",
+    "reponse_attendue": "L’habilitation BCL : chargé de consignation, basse tension, opérations sur véhicules (NF C 18-550).",
+    "points_cles": [
+      "B = basse tension",
+      "C = consignation",
+      "L = véhicules et engins à énergie électrique embarquée"
+    ],
+    "pieges_copie": [
+      "Écrire BCL et non BC : BC concerne les installations électriques (NF C 18-510).",
+      "B2VL ou B1VL autorisent des travaux, pas la consignation à elles seules.",
+      "Développer le sigle pour sécuriser le point."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-13",
+    "zone": "pacifique",
+    "numero": 13,
+    "theme": "trains_roulants",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Quelles sont les précautions à prendre au niveau du volant avant de régler le parallélisme ?",
+    "reponse_attendue": "Mettre le volant droit (direction au point milieu, roues en ligne droite), puis l’immobiliser avec un bloque-volant.",
+    "points_cles": [
+      "Volant centré / point milieu",
+      "Volant bloqué avec un bloque-volant"
+    ],
+    "pieges_copie": [
+      "Deux idées attendues : centrer ET bloquer."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-14",
+    "zone": "pacifique",
+    "numero": 14,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle du système vision « affichage tête haute » ?",
+    "reponse_attendue": "Il projette les informations essentielles de conduite (vitesse, navigation, alertes des aides à la conduite) sur le pare-brise ou sur une lame transparente, dans le champ de vision du conducteur, afin qu’il ne quitte pas la route des yeux.",
+    "points_cles": [
+      "Projection sur le pare-brise ou une lame",
+      "Vitesse, navigation, alertes",
+      "But : sécurité, le regard reste sur la route"
+    ],
+    "pieges_copie": [
+      "Donner le but (sécurité) et pas seulement le principe (projection)."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-15",
+    "zone": "pacifique",
+    "numero": 15,
+    "theme": "securite_atelier",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Sur la carte grise d’un véhicule de moins de 3,5 tonnes, que signifient PTAC et PTRA ? Quelle est la différence ?",
+    "reponse_attendue": "PTAC : poids total autorisé en charge, c’est-à-dire la masse maximale du véhicule seul, chargé (repère F.2).\nPTRA : poids total roulant autorisé, c’est-à-dire la masse maximale de l’ensemble véhicule + remorque (repère F.3).\nDifférence : le PTAC concerne le véhicule seul, le PTRA l’ensemble roulant avec sa remorque.",
+    "points_cles": [
+      "PTAC = véhicule seul en charge (F.2)",
+      "PTRA = ensemble véhicule + remorque (F.3)",
+      "PTRA − PTAC = masse remorquable, véhicule chargé au maximum"
+    ],
+    "pieges_copie": [
+      "Trois éléments à donner : deux définitions et la différence.",
+      "« Roulant autorisé » et non « remorque autorisée »."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-16",
+    "zone": "pacifique",
+    "numero": 16,
+    "theme": "moteur_depollution",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Sur un moteur thermique, que signifie la cylindrée du moteur ?",
+    "reponse_attendue": "C’est le volume total balayé par l’ensemble des pistons entre le point mort bas et le point mort haut, exprimé en cm³ ou en litres.\nFormule : V = (π × D² / 4) × C × n (D : alésage, C : course, n : nombre de cylindres).",
+    "points_cles": [
+      "Volume balayé entre PMB et PMH",
+      "Multiplié par le nombre de cylindres",
+      "Unité : cm³ ou litres"
+    ],
+    "pieges_copie": [
+      "Volume « balayé » : le volume de la chambre de combustion n’est pas compris.",
+      "Préciser « pour tous les cylindres »."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-17",
+    "zone": "pacifique",
+    "numero": 17,
+    "theme": "moteur_depollution",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Quel dispositif, monté uniquement sur les moteurs diesel, est effectif avant de démarrer le véhicule ?",
+    "reponse_attendue": "Le système de préchauffage : les bougies de préchauffage chauffent la chambre de combustion avant le démarrage.",
+    "points_cles": [
+      "Bougies de préchauffage",
+      "Boîtier / relais de préchauffage",
+      "Voyant orange en forme de spirale"
+    ],
+    "pieges_copie": [
+      "Écrire « bougies de préchauffage », pas « bougies » seul (confusion avec l’allumage)."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-18",
+    "zone": "pacifique",
+    "numero": 18,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle d’un alternateur sur un véhicule thermique ?",
+    "reponse_attendue": "Moteur tournant, il transforme l’énergie mécanique (entraînement par la courroie d’accessoires) en énergie électrique, pour recharger la batterie et alimenter les consommateurs électriques du véhicule.",
+    "points_cles": [
+      "Énergie mécanique → énergie électrique",
+      "Recharge la batterie",
+      "Alimente les consommateurs moteur tournant"
+    ],
+    "pieges_copie": [
+      "Deux rôles attendus : recharger ET alimenter.",
+      "Ne pas confondre avec le démarreur (électrique → mécanique)."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "pac-19",
+    "zone": "pacifique",
+    "numero": 19,
+    "theme": "moteur_depollution",
+    "bareme": 0.5,
+    "type": "schema_hotspots",
+    "question": "Dans quel sens tourne le dernier engrenage ?",
+    "reponse_attendue": "Dans le sens anti-horaire (inverse des aiguilles d’une montre).\n\nMéthode : chaque engrènement extérieur inverse le sens, une courroie non croisée le conserve. Le premier pignon tourne dans le sens horaire (flèche). Il y a 9 engrènements et 2 courroies non croisées : 9 inversions, nombre impair, donc sens opposé au premier pignon.",
+    "points_cles": [
+      "Engrènement extérieur : le sens s’inverse",
+      "Courroie non croisée : le sens est conservé",
+      "9 inversions (impair) → sens opposé au départ"
+    ],
+    "pieges_copie": [
+      "Ne pas compter les courroies comme des inversions.",
+      "Écrire « horaire » ou « anti-horaire » plutôt que « à droite / à gauche »."
+    ],
+    "session": "sep2026",
+    "image_path": "schemas/pacifique-q19-engrenages.png",
+    "verification_requise": true,
+    "note_verification": "Les repères 1 à 11 ont été ajoutés pour l’entraînement : ils ne figurent pas sur le sujet. Le sens est déduit engrenage par engrenage.",
+    "hotspots": [
+      {
+        "id": "1",
+        "x": 12.84,
+        "y": 62.48,
+        "label": "Horaire",
+        "alias": [
+          "horaire",
+          "aiguilles montre",
+          "droite"
+        ],
+        "demande": false
+      },
+      {
+        "id": "2",
+        "x": 17.55,
+        "y": 26.32,
+        "label": "Anti-horaire",
+        "alias": [
+          "anti horaire",
+          "antihoraire",
+          "inverse aiguilles montre",
+          "contraire aiguilles montre",
+          "gauche"
+        ],
+        "demande": false
+      },
+      {
+        "id": "3",
+        "x": 32.53,
+        "y": 25.47,
+        "label": "Horaire",
+        "alias": [
+          "horaire",
+          "aiguilles montre",
+          "droite"
+        ],
+        "demande": false
+      },
+      {
+        "id": "4",
+        "x": 44.09,
+        "y": 20.71,
+        "label": "Anti-horaire",
+        "alias": [
+          "anti horaire",
+          "antihoraire",
+          "inverse aiguilles montre",
+          "contraire aiguilles montre",
+          "gauche"
+        ],
+        "demande": false
+      },
+      {
+        "id": "5",
+        "x": 41.78,
+        "y": 69.61,
+        "label": "Anti-horaire",
+        "alias": [
+          "anti horaire",
+          "antihoraire",
+          "inverse aiguilles montre",
+          "contraire aiguilles montre",
+          "gauche"
+        ],
+        "demande": false
+      },
+      {
+        "id": "6",
+        "x": 57.79,
+        "y": 73.85,
+        "label": "Horaire",
+        "alias": [
+          "horaire",
+          "aiguilles montre",
+          "droite"
+        ],
+        "demande": false
+      },
+      {
+        "id": "7",
+        "x": 69.35,
+        "y": 62.82,
+        "label": "Anti-horaire",
+        "alias": [
+          "anti horaire",
+          "antihoraire",
+          "inverse aiguilles montre",
+          "contraire aiguilles montre",
+          "gauche"
+        ],
+        "demande": false
+      },
+      {
+        "id": "8",
+        "x": 85.19,
+        "y": 67.57,
+        "label": "Anti-horaire",
+        "alias": [
+          "anti horaire",
+          "antihoraire",
+          "inverse aiguilles montre",
+          "contraire aiguilles montre",
+          "gauche"
+        ],
+        "demande": false
+      },
+      {
+        "id": "9",
+        "x": 91.44,
+        "y": 45.84,
+        "label": "Horaire",
+        "alias": [
+          "horaire",
+          "aiguilles montre",
+          "droite"
+        ],
+        "demande": false
+      },
+      {
+        "id": "10",
+        "x": 89.64,
+        "y": 23.77,
+        "label": "Anti-horaire",
+        "alias": [
+          "anti horaire",
+          "antihoraire",
+          "inverse aiguilles montre",
+          "contraire aiguilles montre",
+          "gauche"
+        ],
+        "demande": false
+      },
+      {
+        "id": "11",
+        "x": 77.74,
+        "y": 23.43,
+        "label": "Horaire",
+        "alias": [
+          "horaire",
+          "aiguilles montre",
+          "droite"
+        ],
+        "demande": false
+      },
+      {
+        "id": "?",
+        "x": 65.33,
+        "y": 28.52,
+        "label": "Anti-horaire",
+        "alias": [
+          "anti horaire",
+          "antihoraire",
+          "inverse aiguilles montre",
+          "contraire aiguilles montre",
+          "gauche"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "pac-20",
+    "zone": "pacifique",
+    "numero": 20,
+    "theme": "trains_roulants",
+    "bareme": 1,
+    "type": "schema_hotspots",
+    "question": "Dans un réglage de parallélisme on parle de pincement et d’ouverture. À l’aide des deux images ci-dessous, indiquez, sur votre copie de composition, à quoi correspondent les situations représentées (pincement ou ouverture).",
+    "reponse_attendue": "A – Pincement : l’avant des roues est plus rapproché que l’arrière.\nB – Ouverture : l’avant des roues est plus écarté que l’arrière.",
+    "points_cles": [
+      "Pincement : roues refermées vers l’avant",
+      "Ouverture : roues écartées vers l’avant",
+      "Repérer l’avant du véhicule : l’ovale du volant et les roues directrices sont en haut"
+    ],
+    "pieges_copie": [
+      "Raisonner sur l’AVANT des roues, vues de dessus.",
+      "Reporter les lettres A et B."
+    ],
+    "session": "sep2026",
+    "image_path": "schemas/pacifique-q20-pincement-ouverture.png",
+    "hotspots": [
+      {
+        "id": "A",
+        "x": 26.8,
+        "y": 95.2,
+        "label": "Pincement",
+        "alias": [
+          "pince",
+          "roues pincees"
+        ],
+        "demande": true
+      },
+      {
+        "id": "B",
+        "x": 77.2,
+        "y": 95.2,
+        "label": "Ouverture",
+        "alias": [
+          "ouvert",
+          "roues ouvertes"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "cla-01",
+    "zone": "classique",
+    "numero": 1,
+    "theme": "trains_roulants",
+    "bareme": 2.5,
+    "type": "redaction",
+    "question": "Un véhicule est équipé de pneumatiques : 205 / 65 / R16 91 H.\nDétaillez la signification de ce marquage.",
+    "reponse_attendue": "205 : largeur nominale de section du pneu, en mm.\n65 : série, soit le rapport hauteur du flanc / largeur, en % (ici ≈ 133 mm).\nR : structure radiale.\n16 : diamètre intérieur (de la jante), en pouces.\n91 : indice de charge (615 kg par pneu).\nH : indice de vitesse (210 km/h).",
+    "points_cles": [
+      "205 mm : largeur",
+      "65 % : hauteur / largeur",
+      "R : radial",
+      "16 pouces : jante",
+      "91 : 615 kg",
+      "H : 210 km/h"
+    ],
+    "pieges_copie": [
+      "65 est un pourcentage, pas une hauteur en mm.",
+      "R signifie « radial », pas « rayon ».",
+      "Mettre les unités : mm, %, pouces, kg, km/h."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-02",
+    "zone": "classique",
+    "numero": 2,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "À partir du tableau ci-dessous, indiquez, sur votre copie de composition, les deux éléments qui permettent la correction des gaz CO et CO² à la sortie de la ligne d’échappement d’un véhicule aux valeurs : CO < 0,5 % et CO² > 9 %.",
+    "reponse_attendue": "Le pot catalytique et la sonde à oxygène amont.\nLa sonde amont mesure l’oxygène résiduel et permet au calculateur de réguler le mélange autour de λ = 1 ; le catalyseur oxyde alors le CO en CO₂.",
+    "points_cles": [
+      "Pot catalytique : transforme CO → CO₂, HC → H₂O + CO₂, NOx → N₂",
+      "Sonde O₂ amont : régulation de richesse"
+    ],
+    "pieges_copie": [
+      "Deux réponses exactement : en cocher trois peut annuler le point.",
+      "Recopier l’intitulé du tableau sur la copie, ne rien cocher sur le sujet."
+    ],
+    "session": "sep2026",
+    "choix": [
+      "Pot catalytique",
+      "Carburant (E10)",
+      "Les bougies d’allumage",
+      "Capteur température d’eau",
+      "Sonde oxygène amont"
+    ],
+    "bonnes_reponses": [
+      0,
+      4
+    ]
+  },
+  {
+    "id": "cla-03",
+    "zone": "classique",
+    "numero": 3,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Deux types de batteries sont installés sur une RENAULT ZOÉ. Quels sont leurs rôles ?",
+    "reponse_attendue": "Batterie de traction (haute tension, lithium-ion, environ 400 V) : elle stocke l’énergie et alimente le moteur électrique, ainsi que le chauffage / la climatisation, et recharge la batterie 12 V via le convertisseur.\nBatterie de servitude (12 V) : elle alimente le réseau de bord (éclairage, calculateurs, verrouillage, multimédia) et permet la mise sous tension du système haute tension (commande des contacteurs).",
+    "points_cles": [
+      "Traction : ≈ 400 V, moteur électrique",
+      "Servitude : 12 V, réseau de bord et réveil du système"
+    ],
+    "pieges_copie": [
+      "Donner le rôle, pas seulement le nom des batteries.",
+      "La batterie 12 V n’alimente pas un démarreur : il n’y en a pas."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-04",
+    "zone": "classique",
+    "numero": 4,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Identifiez les deux formations nécessaires aux professionnels pour intervenir sur un problème de climatisation d’une RENAULT ZOÉ.",
+    "reponse_attendue": "1. Habilitation électrique pour véhicules électriques et hybrides (NF C 18-550).\n2. Attestation d’aptitude à la manipulation des fluides frigorigènes (catégorie V).",
+    "points_cles": [
+      "Risque électrique → habilitation NF C 18-550",
+      "Fluide frigorigène → attestation d’aptitude, catégorie V"
+    ],
+    "pieges_copie": [
+      "Question déjà posée dans le sujet Pacifique (n° 11) : à connaître par cœur.",
+      "Attestation d’aptitude = la personne ; attestation de capacité = l’entreprise."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-05",
+    "zone": "classique",
+    "numero": 5,
+    "theme": "securite_atelier",
+    "bareme": 1.5,
+    "type": "redaction",
+    "question": "Quels EPI devez-vous porter afin de brancher la station de climatisation au véhicule ?",
+    "reponse_attendue": "1. Gants de protection adaptés aux fluides frigorigènes (risque de brûlure par le froid).\n2. Lunettes de protection étanches ou écran facial.\n3. Vêtement de travail couvrant et chaussures de sécurité.",
+    "points_cles": [
+      "Gants (gelures)",
+      "Lunettes ou visière (projections)",
+      "Tenue couvrante, chaussures de sécurité"
+    ],
+    "pieges_copie": [
+      "Citer des EPI (individuels) : la ventilation du local est une protection collective.",
+      "Associer chaque EPI à son risque."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-06",
+    "zone": "classique",
+    "numero": 6,
+    "theme": "trains_roulants",
+    "bareme": 3.5,
+    "type": "redaction",
+    "question": "Indiquez les sept vérifications préliminaires à effectuer sur le véhicule avant réglage des trains roulants.",
+    "reponse_attendue": "1. Pression des pneumatiques.\n2. État, usure et dimensions identiques des pneumatiques par essieu.\n3. État des jantes (voile, saut).\n4. Jeu des roulements de roues.\n5. Jeu des rotules et biellettes de direction (et de la crémaillère).\n6. État des rotules et silentblocs de suspension.\n7. État des ressorts et amortisseurs, hauteur de caisse (assiette) et charge du véhicule.",
+    "points_cles": [
+      "Pression",
+      "Pneus",
+      "Jantes",
+      "Roulements",
+      "Direction",
+      "Rotules / silentblocs",
+      "Suspension et hauteur de caisse"
+    ],
+    "pieges_copie": [
+      "3,5 points : la question la plus rentable du sujet, 0,5 point par vérification.",
+      "Numéroter de 1 à 7.",
+      "Ne pas citer les réglages eux-mêmes (pincement, carrossage) : on demande les contrôles d’avant."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-07",
+    "zone": "classique",
+    "numero": 7,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Citez les avantages d’une boîte de vitesses manuelle pilotée par rapport à une boîte de vitesses manuelle.",
+    "reponse_attendue": "Confort de conduite (pas de pédale d’embrayage, mode automatique) ; passages de rapports gérés par le calculateur, donc consommation et émissions optimisées ; embrayage préservé des erreurs de conduite ; protection contre le surrégime et les fautes de passage.",
+    "points_cles": [
+      "Pas de pédale d’embrayage",
+      "Consommation / émissions optimisées",
+      "Usure de l’embrayage limitée",
+      "Protection du moteur (surrégime)"
+    ],
+    "pieges_copie": [
+      "Ne pas décrire une boîte automatique à convertisseur : la boîte pilotée garde un embrayage et des pignons classiques, actionnés par des actionneurs."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-08",
+    "zone": "classique",
+    "numero": 8,
+    "theme": "trains_roulants",
+    "bareme": 2.5,
+    "type": "schema_hotspots",
+    "question": "Identifiez les éléments du train roulant présenté ci-dessous, en reportant les numéros sur votre copie de composition.",
+    "reponse_attendue": "1 – Circlips (anneau d’arrêt) du roulement\n2 – Roulement de roue\n3 – Silentbloc du bras inférieur\n4 – Pivot (porte-moyeu)\n5 – Rotule inférieure de suspension",
+    "points_cles": [
+      "0,5 point par élément",
+      "1 et 2 : le circlips maintient le roulement dans le pivot",
+      "3 : articulation élastique du bras"
+    ],
+    "pieges_copie": [
+      "Ne pas nommer le 4 « moyeu » : le moyeu est la pièce à droite, qui reçoit la roue et n’a pas de repère.",
+      "Écrire « circlips » et non « joint »."
+    ],
+    "session": "sep2026",
+    "image_path": "schemas/classique-q08-pivot.png",
+    "hotspots": [
+      {
+        "id": "1",
+        "x": 8.13,
+        "y": 18.04,
+        "label": "Circlips",
+        "alias": [
+          "circlip",
+          "anneau arret",
+          "anneau elastique",
+          "jonc arret"
+        ],
+        "demande": true
+      },
+      {
+        "id": "2",
+        "x": 8.27,
+        "y": 31.7,
+        "label": "Roulement de roue",
+        "alias": [
+          "roulement",
+          "roulement moyeu"
+        ],
+        "demande": true
+      },
+      {
+        "id": "3",
+        "x": 8.49,
+        "y": 49.83,
+        "label": "Silentbloc",
+        "alias": [
+          "silent bloc",
+          "silent block",
+          "silentbloc bras",
+          "articulation elastique",
+          "coussinet elastique"
+        ],
+        "demande": true
+      },
+      {
+        "id": "4",
+        "x": 91.15,
+        "y": 15.85,
+        "label": "Pivot",
+        "alias": [
+          "porte moyeu",
+          "porte fusee",
+          "pivot roue",
+          "fusee"
+        ],
+        "demande": true
+      },
+      {
+        "id": "5",
+        "x": 91.87,
+        "y": 63.74,
+        "label": "Rotule inférieure",
+        "alias": [
+          "rotule",
+          "rotule suspension",
+          "rotule pivot",
+          "rotule bras",
+          "rotule triangle"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "cla-09",
+    "zone": "classique",
+    "numero": 9,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Donnez la référence du liquide de frein conseillé pour un véhicule particulier (plusieurs réponses possibles).",
+    "reponse_attendue": "DOT 4 (le plus courant). DOT 4 LV ou DOT 5.1 également possibles selon la préconisation du constructeur ; DOT 3 sur des véhicules anciens.",
+    "points_cles": [
+      "DOT 4",
+      "DOT 5.1",
+      "Remplacement tous les 2 ans environ (liquide hygroscopique)"
+    ],
+    "pieges_copie": [
+      "DOT 5.1 (base glycol) n’est pas DOT 5 (base silicone) : le DOT 5 n’est ni miscible ni adapté.",
+      "Ajouter « selon préconisation constructeur »."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-10",
+    "zone": "classique",
+    "numero": 10,
+    "theme": "moteur_depollution",
+    "bareme": 2,
+    "type": "schema_hotspots",
+    "question": "Quelles sont les quatre phases d’un moteur à quatre temps ?",
+    "reponse_attendue": "1 – Admission : soupape d’admission ouverte, le piston descend.\n2 – Compression : soupapes fermées, le piston monte.\n3 – Combustion / détente (temps moteur) : soupapes fermées, le piston est poussé vers le bas.\n4 – Échappement : soupape d’échappement ouverte, le piston remonte.",
+    "points_cles": [
+      "Admission → compression → combustion-détente → échappement",
+      "Un cycle = 2 tours de vilebrequin (720°)",
+      "Seul le 3e temps est moteur"
+    ],
+    "pieges_copie": [
+      "Respecter l’ordre et les numéros.",
+      "Ajouter le sens du piston et l’état des soupapes : cela lève tout doute."
+    ],
+    "session": "sep2026",
+    "image_path": "schemas/classique-q10-quatre-temps.png",
+    "hotspots": [
+      {
+        "id": "1",
+        "x": 8.2,
+        "y": 7.5,
+        "label": "Admission",
+        "alias": [
+          "aspiration"
+        ],
+        "demande": true
+      },
+      {
+        "id": "2",
+        "x": 33.2,
+        "y": 7.5,
+        "label": "Compression",
+        "alias": [],
+        "demande": true
+      },
+      {
+        "id": "3",
+        "x": 59.6,
+        "y": 7.5,
+        "label": "Combustion / détente",
+        "alias": [
+          "combustion",
+          "detente",
+          "explosion",
+          "combustion detente",
+          "explosion detente",
+          "temps moteur"
+        ],
+        "demande": true
+      },
+      {
+        "id": "4",
+        "x": 85.3,
+        "y": 7.5,
+        "label": "Échappement",
+        "alias": [
+          "echappement gaz"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "cla-11",
+    "zone": "classique",
+    "numero": 11,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle d’un relais électrique ?",
+    "reponse_attendue": "C’est un interrupteur commandé électriquement : il permet de commander un circuit de puissance (fort courant) à l’aide d’un circuit de commande (faible courant).\nUn faible courant dans la bobine (85–86) crée un champ magnétique qui ferme le contact (30–87) et alimente le récepteur.",
+    "points_cles": [
+      "Petit courant → commande un fort courant",
+      "Circuit de commande : 85–86",
+      "Circuit de puissance : 30–87"
+    ],
+    "pieges_copie": [
+      "Un relais ne protège pas le circuit : c’est le rôle du fusible.",
+      "Citer les deux circuits : commande et puissance."
+    ],
+    "session": "sep2026",
+    "image_path": "schemas/classique-q11-relais.png",
+    "verification_requise": true,
+    "note_verification": "Marquages lus sur une photo basse définition. Le sujet ne demande que le rôle du relais : l’identification des bornes est un entraînement supplémentaire.",
+    "hotspots": [
+      {
+        "id": "30",
+        "x": 23.61,
+        "y": 29.34,
+        "label": "Arrivée de puissance (+ batterie)",
+        "alias": [
+          "batterie",
+          "plus batterie",
+          "alimentation",
+          "arrivee puissance",
+          "alimentation puissance",
+          "positif batterie"
+        ],
+        "demande": false
+      },
+      {
+        "id": "85",
+        "x": 19.86,
+        "y": 35.91,
+        "label": "Bobine, côté masse",
+        "alias": [
+          "masse",
+          "bobine",
+          "commande",
+          "masse bobine",
+          "negatif bobine"
+        ],
+        "demande": false,
+        "verification_requise": true,
+        "note": "La polarité 85 / 86 dépend du câblage ; 85 est le plus souvent à la masse."
+      },
+      {
+        "id": "87",
+        "x": 47.94,
+        "y": 42.66,
+        "label": "Sortie vers le récepteur",
+        "alias": [
+          "recepteur",
+          "sortie",
+          "consommateur",
+          "sortie puissance",
+          "utilisation"
+        ],
+        "demande": false
+      },
+      {
+        "id": "86",
+        "x": 44.19,
+        "y": 47.49,
+        "label": "Bobine, côté + commande",
+        "alias": [
+          "commande",
+          "bobine",
+          "positif bobine",
+          "plus commande",
+          "apres contact"
+        ],
+        "demande": false,
+        "verification_requise": true,
+        "note": "La polarité 85 / 86 dépend du câblage ; 86 reçoit le plus souvent le + de commande."
+      }
+    ]
+  },
+  {
+    "id": "cla-12",
+    "zone": "classique",
+    "numero": 12,
+    "theme": "moteur_depollution",
+    "bareme": 1.5,
+    "type": "redaction",
+    "question": "Donnez au moins six composants d’un circuit de refroidissement à l’eau.",
+    "reponse_attendue": "1. Radiateur.\n2. Pompe à eau.\n3. Thermostat (calorstat).\n4. Vase d’expansion et son bouchon taré.\n5. Motoventilateur.\n6. Durites.\n\nAutres réponses recevables : sonde de température, radiateur de chauffage (aérotherme), chambres d’eau, liquide de refroidissement.",
+    "points_cles": [
+      "Radiateur",
+      "Pompe à eau",
+      "Thermostat",
+      "Vase d’expansion",
+      "Ventilateur",
+      "Durites"
+    ],
+    "pieges_copie": [
+      "« Au moins six » : en donner 7 ou 8 protège contre une réponse refusée.",
+      "0,25 point par composant."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-13",
+    "zone": "classique",
+    "numero": 13,
+    "theme": "securite_atelier",
+    "bareme": 2,
+    "type": "redaction",
+    "question": "Avant d’utiliser une disqueuse, quels EPI doivent être portés ? Quelles précautions doivent être prises ?",
+    "reponse_attendue": "EPI : lunettes de sécurité ou écran facial, gants de protection, protections auditives, masque antipoussière, chaussures de sécurité et vêtement couvrant ajusté.\n\nPrécautions : vérifier l’état et la date de péremption du disque, son adaptation au matériau et à la vitesse de la machine ; carter de protection et poignée en place ; débrancher (ou retirer la batterie) avant de changer le disque ; brider la pièce ; éloigner les matières inflammables et les personnes ; prévoir un extincteur.",
+    "points_cles": [
+      "EPI : yeux, mains, oreilles, voies respiratoires, pieds",
+      "Disque : état, péremption, compatibilité",
+      "Carter et poignée en place",
+      "Zone dégagée, pas de matière inflammable, extincteur"
+    ],
+    "pieges_copie": [
+      "Deux questions en une : faire deux paragraphes titrés « EPI » et « Précautions ».",
+      "Le carter n’est pas un EPI : c’est une protection de la machine."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-14",
+    "zone": "classique",
+    "numero": 14,
+    "theme": "securite_atelier",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "En cas de projection d’acide dans les yeux, quelles mesures doivent être prises immédiatement ?",
+    "reponse_attendue": "Rincer immédiatement et abondamment à l’eau claire, tempérée si possible, paupières bien ouvertes, pendant au moins 15 minutes (douche oculaire), en retirant les lentilles si elles s’enlèvent facilement. Alerter les secours (15 ou 112) et consulter un médecin en urgence.",
+    "points_cles": [
+      "Rincer immédiatement et longtemps (≥ 15 min)",
+      "Paupières ouvertes, retirer les lentilles",
+      "Ne pas frotter",
+      "Alerter 15 / 112, avis médical"
+    ],
+    "pieges_copie": [
+      "Ne jamais proposer de neutraliser l’acide avec un autre produit.",
+      "Rincer d’abord, alerter en parallèle (faire alerter par un collègue)."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-15",
+    "zone": "classique",
+    "numero": 15,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quelle information donne la sonde lambda ?",
+    "reponse_attendue": "Elle mesure la teneur en oxygène résiduel des gaz d’échappement. Elle informe ainsi le calculateur de la richesse du mélange (riche ou pauvre) afin qu’il corrige le temps d’injection autour de λ = 1.",
+    "points_cles": [
+      "Teneur en O₂ des gaz d’échappement",
+      "Image de la richesse du mélange",
+      "Sonde aval : contrôle de l’efficacité du catalyseur"
+    ],
+    "pieges_copie": [
+      "Elle mesure l’oxygène, pas le CO ni la température."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-16",
+    "zone": "classique",
+    "numero": 16,
+    "theme": "moteur_depollution",
+    "bareme": 1.5,
+    "type": "redaction",
+    "question": "Que peut-on trouver dans la composition des gaz d’échappement ?",
+    "reponse_attendue": "Gaz non toxiques : azote (N₂), vapeur d’eau (H₂O), dioxyde de carbone (CO₂, gaz à effet de serre), oxygène résiduel (O₂).\nPolluants : monoxyde de carbone (CO), hydrocarbures imbrûlés (HC), oxydes d’azote (NOx), particules fines (suies).",
+    "points_cles": [
+      "N₂, H₂O, CO₂, O₂",
+      "CO, HC, NOx, particules"
+    ],
+    "pieges_copie": [
+      "Ne pas citer que les polluants : l’azote et la vapeur d’eau comptent aussi.",
+      "CO₂ (effet de serre) et CO (toxique) sont deux gaz différents."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-17",
+    "zone": "classique",
+    "numero": 17,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quelles sont les conditions à remplir pour obtenir un bon freinage ?",
+    "reponse_attendue": "Un freinage efficace, stable, progressif et fidèle, ce qui suppose :\n– plaquettes, disques et garnitures en bon état ;\n– circuit étanche et purgé, liquide de frein à niveau et non dégradé ;\n– pneumatiques en bon état et à la bonne pression, avec une bonne adhérence ;\n– suspension en bon état et freinage équilibré entre roues d’un même essieu ;\n– assistance et ABS fonctionnels.",
+    "points_cles": [
+      "Efficacité, stabilité, progressivité, fidélité",
+      "Éléments de friction en bon état",
+      "Circuit hydraulique purgé et étanche",
+      "Pneus et adhérence"
+    ],
+    "pieges_copie": [
+      "La question peut viser les qualités du freinage ou l’état des organes : citer les deux.",
+      "Penser aux pneus : ce sont eux qui transmettent l’effort au sol."
+    ],
+    "session": "sep2026",
+    "verification_requise": true,
+    "note_verification": "Question ouverte : le corrigé officiel peut attendre les qualités du freinage (efficacité, stabilité…) ou l’état des organes. La réponse proposée couvre les deux."
+  },
+  {
+    "id": "cla-18",
+    "zone": "classique",
+    "numero": 18,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Après un freinage, quels sont les éléments qui participent au retour des plaquettes de freins en position repos dans l’étrier ?",
+    "reponse_attendue": "Le joint d’étanchéité à section carrée du piston : il se déforme au freinage puis reprend sa forme et ramène le piston.\nY participent aussi les ressorts / agrafes de rappel des plaquettes (selon montage) et la chute de pression hydraulique ; la rotation du disque et son léger voile éloignent les plaquettes.",
+    "points_cles": [
+      "Joint carré du piston (rappel élastique)",
+      "Ressorts / agrafes",
+      "Chute de pression, rotation du disque"
+    ],
+    "pieges_copie": [
+      "Le joint du piston est la réponse principale : la mettre en premier.",
+      "Ne pas citer les ressorts de rappel de mâchoires : ils concernent les tambours."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "cla-19",
+    "zone": "classique",
+    "numero": 19,
+    "theme": "freinage_transmission",
+    "bareme": 2,
+    "type": "schema_hotspots",
+    "question": "Renseignez les différents éléments d’un système d’embrayage (reportez les numéros sur votre feuille de composition) :",
+    "reponse_attendue": "1 – Fourchette d’embrayage\n2 – Butée d’embrayage\n3 – Mécanisme (plateau de pression à diaphragme)\n4 – Disque d’embrayage (friction)\n5 – Volant moteur\n6 – Garniture du disque\n7 – Pédale d’embrayage\n8 – Câble d’embrayage",
+    "points_cles": [
+      "0,25 point par élément",
+      "Chaîne de commande : pédale → câble → fourchette → butée → mécanisme",
+      "4 = le disque complet, 6 = sa garniture"
+    ],
+    "pieges_copie": [
+      "Ne pas écrire « disque » pour 4 et 6 : le 6 désigne une partie du disque.",
+      "Le 3 est le « mécanisme », à ne pas confondre avec le volant moteur 5."
+    ],
+    "session": "sep2026",
+    "image_path": "schemas/classique-q19-embrayage.png",
+    "verification_requise": true,
+    "note_verification": "Repère 6 : la flèche pointe le bas du disque. « Garniture de friction » est l’interprétation retenue ; « rivets » n’est pas exclu.",
+    "hotspots": [
+      {
+        "id": "1",
+        "x": 5.09,
+        "y": 44.03,
+        "label": "Fourchette d’embrayage",
+        "alias": [
+          "fourchette",
+          "fourchette debrayage"
+        ],
+        "demande": true
+      },
+      {
+        "id": "2",
+        "x": 41.8,
+        "y": 28.37,
+        "label": "Butée d’embrayage",
+        "alias": [
+          "butee",
+          "butee debrayage"
+        ],
+        "demande": true
+      },
+      {
+        "id": "3",
+        "x": 53.04,
+        "y": 14.11,
+        "label": "Mécanisme d’embrayage",
+        "alias": [
+          "mecanisme",
+          "plateau pression",
+          "diaphragme",
+          "mecanisme diaphragme"
+        ],
+        "demande": true
+      },
+      {
+        "id": "4",
+        "x": 69.02,
+        "y": 4.4,
+        "label": "Disque d’embrayage",
+        "alias": [
+          "disque",
+          "disque friction",
+          "friction"
+        ],
+        "demande": true
+      },
+      {
+        "id": "5",
+        "x": 95.32,
+        "y": 16.06,
+        "label": "Volant moteur",
+        "alias": [
+          "volant",
+          "volant inertie"
+        ],
+        "demande": true
+      },
+      {
+        "id": "6",
+        "x": 86.11,
+        "y": 50.94,
+        "label": "Garniture du disque",
+        "alias": [
+          "garniture",
+          "garniture friction",
+          "garniture embrayage"
+        ],
+        "demande": true,
+        "verification_requise": true,
+        "note": "Garniture (retenu) ou rivets de garniture : à confirmer."
+      },
+      {
+        "id": "7",
+        "x": 78.79,
+        "y": 87.33,
+        "label": "Pédale d’embrayage",
+        "alias": [
+          "pedale"
+        ],
+        "demande": true
+      },
+      {
+        "id": "8",
+        "x": 45.57,
+        "y": 93.06,
+        "label": "Câble d’embrayage",
+        "alias": [
+          "cable",
+          "cable commande"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "cla-20",
+    "zone": "classique",
+    "numero": 20,
+    "theme": "trains_roulants",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Donnez la définition de l’angle de carrossage.",
+    "reponse_attendue": "C’est l’angle formé par le plan médian de la roue et la verticale, le véhicule étant vu de face. Il est positif si le haut de la roue penche vers l’extérieur, négatif s’il penche vers l’intérieur.",
+    "points_cles": [
+      "Plan de la roue / verticale",
+      "Véhicule vu de face",
+      "Positif : haut vers l’extérieur ; négatif : haut vers l’intérieur"
+    ],
+    "pieges_copie": [
+      "Ne pas confondre avec la chasse (vue de côté) ni avec le parallélisme (vu de dessus).",
+      "Préciser « vu de face » : c’est ce qui fait la définition."
+    ],
+    "session": "sep2026"
+  },
+  {
+    "id": "fpac-01",
+    "zone": "pacifique",
+    "numero": 1,
+    "theme": "moteur_depollution",
+    "bareme": 1.5,
+    "type": "redaction",
+    "question": "Citez 3 avantages et 3 inconvénients du moteur rotatif dit « WANKEL » ? (cf. photo ci-dessous).",
+    "reponse_attendue": "Avantages :\n1. Compact et léger pour sa puissance.\n2. Peu de pièces en mouvement (ni bielles, ni soupapes).\n3. Fonctionnement régulier, sans mouvement alternatif : peu de vibrations et régimes élevés.\n\nInconvénients :\n1. Consommation de carburant élevée.\n2. Consommation d’huile et émissions polluantes élevées (HC).\n3. Étanchéité délicate et usure des segments d’arête du rotor : longévité réduite.",
+    "points_cles": [
+      "+ Compact, léger",
+      "+ Peu de pièces mobiles",
+      "+ Régulier, hauts régimes",
+      "− Consommation de carburant",
+      "− Huile et pollution",
+      "− Étanchéité / usure des segments d’arête"
+    ],
+    "pieges_copie": [
+      "0,25 point par réponse : deux listes titrées, 3 tirets chacune.",
+      "Ne pas citer deux fois la même idée (« léger » et « compact » comptent souvent pour une)."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/pacifique-fev-q01-wankel.png"
+  },
+  {
+    "id": "fpac-02",
+    "zone": "pacifique",
+    "numero": 2,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Indiquez la formule de la loi d'Ohm (détaillez la signification de chaque unité).",
+    "reponse_attendue": "U = R × I\nU : tension, en volts (V).\nR : résistance, en ohms (Ω).\nI : intensité, en ampères (A).",
+    "points_cles": [
+      "U = R × I",
+      "U en volts",
+      "R en ohms",
+      "I en ampères"
+    ],
+    "pieges_copie": [
+      "Donner la grandeur ET l’unité pour chaque lettre.",
+      "Ne pas confondre avec la puissance : P = U × I."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-03",
+    "zone": "pacifique",
+    "numero": 3,
+    "theme": "trains_roulants",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Sur un pneumatique présentant un marquage PNEU 195/65R15 91 H, à quoi correspond la lettre H ?\n\nA : 170 km/h\nB : 190 km/h\nC : 190 km/h",
+    "reponse_attendue": "H est l’indice de vitesse : 210 km/h maximum. Aucune des propositions du sujet n’est exacte.\n\nSur la copie : écrire « H = indice de vitesse, 210 km/h » en précisant que la valeur ne figure pas dans les propositions.",
+    "points_cles": [
+      "H = indice de vitesse",
+      "H = 210 km/h",
+      "Repères : T = 190, H = 210, V = 240 km/h"
+    ],
+    "pieges_copie": [
+      "190 km/h correspond à l’indice T, pas à H.",
+      "Ne pas confondre avec 91, l’indice de charge (615 kg)."
+    ],
+    "session": "fev2026",
+    "verification_requise": true,
+    "note_verification": "Erreur probable du sujet : les réponses B et C sont identiques (190 km/h) et la bonne valeur, 210 km/h, est absente. L’une des deux devait sans doute indiquer 210 km/h."
+  },
+  {
+    "id": "fpac-04",
+    "zone": "pacifique",
+    "numero": 4,
+    "theme": "moteur_depollution",
+    "bareme": 1.5,
+    "type": "redaction",
+    "question": "Du moteur essence ou diesel, lequel a le taux de compression le plus élevé ?\n\nDonnez une fourchette du taux de compression pour un moteur essence et un moteur diesel.",
+    "reponse_attendue": "Le moteur diesel.\nEssence : environ 8:1 à 13:1.\nDiesel : environ 14:1 à 22:1.\nLe diesel doit comprimer davantage l’air pour atteindre la température d’auto-inflammation du gazole.",
+    "points_cles": [
+      "Diesel > essence",
+      "Essence ≈ 8 à 13",
+      "Diesel ≈ 14 à 22"
+    ],
+    "pieges_copie": [
+      "Trois éléments notés : le moteur et les deux fourchettes.",
+      "Un taux de compression est un rapport, sans unité : ne pas écrire « bars »."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-05",
+    "zone": "pacifique",
+    "numero": 5,
+    "theme": "moteur_depollution",
+    "bareme": 1.5,
+    "type": "redaction",
+    "question": "Sur un moteur essence, quelle est la différence entre carter d’huile sec et carter d’huile humide ?",
+    "reponse_attendue": "Carter humide : l’huile est stockée dans le carter inférieur, sous le moteur, où la pompe l’aspire. C’est le montage courant.\nCarter sec : l’huile est stockée dans un réservoir séparé. Une pompe d’évacuation vide le carter vers ce réservoir et une pompe de pression alimente le moteur.\nIntérêt du carter sec : pas de déjaugeage en virage ou en forte pente et moteur placé plus bas. Limites : coût et complexité.",
+    "points_cles": [
+      "Humide : réserve d’huile sous le moteur",
+      "Sec : réservoir séparé + pompe d’évacuation",
+      "Sec : pas de déjaugeage, centre de gravité abaissé"
+    ],
+    "pieges_copie": [
+      "Un carter « sec » contient de l’huile en circulation : il n’en stocke pas, c’est tout."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-06",
+    "zone": "pacifique",
+    "numero": 6,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Citez 4 types de boîte de vitesse automatique.",
+    "reponse_attendue": "1. Boîte automatique à convertisseur de couple et trains épicycloïdaux.\n2. Boîte à double embrayage (DSG, EDC, DCT).\n3. Boîte à variation continue (CVT).\n4. Boîte robotisée (pilotée) à simple embrayage.",
+    "points_cles": [
+      "Convertisseur + trains épicycloïdaux",
+      "Double embrayage",
+      "CVT",
+      "Robotisée"
+    ],
+    "pieges_copie": [
+      "Donner des types, pas seulement des noms commerciaux (DSG, EDC).",
+      "0,25 point par type."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-07",
+    "zone": "pacifique",
+    "numero": 7,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quels sont les différents types d’échangeurs thermiques d’un moteur ? (citez en 4).",
+    "reponse_attendue": "1. Radiateur de refroidissement (eau / air).\n2. Échangeur air de suralimentation, ou intercooler (air / air ou air / eau).\n3. Refroidisseur d’huile (huile / eau ou huile / air).\n4. Radiateur de chauffage, ou aérotherme (eau / air).\n\nAutre réponse recevable : refroidisseur EGR (gaz / eau).",
+    "points_cles": [
+      "Radiateur",
+      "Intercooler",
+      "Refroidisseur d’huile",
+      "Aérotherme",
+      "Refroidisseur EGR"
+    ],
+    "pieges_copie": [
+      "Préciser les deux fluides échangés : cela lève l’ambiguïté du mot « types »."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-08",
+    "zone": "pacifique",
+    "numero": 8,
+    "theme": "moteur_depollution",
+    "bareme": 0.75,
+    "type": "redaction",
+    "question": "Citez les 3 différents mécanismes qui corrigent le jeu aux soupapes.",
+    "reponse_attendue": "1. Vis de réglage et contre-écrou (sur culbuteur).\n2. Pastilles ou grains calibrés (cales d’épaisseur).\n3. Poussoirs (butées) hydrauliques : rattrapage automatique.",
+    "points_cles": [
+      "Vis + contre-écrou",
+      "Pastilles calibrées",
+      "Poussoirs hydrauliques"
+    ],
+    "pieges_copie": [
+      "Les deux premiers sont manuels, le troisième automatique : le préciser."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-09",
+    "zone": "pacifique",
+    "numero": 9,
+    "theme": "freinage_transmission",
+    "bareme": 0.75,
+    "type": "redaction",
+    "question": "Quel est le rôle de l’ESP (Electronic Stability Program) ?",
+    "reponse_attendue": "Il maintient le véhicule sur sa trajectoire en cas de perte d’adhérence (sous-virage ou survirage), en freinant une ou plusieurs roues indépendamment et en réduisant le couple moteur.",
+    "points_cles": [
+      "Contrôle de trajectoire",
+      "Freinage sélectif des roues",
+      "Réduction du couple moteur"
+    ],
+    "pieges_copie": [
+      "Ne pas confondre : ABS = blocage au freinage, ASR = patinage à l’accélération, ESP = trajectoire."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/pacifique-fev-q09-esp.png"
+  },
+  {
+    "id": "fpac-10",
+    "zone": "pacifique",
+    "numero": 10,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle d’un alternateur sur un véhicule ?",
+    "reponse_attendue": "Moteur tournant, il transforme l’énergie mécanique en énergie électrique, pour recharger la batterie et alimenter les consommateurs électriques du véhicule.",
+    "points_cles": [
+      "Énergie mécanique → énergie électrique",
+      "Recharge la batterie",
+      "Alimente les consommateurs"
+    ],
+    "pieges_copie": [
+      "Deux rôles attendus : recharger ET alimenter."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-11",
+    "zone": "pacifique",
+    "numero": 11,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "schema_hotspots",
+    "question": "Sur le schéma ci-dessous, à quoi correspondent les lettres A, B, C et D ?",
+    "reponse_attendue": "A – Piston\nB – Segments (segmentation) du piston\nC – Bielle\nD – Vilebrequin",
+    "points_cles": [
+      "0,25 point par repère",
+      "Ensemble bielle / piston / vilebrequin = attelage mobile"
+    ],
+    "pieges_copie": [
+      "A désigne le piston entier (la jupe), B la zone des segments en haut du piston."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/pacifique-fev-q11-attelage-mobile.png",
+    "verification_requise": true,
+    "note_verification": "Repère B : la flèche touche le bord supérieur du piston. « Segments » est l’interprétation retenue ; « tête de piston » n’est pas exclu.",
+    "hotspots": [
+      {
+        "id": "A",
+        "x": 2.14,
+        "y": 27.04,
+        "label": "Piston",
+        "alias": [
+          "jupe piston"
+        ],
+        "demande": true
+      },
+      {
+        "id": "B",
+        "x": 96.85,
+        "y": 6.48,
+        "label": "Segments",
+        "alias": [
+          "segment",
+          "segmentation",
+          "segment piston",
+          "segment feu"
+        ],
+        "demande": true,
+        "verification_requise": true,
+        "note": "Segments (retenu) ou tête de piston : à confirmer."
+      },
+      {
+        "id": "C",
+        "x": 97.1,
+        "y": 42.82,
+        "label": "Bielle",
+        "alias": [
+          "corps bielle"
+        ],
+        "demande": true
+      },
+      {
+        "id": "D",
+        "x": 97.48,
+        "y": 72.96,
+        "label": "Vilebrequin",
+        "alias": [
+          "vilbrequin",
+          "arbre vilebrequin"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "fpac-12",
+    "zone": "pacifique",
+    "numero": 12,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle du servofrein ou Mastervac (cf. photo ci-dessous) ?",
+    "reponse_attendue": "Il amplifie l’effort exercé par le conducteur sur la pédale de frein avant de le transmettre au maître-cylindre. Il utilise la différence entre la pression atmosphérique et une dépression (collecteur d’admission ou pompe à vide).",
+    "points_cles": [
+      "Assistance au freinage",
+      "Amplifie l’effort sur la pédale",
+      "Fonctionne par dépression"
+    ],
+    "pieges_copie": [
+      "Il ne crée pas la pression hydraulique : c’est le maître-cylindre.",
+      "Sans assistance le freinage reste possible, avec une pédale très dure."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/pacifique-fev-q12-servofrein.png"
+  },
+  {
+    "id": "fpac-13",
+    "zone": "pacifique",
+    "numero": 13,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle du débitmètre d’air (cf. photo ci-dessous) ?",
+    "reponse_attendue": "Il mesure la masse d’air admise dans le moteur et transmet cette information au calculateur, qui en déduit la quantité de carburant à injecter (et le pilotage de l’EGR).",
+    "points_cles": [
+      "Masse d’air admise",
+      "Information au calculateur",
+      "Dosage du carburant, gestion de l’EGR"
+    ],
+    "pieges_copie": [
+      "Il mesure, il ne règle pas l’air : c’est le papillon qui dose."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/pacifique-fev-q13-debitmetre.png"
+  },
+  {
+    "id": "fpac-14",
+    "zone": "pacifique",
+    "numero": 14,
+    "theme": "securite_atelier",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Citez 2 éléments de sécurité obligatoires à posséder dans un véhicule.",
+    "reponse_attendue": "1. Le gilet de haute visibilité (accessible depuis l’habitacle).\n2. Le triangle de présignalisation.",
+    "points_cles": [
+      "Gilet haute visibilité",
+      "Triangle de présignalisation"
+    ],
+    "pieges_copie": [
+      "L’éthylotest n’est plus obligatoire depuis 2020.",
+      "L’extincteur et la trousse de secours ne sont pas obligatoires dans une voiture particulière."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-15",
+    "zone": "pacifique",
+    "numero": 15,
+    "theme": "securite_atelier",
+    "bareme": 0.75,
+    "type": "redaction",
+    "question": "Quels sont les équipements de protection individuelle (EPI) nécessaires pour protéger efficacement le mécanicien ?",
+    "reponse_attendue": "Chaussures de sécurité, gants adaptés au risque, lunettes de protection, vêtement de travail couvrant. Selon l’opération : protections auditives, masque respiratoire, casque ou casquette antichoc.",
+    "points_cles": [
+      "Pieds : chaussures de sécurité",
+      "Mains : gants",
+      "Yeux : lunettes",
+      "Corps : tenue de travail",
+      "Oreilles et voies respiratoires selon la tâche"
+    ],
+    "pieges_copie": [
+      "Dérouler de la tête aux pieds pour ne rien oublier.",
+      "Uniquement des protections individuelles : pas d’extracteur ni de carter."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-16",
+    "zone": "pacifique",
+    "numero": 16,
+    "theme": "elec_ve",
+    "bareme": 1.5,
+    "type": "redaction",
+    "question": "Quels sont les avantages et les inconvénients d’une voiture électrique ? (citez 3 avantages et 3 inconvénients).",
+    "reponse_attendue": "Avantages :\n1. Aucune émission à l’échappement en roulant.\n2. Silence, couple disponible immédiatement.\n3. Entretien et coût d’énergie réduits.\n\nInconvénients :\n1. Autonomie limitée, sensible au froid et à l’autoroute.\n2. Temps de recharge et disponibilité des bornes.\n3. Prix d’achat et coût (remplacement, recyclage) de la batterie.",
+    "points_cles": [
+      "+ Pas d’émission à l’usage",
+      "+ Silence, couple",
+      "+ Entretien réduit",
+      "− Autonomie",
+      "− Recharge",
+      "− Prix, batterie"
+    ],
+    "pieges_copie": [
+      "Écrire « pas d’émission à l’usage » et non « ne pollue pas » : la fabrication de la batterie pollue.",
+      "0,25 point par réponse."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-17",
+    "zone": "pacifique",
+    "numero": 17,
+    "theme": "elec_ve",
+    "bareme": 1.5,
+    "type": "schema_hotspots",
+    "question": "Identifiez ces trois éléments (A, B et C).",
+    "reponse_attendue": "A – Démarreur\nB – Alternateur\nC – Pompe à injection (diesel)",
+    "points_cles": [
+      "A : lanceur à pignon et solénoïde",
+      "B : poulie à gorges, carcasse ajourée, bobinages visibles",
+      "C : pignon d’entraînement et sorties haute pression"
+    ],
+    "pieges_copie": [
+      "0,5 point par élément.",
+      "Ne pas confondre A et B : le démarreur a un petit pignon denté, l’alternateur une poulie."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/pacifique-fev-q17-organes.png",
+    "hotspots": [
+      {
+        "id": "A",
+        "x": 12.22,
+        "y": 7.02,
+        "label": "Démarreur",
+        "alias": [
+          "demarreur electrique"
+        ],
+        "demande": true
+      },
+      {
+        "id": "B",
+        "x": 48.49,
+        "y": 7.02,
+        "label": "Alternateur",
+        "alias": [],
+        "demande": true
+      },
+      {
+        "id": "C",
+        "x": 84.76,
+        "y": 7.02,
+        "label": "Pompe à injection",
+        "alias": [
+          "pompe injection",
+          "pompe haute pression",
+          "pompe gazole",
+          "pompe diesel",
+          "pompe rotative"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "fpac-18",
+    "zone": "pacifique",
+    "numero": 18,
+    "theme": "trains_roulants",
+    "bareme": 1.25,
+    "type": "redaction",
+    "question": "Donnez la définition de l’angle de carrossage.\n\nQuel type de problème est engendré par un carrossage positif excessif ?",
+    "reponse_attendue": "Angle formé par le plan médian de la roue et la verticale, le véhicule étant vu de face. Il est positif si le haut de la roue penche vers l’extérieur.\n\nCarrossage positif excessif : usure prématurée et irrégulière du bord extérieur du pneu, avec une adhérence réduite en virage.",
+    "points_cles": [
+      "Plan de la roue / verticale, vu de face",
+      "Positif : haut vers l’extérieur",
+      "Trop positif → usure du bord extérieur"
+    ],
+    "pieges_copie": [
+      "Deux questions : la définition et la conséquence.",
+      "Positif → usure extérieure ; négatif → usure intérieure."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fpac-19",
+    "zone": "pacifique",
+    "numero": 19,
+    "theme": "elec_ve",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Quelles sont les deux sources d’énergie que peut utiliser un véhicule hybride pour se déplacer ?",
+    "reponse_attendue": "1. Le carburant (essence ou gazole), utilisé par le moteur thermique.\n2. L’électricité stockée dans la batterie, utilisée par le moteur électrique.",
+    "points_cles": [
+      "Carburant → moteur thermique",
+      "Électricité → moteur électrique"
+    ],
+    "pieges_copie": [
+      "La question porte sur les sources d’énergie, pas seulement sur les moteurs : citer les deux."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-01",
+    "zone": "classique",
+    "numero": 1,
+    "theme": "moteur_depollution",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Quel est le rôle du turbo ?",
+    "reponse_attendue": "Il comprime l’air d’admission pour faire entrer plus d’air dans les cylindres, donc brûler plus de carburant et augmenter la puissance et le couple à cylindrée égale. Il est entraîné par l’énergie des gaz d’échappement.",
+    "points_cles": [
+      "Suralimentation : plus d’air admis",
+      "Plus de puissance à cylindrée égale",
+      "Entraîné par les gaz d’échappement"
+    ],
+    "pieges_copie": [
+      "Préciser l’entraînement par l’échappement : un compresseur mécanique, lui, est entraîné par le moteur."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-02",
+    "zone": "classique",
+    "numero": 2,
+    "theme": "moteur_depollution",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "À quoi sert la chambre de combustion sur un moteur essence ?",
+    "reponse_attendue": "C’est l’espace, entre la culasse et le piston au point mort haut, où le mélange air / essence est comprimé puis enflammé par la bougie. La pression produite pousse le piston.",
+    "points_cles": [
+      "Lieu de la compression et de l’inflammation",
+      "Entre culasse et piston au PMH",
+      "La pression pousse le piston"
+    ],
+    "pieges_copie": [
+      "Donner la fonction, pas seulement l’emplacement."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-03",
+    "zone": "classique",
+    "numero": 3,
+    "theme": "elec_ve",
+    "bareme": 1.5,
+    "type": "redaction",
+    "question": "Ce véhicule est équipé d’une batterie principale présentant le marquage suivant : 12v 72Ah 740 A EN\n\nDétaillez, sur votre copie de composition, les éléments inscrits sur la batterie.",
+    "reponse_attendue": "12 V : tension nominale.\n72 Ah : capacité, soit la quantité d’électricité stockée (par exemple 3,6 A pendant 20 h).\n740 A EN : intensité maximale de démarrage à froid (−18 °C), selon la norme européenne EN.",
+    "points_cles": [
+      "12 V : tension",
+      "72 Ah : capacité",
+      "740 A : courant de démarrage à froid",
+      "EN : norme européenne"
+    ],
+    "pieges_copie": [
+      "Ah (capacité) et A (intensité) ne mesurent pas la même chose.",
+      "Batterie de remplacement : même tension, capacité et intensité au moins équivalentes."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-04",
+    "zone": "classique",
+    "numero": 4,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Pour contrôler la tension de la batterie (cf. caractéristiques batterie, question n°3), quel calibre allez-vous utiliser ?\n\nLe multimètre est-il bien branché ?",
+    "reponse_attendue": "Calibre : 20 V en tension continue (V⎓), le calibre immédiatement supérieur à 12 V.\n\nNon, le multimètre est mal branché : le cordon rouge est sur la borne 10 A, il doit être sur V/Ω. Le cordon noir est bien sur COM. Le sélecteur est aussi sur une position ampèremètre.",
+    "points_cles": [
+      "20 V continu",
+      "Rouge sur V/Ω, noir sur COM",
+      "Le voltmètre se branche en parallèle"
+    ],
+    "pieges_copie": [
+      "Préciser « continu » : le multimètre a aussi des calibres 200 et 600 V alternatifs.",
+      "Risque à citer : en position ampèremètre, on provoque un court-circuit de la batterie."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/classique-fev-q04-multimetre.png",
+    "hotspots": [
+      {
+        "id": "1",
+        "x": 15.13,
+        "y": 78.0,
+        "label": "Borne V/Ω",
+        "alias": [
+          "volt ohm",
+          "v",
+          "borne tension",
+          "tension"
+        ],
+        "demande": false
+      },
+      {
+        "id": "2",
+        "x": 38.47,
+        "y": 78.0,
+        "label": "Borne COM",
+        "alias": [
+          "com",
+          "commun",
+          "masse"
+        ],
+        "demande": false
+      },
+      {
+        "id": "3",
+        "x": 85.3,
+        "y": 78.0,
+        "label": "Borne 10 A",
+        "alias": [
+          "10a",
+          "10",
+          "ampere",
+          "intensite"
+        ],
+        "demande": false
+      },
+      {
+        "id": "4",
+        "x": 22.33,
+        "y": 42.04,
+        "label": "Calibre 20 V continu",
+        "alias": [
+          "20 v",
+          "20v",
+          "20",
+          "20 volt"
+        ],
+        "demande": false
+      }
+    ],
+    "verification_requise": true,
+    "note_verification": "Les repères 1 à 4 ont été ajoutés pour l’entraînement : ils ne figurent pas sur le sujet."
+  },
+  {
+    "id": "fcla-05",
+    "zone": "classique",
+    "numero": 5,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "À quoi sert un Servofrein (mastervac) sur une voiture ?",
+    "reponse_attendue": "Il amplifie l’effort exercé par le conducteur sur la pédale de frein avant de le transmettre au maître-cylindre, grâce à une dépression (collecteur d’admission ou pompe à vide).",
+    "points_cles": [
+      "Assistance au freinage",
+      "Amplifie l’effort sur la pédale",
+      "Fonctionne par dépression"
+    ],
+    "pieges_copie": [
+      "Il assiste le freinage, il ne le produit pas."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-06",
+    "zone": "classique",
+    "numero": 6,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle d’un différentiel sur une voiture ?",
+    "reponse_attendue": "Il transmet le couple aux deux roues motrices d’un même essieu en leur permettant de tourner à des vitesses différentes, notamment en virage où la roue extérieure parcourt plus de chemin.",
+    "points_cles": [
+      "Vitesses de roues différentes en virage",
+      "Transmission du couple aux deux roues"
+    ],
+    "pieges_copie": [
+      "Donner l’explication : la roue extérieure parcourt une distance plus grande."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-07",
+    "zone": "classique",
+    "numero": 7,
+    "theme": "freinage_transmission",
+    "bareme": 1.5,
+    "type": "redaction",
+    "question": "Quels sont les 3 types de transmission que l’on peut retrouver sur un véhicule ?",
+    "reponse_attendue": "1. Traction : roues avant motrices.\n2. Propulsion : roues arrière motrices.\n3. Transmission intégrale (4 roues motrices, permanente ou enclenchable).",
+    "points_cles": [
+      "Traction = avant",
+      "Propulsion = arrière",
+      "Intégrale = 4 roues motrices"
+    ],
+    "pieges_copie": [
+      "Préciser les roues motrices pour chaque type : 0,5 point par réponse."
+    ],
+    "session": "fev2026",
+    "verification_requise": true,
+    "note_verification": "« Types de transmission » est compris ici comme traction / propulsion / intégrale. Une lecture « manuelle / automatique / robotisée » reste possible."
+  },
+  {
+    "id": "fcla-08",
+    "zone": "classique",
+    "numero": 8,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle d’un fusible dans le domaine de l’automobile ?",
+    "reponse_attendue": "Il protège un circuit électrique contre les surintensités et les courts-circuits : son filament fond et coupe le courant, ce qui évite l’échauffement du faisceau et l’incendie.",
+    "points_cles": [
+      "Protège contre les surintensités",
+      "Fond et ouvre le circuit",
+      "Évite l’incendie du faisceau"
+    ],
+    "pieges_copie": [
+      "Fusible = protection ; relais = commande. Les deux sont tombés dans ce même sujet."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-09",
+    "zone": "classique",
+    "numero": 9,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "schema_hotspots",
+    "question": "Sur l’annexe 1, à quoi correspondent les composants R44 et O7 ?",
+    "reponse_attendue": "R44 – Relais (bobine 85–86, contact 30–87–88), qui alimente ici l’avertisseur sonore O317.\nO7 – Fusible.",
+    "points_cles": [
+      "Relais : bobine + contact, bornes 30, 85, 86, 87",
+      "Fusible : rectangle traversé par le conducteur"
+    ],
+    "pieges_copie": [
+      "Reconnaître le symbole normalisé, pas deviner par le code.",
+      "O7 apparaît plusieurs fois : ce sont plusieurs fusibles (F4, F7, F19…)."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/classique-fev-q09-annexe-1.png",
+    "verification_requise": true,
+    "note_verification": "R44 et O7 sont sans ambiguïté. Les repères non demandés (O317, O97, O8) sont lus d’après les symboles : à confirmer.",
+    "hotspots": [
+      {
+        "id": "R44",
+        "x": 76.67,
+        "y": 34.73,
+        "label": "Relais",
+        "alias": [
+          "relais electrique",
+          "relais avertisseur",
+          "relais klaxon"
+        ],
+        "demande": true
+      },
+      {
+        "id": "O7",
+        "x": 80.3,
+        "y": 25.65,
+        "label": "Fusible",
+        "alias": [],
+        "demande": true
+      },
+      {
+        "id": "O317",
+        "x": 79.24,
+        "y": 74.78,
+        "label": "Avertisseur sonore",
+        "alias": [
+          "klaxon",
+          "avertisseur"
+        ],
+        "demande": false,
+        "verification_requise": true,
+        "note": "D’après le symbole."
+      },
+      {
+        "id": "O97",
+        "x": 73.18,
+        "y": 52.88,
+        "label": "Réseau CAN",
+        "alias": [
+          "can",
+          "bus can",
+          "multiplexage"
+        ],
+        "demande": false,
+        "verification_requise": true,
+        "note": "D’après la mention CAN-L."
+      },
+      {
+        "id": "O8",
+        "x": 81.06,
+        "y": 94.09,
+        "label": "Masse",
+        "alias": [
+          "point masse",
+          "mise masse"
+        ],
+        "demande": false,
+        "verification_requise": true,
+        "note": "Lecture O8 ou O5 selon la netteté ; symbole de masse."
+      }
+    ]
+  },
+  {
+    "id": "fcla-10",
+    "zone": "classique",
+    "numero": 10,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Dans le secteur de l’automobile (partie électrique), quel est le rôle du relais ?",
+    "reponse_attendue": "C’est un interrupteur commandé électriquement : un faible courant de commande dans sa bobine ferme un contact qui laisse passer un fort courant vers le récepteur.",
+    "points_cles": [
+      "Petit courant → commande un fort courant",
+      "Protège l’interrupteur et réduit la section des fils de commande"
+    ],
+    "pieges_copie": [
+      "Ne pas dire qu’il protège contre les surintensités : c’est le fusible."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-11",
+    "zone": "classique",
+    "numero": 11,
+    "theme": "freinage_transmission",
+    "bareme": 1.75,
+    "type": "schema_hotspots",
+    "question": "Sur la chaîne cinématique ci-dessous, à quoi correspondent les chiffres de 1 à 7 ?",
+    "reponse_attendue": "1 – Moteur\n2 – Embrayage\n3 – Boîte de vitesses\n4 – Arbre de transmission\n5 – Arbre de roue (demi-arbre)\n6 – Pont (différentiel)\n7 – Roue motrice",
+    "points_cles": [
+      "Architecture : propulsion, moteur avant",
+      "0,25 point par repère"
+    ],
+    "pieges_copie": [
+      "Distinguer 4 (arbre longitudinal) et 5 (arbre de roue)."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/classique-fev-q11-chaine-cinematique.png",
+    "hotspots": [
+      {
+        "id": "1",
+        "x": 17.13,
+        "y": 10.79,
+        "label": "Moteur",
+        "alias": [
+          "moteur thermique"
+        ],
+        "demande": true
+      },
+      {
+        "id": "2",
+        "x": 29.35,
+        "y": 19.74,
+        "label": "Embrayage",
+        "alias": [],
+        "demande": true
+      },
+      {
+        "id": "3",
+        "x": 34.89,
+        "y": 31.58,
+        "label": "Boîte de vitesses",
+        "alias": [
+          "boite vitesse",
+          "bv",
+          "boite"
+        ],
+        "demande": true
+      },
+      {
+        "id": "4",
+        "x": 44.33,
+        "y": 39.47,
+        "label": "Arbre de transmission",
+        "alias": [
+          "transmission longitudinale",
+          "arbre longitudinal",
+          "arbre cardan"
+        ],
+        "demande": true
+      },
+      {
+        "id": "5",
+        "x": 75.57,
+        "y": 30.0,
+        "label": "Arbre de roue",
+        "alias": [
+          "demi arbre",
+          "arbre roue",
+          "demi arbre roue",
+          "cardan"
+        ],
+        "demande": true
+      },
+      {
+        "id": "6",
+        "x": 73.3,
+        "y": 68.16,
+        "label": "Pont",
+        "alias": [
+          "differentiel",
+          "pont arriere",
+          "pont differentiel"
+        ],
+        "demande": true
+      },
+      {
+        "id": "7",
+        "x": 72.17,
+        "y": 82.37,
+        "label": "Roue motrice",
+        "alias": [
+          "roue",
+          "roue arriere",
+          "pneu"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "fcla-12",
+    "zone": "classique",
+    "numero": 12,
+    "theme": "trains_roulants",
+    "bareme": 2,
+    "type": "schema_hotspots",
+    "question": "Quels sont les angles représentés sur les schémas ci-dessous (A,B,C,D) ?",
+    "reponse_attendue": "A – Angle de chasse (vue de côté)\nB – Angle de carrossage (vue de face)\nC – Angle d’inclinaison de l’axe de pivot (vue de face)\nD – Parallélisme : ici ouverture, l’avant étant en haut (vue de dessus)",
+    "points_cles": [
+      "Vue de côté → chasse",
+      "Vue de face, roue → carrossage",
+      "Vue de face, axe de pivot → inclinaison de pivot",
+      "Vue de dessus → parallélisme"
+    ],
+    "pieges_copie": [
+      "Repérer d’abord la vue : côté, face ou dessus.",
+      "B et C se ressemblent : B mesure la roue, C mesure l’axe de la jambe de suspension."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/classique-fev-q12-angles.png",
+    "verification_requise": true,
+    "note_verification": "Schéma C : « inclinaison de pivot » est l’interprétation retenue. Schéma D : le corrigé peut attendre « parallélisme » seul ou « ouverture ».",
+    "hotspots": [
+      {
+        "id": "A",
+        "x": 18.15,
+        "y": 5.02,
+        "label": "Angle de chasse",
+        "alias": [
+          "chasse"
+        ],
+        "demande": true
+      },
+      {
+        "id": "B",
+        "x": 17.79,
+        "y": 32.26,
+        "label": "Angle de carrossage",
+        "alias": [
+          "carrossage"
+        ],
+        "demande": true
+      },
+      {
+        "id": "C",
+        "x": 17.6,
+        "y": 54.89,
+        "label": "Inclinaison de l’axe de pivot",
+        "alias": [
+          "inclinaison pivot",
+          "angle pivot",
+          "axe pivot",
+          "pivot"
+        ],
+        "demande": true,
+        "verification_requise": true,
+        "note": "À distinguer de l’angle inclus (carrossage + pivot)."
+      },
+      {
+        "id": "D",
+        "x": 9.98,
+        "y": 76.44,
+        "label": "Parallélisme (ouverture)",
+        "alias": [
+          "parallelisme",
+          "ouverture",
+          "angle ouverture"
+        ],
+        "demande": true,
+        "verification_requise": true,
+        "note": "« Parallélisme » ou « ouverture » : écrire les deux."
+      }
+    ]
+  },
+  {
+    "id": "fcla-13",
+    "zone": "classique",
+    "numero": 13,
+    "theme": "freinage_transmission",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Quel est l’outil qui va être utilisé pour serrer les vis des colonnettes au couple ?\n\nQuel est le couple de serrage de ces vis ?",
+    "reponse_attendue": "Outil : une clé dynamométrique.\nCouple : 30 Nm (vis de fixation de l’étrier sur ses colonnettes, d’après l’annexe 2).",
+    "points_cles": [
+      "Clé dynamométrique",
+      "30 Nm",
+      "À ne pas confondre : 100 Nm pour le support d’étrier"
+    ],
+    "pieges_copie": [
+      "Relever la valeur sur l’annexe, avec l’unité (Nm).",
+      "L’annexe contient des distracteurs : 6, 10, 40 et 100 Nm."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/classique-fev-q13-annexe-2.png",
+    "verification_requise": true,
+    "note_verification": "Lecture retenue : les vis des colonnettes sont celles qui fixent l’étrier flottant (30 Nm). Les vis à 100 Nm fixent le support au pivot ; leur carré vert renvoie sans doute à une consigne complémentaire non fournie.",
+    "hotspots": [
+      {
+        "id": "30",
+        "x": 18.81,
+        "y": 44.94,
+        "label": "Vis de colonnettes",
+        "alias": [
+          "vis colonnette",
+          "colonnette",
+          "vis etrier"
+        ],
+        "demande": false
+      },
+      {
+        "id": "100",
+        "x": 46.9,
+        "y": 53.16,
+        "label": "Vis de support d’étrier",
+        "alias": [
+          "support etrier",
+          "vis chape",
+          "chape",
+          "vis support"
+        ],
+        "demande": false
+      },
+      {
+        "id": "10",
+        "x": 86.28,
+        "y": 37.13,
+        "label": "Vis de disque",
+        "alias": [
+          "vis disque",
+          "vis fixation disque"
+        ],
+        "demande": false
+      },
+      {
+        "id": "6",
+        "x": 16.59,
+        "y": 59.7,
+        "label": "Vis de purge",
+        "alias": [
+          "purge",
+          "purgeur"
+        ],
+        "demande": false
+      },
+      {
+        "id": "40",
+        "x": 15.04,
+        "y": 94.94,
+        "label": "Raccord de flexible de frein",
+        "alias": [
+          "raccord",
+          "flexible",
+          "vis raccord",
+          "vis creuse",
+          "banjo"
+        ],
+        "demande": false
+      }
+    ]
+  },
+  {
+    "id": "fcla-14",
+    "zone": "classique",
+    "numero": 14,
+    "theme": "moteur_depollution",
+    "bareme": 1.25,
+    "type": "redaction",
+    "question": "Quel est(sont) le(s) rôle(s) de la sonde Lambda ?",
+    "reponse_attendue": "Mesurer la teneur en oxygène des gaz d’échappement et en informer le calculateur.\n– Sonde amont (avant le catalyseur) : permet de réguler la richesse du mélange autour de λ = 1.\n– Sonde aval (après le catalyseur) : permet de contrôler l’efficacité du catalyseur.",
+    "points_cles": [
+      "Mesure de l’oxygène résiduel",
+      "Amont : régulation de richesse",
+      "Aval : surveillance du catalyseur"
+    ],
+    "pieges_copie": [
+      "Le « (s) » de l’énoncé invite à donner les deux rôles, amont et aval."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-15",
+    "zone": "classique",
+    "numero": 15,
+    "theme": "securite_atelier",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Sur un véhicule neuf, quelle est l’échéance du 1er contrôle technique ?",
+    "reponse_attendue": "Dans les 6 mois qui précèdent le 4e anniversaire de la première mise en circulation. Ensuite, tous les 2 ans.",
+    "points_cles": [
+      "Avant les 4 ans du véhicule",
+      "Dans les 6 mois qui précèdent",
+      "Puis tous les 2 ans"
+    ],
+    "pieges_copie": [
+      "Le point de départ est la date de première mise en circulation (repère B de la carte grise)."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-16",
+    "zone": "classique",
+    "numero": 16,
+    "theme": "securite_atelier",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Qu’est-ce qu’un bordereau de suivi des déchets ?",
+    "reponse_attendue": "Le BSD est un document obligatoire qui assure la traçabilité des déchets dangereux (huiles usagées, batteries, liquides de frein et de refroidissement, filtres…), du producteur au centre de traitement, en passant par le transporteur. Il identifie chaque intervenant, la nature et la quantité du déchet. Il est dématérialisé sur Trackdéchets.",
+    "points_cles": [
+      "Traçabilité des déchets dangereux",
+      "Producteur → transporteur → traitement",
+      "Dématérialisé : Trackdéchets"
+    ],
+    "pieges_copie": [
+      "Écrire « déchets dangereux » : c’est le mot clé.",
+      "Donner des exemples d’atelier."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-17",
+    "zone": "classique",
+    "numero": 17,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "schema_hotspots",
+    "question": "Sur le schéma ci-dessous, à quoi correspondent les lettres A, B, C et D ?",
+    "reponse_attendue": "A – Arbre à cames\nB – Piston\nC – Vilebrequin\nD – Volant moteur",
+    "points_cles": [
+      "0,25 point par repère",
+      "Moteur à double arbre à cames en tête"
+    ],
+    "pieges_copie": [
+      "Arbre à cames (en haut, commande les soupapes) et vilebrequin (en bas, relié aux bielles) : ne pas inverser."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/classique-fev-q17-moteur.png",
+    "hotspots": [
+      {
+        "id": "A",
+        "x": 17.46,
+        "y": 7.35,
+        "label": "Arbre à cames",
+        "alias": [
+          "arbre came",
+          "aac"
+        ],
+        "demande": true
+      },
+      {
+        "id": "B",
+        "x": 43.52,
+        "y": 39.91,
+        "label": "Piston",
+        "alias": [
+          "tete piston"
+        ],
+        "demande": true
+      },
+      {
+        "id": "C",
+        "x": 58.87,
+        "y": 89.77,
+        "label": "Vilebrequin",
+        "alias": [
+          "vilbrequin"
+        ],
+        "demande": true
+      },
+      {
+        "id": "D",
+        "x": 68.87,
+        "y": 87.18,
+        "label": "Volant moteur",
+        "alias": [
+          "volant",
+          "volant inertie"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "fcla-18",
+    "zone": "classique",
+    "numero": 18,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "schema_hotspots",
+    "question": "Sur le schéma ci-dessous, à quoi correspondent les lettres A, B, C et D ?",
+    "reponse_attendue": "A – Volant moteur (bimasse)\nB – Disque d’embrayage\nC – Mécanisme d’embrayage (plateau de pression à diaphragme)\nD – Butée d’embrayage hydraulique",
+    "points_cles": [
+      "Kit d’embrayage à commande hydraulique",
+      "0,25 point par repère"
+    ],
+    "pieges_copie": [
+      "Ajouter « hydraulique » pour D et « bimasse » pour A : plus précis, sans risque."
+    ],
+    "session": "fev2026",
+    "image_path": "schemas/classique-fev-q18-embrayage.png",
+    "hotspots": [
+      {
+        "id": "A",
+        "x": 14.48,
+        "y": 8.88,
+        "label": "Volant moteur",
+        "alias": [
+          "volant",
+          "bimasse",
+          "volant bimasse",
+          "volant bi masse"
+        ],
+        "demande": true
+      },
+      {
+        "id": "B",
+        "x": 45.72,
+        "y": 9.27,
+        "label": "Disque d’embrayage",
+        "alias": [
+          "disque",
+          "disque friction",
+          "friction"
+        ],
+        "demande": true
+      },
+      {
+        "id": "C",
+        "x": 65.99,
+        "y": 7.3,
+        "label": "Mécanisme d’embrayage",
+        "alias": [
+          "mecanisme",
+          "plateau pression",
+          "diaphragme"
+        ],
+        "demande": true
+      },
+      {
+        "id": "D",
+        "x": 92.19,
+        "y": 6.71,
+        "label": "Butée hydraulique",
+        "alias": [
+          "butee",
+          "butee embrayage",
+          "butee debrayage",
+          "recepteur hydraulique",
+          "butee hydraulique embrayage"
+        ],
+        "demande": true
+      }
+    ]
+  },
+  {
+    "id": "fcla-19",
+    "zone": "classique",
+    "numero": 19,
+    "theme": "securite_atelier",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Donnez la définition d’un prétensionneur.",
+    "reponse_attendue": "Dispositif de sécurité passive qui tend instantanément la ceinture dès la détection d’un choc, pour supprimer le jeu et plaquer l’occupant au siège avant le déploiement de l’airbag. Il est le plus souvent pyrotechnique.",
+    "points_cles": [
+      "Rattrape le jeu de la ceinture au choc",
+      "Pyrotechnique, commandé par le calculateur d’airbag",
+      "Sécurité passive"
+    ],
+    "pieges_copie": [
+      "Ne pas confondre avec le limiteur d’effort, qui relâche légèrement la ceinture ensuite.",
+      "Élément pyrotechnique : intervention réservée au personnel formé."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "fcla-20",
+    "zone": "classique",
+    "numero": 20,
+    "theme": "securite_atelier",
+    "bareme": 0.5,
+    "type": "redaction",
+    "question": "Que savez-vous au sujet de « l’affaire Takata » ?",
+    "reponse_attendue": "Takata, équipementier japonais, a fabriqué des airbags dont le générateur de gaz contient du nitrate d’ammonium. Avec le temps, la chaleur et l’humidité, ce produit se dégrade : au déclenchement, le boîtier peut éclater et projeter des fragments métalliques sur les occupants, causant blessures graves et décès. Il s’ensuit une campagne mondiale de rappels, avec en France des consignes d’immobilisation (« stop drive ») jusqu’au remplacement de l’airbag.",
+    "points_cles": [
+      "Airbags défectueux",
+      "Nitrate d’ammonium dégradé par la chaleur et l’humidité",
+      "Projection de fragments métalliques",
+      "Rappels massifs et « stop drive »"
+    ],
+    "pieges_copie": [
+      "Trois mots clés suffisent pour 0,5 point : airbag, nitrate d’ammonium, rappel.",
+      "Depuis le 1er janvier 2026, un véhicule en « stop drive » Takata est recalé au contrôle technique."
+    ],
+    "session": "fev2026"
+  },
+  {
+    "id": "bon-01",
+    "zone": "bonus",
+    "numero": 1,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "flashcard",
+    "question": "Que signifie le grade 5W-30 sur un bidon d’huile moteur ?",
+    "reponse_attendue": "Grade de viscosité SAE. 5W : fluidité à froid (W = winter), plus le chiffre est bas, plus l’huile est fluide au démarrage. 30 : viscosité à chaud (mesurée à 100 °C), plus le chiffre est élevé, plus l’huile reste épaisse à chaud.",
+    "points_cles": [
+      "SAE = viscosité",
+      "W = winter, à froid",
+      "Second nombre = à chaud"
+    ],
+    "pieges_copie": [
+      "Le 5 n’est pas une température en °C.",
+      "La viscosité ne dit rien du niveau de qualité (ACEA / API)."
+    ],
+    "categorie": "huiles"
+  },
+  {
+    "id": "bon-02",
+    "zone": "bonus",
+    "numero": 2,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Quelle famille ACEA est conçue pour les moteurs équipés de systèmes de post-traitement (FAP, catalyseur) ?",
+    "reponse_attendue": "La famille C (C2, C3, C4…) : huiles à teneur moyenne ou basse en SAPS (cendres sulfatées, phosphore, soufre), qui préservent le FAP et le catalyseur.",
+    "points_cles": [
+      "C = compatible post-traitement",
+      "SAPS = cendres sulfatées, phosphore, soufre"
+    ],
+    "pieges_copie": [
+      "« C » ne signifie pas « commercial » dans la norme ACEA."
+    ],
+    "categorie": "huiles",
+    "choix": [
+      "A/B",
+      "C",
+      "E",
+      "GL-4"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-03",
+    "zone": "bonus",
+    "numero": 3,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quelle différence entre les normes SAE, ACEA et API pour une huile moteur ?",
+    "reponse_attendue": "SAE : classe la viscosité (ex. 5W-30).\nACEA : niveau de performance défini par les constructeurs européens (A/B : essence et diesel légers ; C : moteurs avec post-traitement ; E : poids lourds).\nAPI : niveau de performance américain (S : essence, ex. SP ; C : diesel, ex. CK-4).\nL’homologation constructeur prime toujours.",
+    "points_cles": [
+      "SAE = viscosité",
+      "ACEA = performance, Europe",
+      "API = performance, États-Unis (S essence, C diesel)"
+    ],
+    "pieges_copie": [
+      "Le « C » de l’API (diesel) n’a pas le même sens que le « C » de l’ACEA."
+    ],
+    "categorie": "huiles"
+  },
+  {
+    "id": "bon-04",
+    "zone": "bonus",
+    "numero": 4,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Quelle viscosité HTHS minimale caractérise une huile ACEA C3 par rapport à une ACEA C2 ?",
+    "reponse_attendue": "C3 : HTHS ≥ 3,5 mPa·s ; C2 : HTHS ≥ 2,9 mPa·s. La C2 est plus « fluide » (économie de carburant), la C3 garde un film d’huile plus épais à haute température.",
+    "points_cles": [
+      "C2 ≥ 2,9 mPa·s",
+      "C3 ≥ 3,5 mPa·s",
+      "HTHS = haute température, fort cisaillement"
+    ],
+    "pieges_copie": [
+      "C2 et C3 ne sont pas interchangeables sans l’accord du constructeur."
+    ],
+    "categorie": "huiles",
+    "choix": [
+      "C3 ≥ 3,5 ; C2 ≥ 2,9",
+      "C3 ≥ 2,9 ; C2 ≥ 3,5",
+      "Identiques, seul le SAPS change",
+      "C3 ≥ 2,3 ; C2 ≥ 2,6"
+    ],
+    "bonnes_reponses": [
+      0
+    ]
+  },
+  {
+    "id": "bon-05",
+    "zone": "bonus",
+    "numero": 5,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle d’un fusible et comment choisir son calibre ?",
+    "reponse_attendue": "Il protège le circuit (faisceau) contre les surintensités et les courts-circuits en fondant. Son calibre doit être supérieur au courant normal du circuit et inférieur au courant admissible par le câble : on remonte toujours le calibre prévu par le constructeur.",
+    "points_cles": [
+      "Protège le câblage",
+      "Calibre d’origine",
+      "Chercher la cause avant de remplacer"
+    ],
+    "pieges_copie": [
+      "Ne jamais remplacer par un calibre supérieur : risque d’incendie.",
+      "Fusible = protection ; relais = commande."
+    ],
+    "categorie": "fusibles"
+  },
+  {
+    "id": "bon-06",
+    "zone": "bonus",
+    "numero": 6,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Quel est le calibre d’un fusible enfichable (lame) de couleur rouge ?",
+    "reponse_attendue": "10 A. Repères courants : 5 A beige, 7,5 A brun, 10 A rouge, 15 A bleu, 20 A jaune, 25 A incolore, 30 A vert, 40 A orange.",
+    "points_cles": [
+      "Rouge 10",
+      "Bleu 15",
+      "Jaune 20",
+      "Incolore 25",
+      "Vert 30"
+    ],
+    "pieges_copie": [
+      "Vérifier toujours la valeur gravée : la couleur n’est qu’une aide."
+    ],
+    "categorie": "fusibles",
+    "choix": [
+      "5 A",
+      "10 A",
+      "15 A",
+      "20 A"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-07",
+    "zone": "bonus",
+    "numero": 7,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Deux ampoules de 55 W sont alimentées en 12 V par un même circuit. Quel courant circule, et quel fusible convient ?",
+    "reponse_attendue": "I = P / U = (2 × 55) / 12 ≈ 9,2 A. Un fusible de 15 A convient : 10 A laisserait trop peu de marge.",
+    "points_cles": [
+      "P = U × I",
+      "110 W / 12 V ≈ 9,2 A",
+      "Marge au-dessus du courant normal"
+    ],
+    "pieges_copie": [
+      "Additionner les puissances avant de diviser.",
+      "Poser la formule et l’unité sur la copie."
+    ],
+    "categorie": "fusibles",
+    "choix": [
+      "4,6 A → 5 A",
+      "9,2 A → 15 A",
+      "9,2 A → 7,5 A",
+      "18,3 A → 20 A"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-08",
+    "zone": "bonus",
+    "numero": 8,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Comment contrôler un fusible au multimètre ?",
+    "reponse_attendue": "Hors circuit : en ohmmètre ou en continuité, résistance proche de 0 Ω si le fusible est bon, infinie s’il est coupé.\nEn place, sous tension : en voltmètre entre la masse et chacune des deux pastilles ; tension des deux côtés = bon, d’un seul côté = coupé.",
+    "points_cles": [
+      "Continuité, fusible déposé",
+      "Voltmètre en place, des deux côtés"
+    ],
+    "pieges_copie": [
+      "Jamais d’ohmmètre sur un circuit sous tension."
+    ],
+    "categorie": "fusibles"
+  },
+  {
+    "id": "bon-09",
+    "zone": "bonus",
+    "numero": 9,
+    "theme": "trains_roulants",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Le code DOT d’un pneu se termine par « 2324 ». Que signifie-t-il ?",
+    "reponse_attendue": "Fabriqué la 23e semaine de 2024 : les deux premiers chiffres donnent la semaine, les deux derniers l’année.",
+    "points_cles": [
+      "Semaine puis année",
+      "4 derniers chiffres du DOT"
+    ],
+    "pieges_copie": [
+      "Ce n’est pas une date de péremption : il n’y a pas d’âge légal limite pour un pneu de voiture."
+    ],
+    "categorie": "pneus",
+    "choix": [
+      "23 avril",
+      "23e semaine de 2024",
+      "24e semaine de 2023",
+      "Fin de vie en 2024"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-10",
+    "zone": "bonus",
+    "numero": 10,
+    "theme": "trains_roulants",
+    "bareme": 1,
+    "type": "flashcard",
+    "question": "Quelle est la profondeur minimale légale des sculptures d’un pneu de voiture, et comment la contrôler ?",
+    "reponse_attendue": "1,6 mm dans les rainures principales. Contrôle à la jauge de profondeur ou avec les témoins d’usure (TWI) placés au fond des rainures.",
+    "points_cles": [
+      "1,6 mm",
+      "Témoins TWI"
+    ],
+    "pieges_copie": [
+      "Écart d’usure entre deux pneus d’un même essieu : 5 mm maximum."
+    ],
+    "categorie": "pneus"
+  },
+  {
+    "id": "bon-11",
+    "zone": "bonus",
+    "numero": 11,
+    "theme": "trains_roulants",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Loi Montagne : quelle période et quels équipements ?",
+    "reponse_attendue": "Du 1er novembre au 31 mars, dans les communes désignées par arrêté préfectoral des massifs concernés (panneaux B58 / B59) : soit 4 pneus hiver ou toutes saisons marqués 3PMSF (symbole alpin), soit des chaînes ou chaussettes à neige pour au moins 2 roues motrices, à bord du véhicule.",
+    "points_cles": [
+      "1er novembre → 31 mars",
+      "4 pneus 3PMSF ou chaînes / chaussettes",
+      "Le seul marquage M+S ne suffit plus depuis le 1er novembre 2024"
+    ],
+    "pieges_copie": [
+      "Citer le marquage exact : 3PMSF (montagne à 3 pics + flocon).",
+      "Zones fixées par arrêté préfectoral : pas toute la France."
+    ],
+    "categorie": "pneus",
+    "verification_requise": true,
+    "note_verification": "Les règles et la verbalisation évoluent : vérifier la situation à jour sur service-public.fr avant l’épreuve."
+  },
+  {
+    "id": "bon-12",
+    "zone": "bonus",
+    "numero": 12,
+    "theme": "trains_roulants",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Quel marquage certifie qu’un pneu a passé un test de performance sur neige ?",
+    "reponse_attendue": "3PMSF (« 3 Peak Mountain Snowflake »). Le marquage M+S est une simple déclaration du fabricant, sans test imposé.",
+    "points_cles": [
+      "3PMSF = test normalisé",
+      "M+S = auto-déclaration"
+    ],
+    "pieges_copie": [
+      "Un pneu « toutes saisons » peut porter le 3PMSF."
+    ],
+    "categorie": "pneus",
+    "choix": [
+      "M+S",
+      "3PMSF",
+      "TWI",
+      "XL"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-13",
+    "zone": "bonus",
+    "numero": 13,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle de l’ABS ?",
+    "reponse_attendue": "Empêcher le blocage des roues lors d’un freinage d’urgence ou sur sol glissant, afin de conserver le pouvoir directeur et la stabilité du véhicule.",
+    "points_cles": [
+      "Évite le blocage des roues",
+      "Conserve la directivité",
+      "Conserve la stabilité"
+    ],
+    "pieges_copie": [
+      "Ne pas écrire « réduit la distance de freinage » comme rôle principal : ce n’est pas toujours vrai (neige, gravier)."
+    ],
+    "categorie": "abs"
+  },
+  {
+    "id": "bon-14",
+    "zone": "bonus",
+    "numero": 14,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Citez les principaux composants d’un système ABS et leur rôle.",
+    "reponse_attendue": "Capteurs de vitesse de roue : informent sur la vitesse de chaque roue.\nCalculateur : compare les vitesses et détecte un début de blocage.\nBloc hydraulique (électrovannes + pompe) : module la pression dans chaque frein.\nVoyant au tableau de bord : signale un défaut.",
+    "points_cles": [
+      "Capteurs de roue",
+      "Calculateur",
+      "Bloc hydraulique (électrovannes, pompe)",
+      "Voyant"
+    ],
+    "pieges_copie": [
+      "Donner le rôle de chaque composant, pas une simple liste."
+    ],
+    "categorie": "abs"
+  },
+  {
+    "id": "bon-15",
+    "zone": "bonus",
+    "numero": 15,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Dans quel ordre l’ABS régule-t-il la pression quand une roue commence à se bloquer ?",
+    "reponse_attendue": "Maintien de la pression, puis baisse, puis remontée de la pression, plusieurs fois par seconde.",
+    "points_cles": [
+      "Maintien → baisse → remontée",
+      "Cycle répété plusieurs fois par seconde",
+      "Vibrations dans la pédale : normal"
+    ],
+    "pieges_copie": [
+      "Pédale qui vibre = ABS en action : garder le pied enfoncé."
+    ],
+    "categorie": "abs",
+    "choix": [
+      "Baisse → coupure du moteur → remontée",
+      "Maintien → baisse → remontée",
+      "Remontée → maintien → remontée",
+      "Coupure totale du freinage"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-16",
+    "zone": "bonus",
+    "numero": 16,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Voyant ABS allumé en permanence, voyant de frein éteint. Que reste-t-il au conducteur ?",
+    "reponse_attendue": "Le freinage hydraulique classique reste assuré, mais sans antiblocage : les roues peuvent se bloquer. Il faut lire les défauts à l’outil de diagnostic, puis contrôler capteurs, cibles et faisceau.",
+    "points_cles": [
+      "Freinage de base conservé",
+      "Pas d’antiblocage (ESP souvent coupé aussi)",
+      "Diagnostic : capteur, cible, faisceau"
+    ],
+    "pieges_copie": [
+      "Si le voyant de frein est aussi allumé : arrêt immédiat, contrôle du liquide de frein."
+    ],
+    "categorie": "abs",
+    "choix": [
+      "Plus aucun freinage",
+      "Freinage normal sans antiblocage",
+      "Seulement le frein de stationnement",
+      "Freinage sur l’essieu arrière seul"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-17",
+    "zone": "bonus",
+    "numero": 17,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Quel est le dosage stœchiométrique air / essence ?",
+    "reponse_attendue": "Environ 14,7 g d’air pour 1 g d’essence (λ = 1). C’est à ce dosage que le catalyseur trois voies est le plus efficace.",
+    "points_cles": [
+      "14,7 / 1 en masse",
+      "λ = 1"
+    ],
+    "pieges_copie": [
+      "C’est un rapport de masses, pas de volumes."
+    ],
+    "categorie": "stoechiometrie",
+    "choix": [
+      "10 / 1",
+      "12,5 / 1",
+      "14,7 / 1",
+      "18 / 1"
+    ],
+    "bonnes_reponses": [
+      2
+    ]
+  },
+  {
+    "id": "bon-18",
+    "zone": "bonus",
+    "numero": 18,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Une mesure donne λ = 0,92. Comment est le mélange ?",
+    "reponse_attendue": "Riche : il manque de l’air. λ = air admis / air théorique ; λ < 1 → riche, λ > 1 → pauvre. Conséquences : hausse du CO et des HC, surconsommation.",
+    "points_cles": [
+      "λ < 1 : riche",
+      "λ > 1 : pauvre",
+      "Riche → CO en hausse"
+    ],
+    "pieges_copie": [
+      "λ et la richesse R sont inverses : R = 1 / λ. Riche = λ inférieur à 1 mais R supérieure à 1."
+    ],
+    "categorie": "stoechiometrie",
+    "choix": [
+      "Pauvre",
+      "Riche",
+      "Stœchiométrique",
+      "Impossible à dire"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-19",
+    "zone": "bonus",
+    "numero": 19,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Que transforme un catalyseur trois voies, et à quelle condition ?",
+    "reponse_attendue": "Il oxyde le CO en CO₂ et les HC en CO₂ + H₂O, et réduit les NOx en azote (N₂). Conditions : mélange proche de λ = 1 et température suffisante (amorçage vers 250–300 °C).",
+    "points_cles": [
+      "CO → CO₂",
+      "HC → CO₂ + H₂O",
+      "NOx → N₂",
+      "λ ≈ 1 et catalyseur chaud"
+    ],
+    "pieges_copie": [
+      "Trois voies = trois polluants traités (CO, HC, NOx).",
+      "Un catalyseur trois voies ne convient pas au diesel (excès d’air) pour les NOx."
+    ],
+    "categorie": "stoechiometrie"
+  },
+  {
+    "id": "bon-20",
+    "zone": "bonus",
+    "numero": 20,
+    "theme": "moteur_depollution",
+    "bareme": 1,
+    "type": "flashcard",
+    "question": "Dépollution diesel : rôle de l’EGR, du FAP et de la SCR ?",
+    "reponse_attendue": "EGR : recycle une partie des gaz d’échappement à l’admission pour abaisser la température de combustion et limiter les NOx.\nFAP : retient les particules (suies), puis les brûle lors des régénérations.\nSCR : réduit les NOx en azote et eau par injection d’AdBlue.",
+    "points_cles": [
+      "EGR : NOx à la source",
+      "FAP : particules",
+      "SCR + AdBlue : NOx"
+    ],
+    "pieges_copie": [
+      "Ne pas attribuer les particules à l’AdBlue."
+    ],
+    "categorie": "stoechiometrie"
+  },
+  {
+    "id": "bon-21",
+    "zone": "bonus",
+    "numero": 21,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Citez dans l’ordre les éléments de la chaîne cinématique d’une propulsion à moteur avant.",
+    "reponse_attendue": "Moteur → embrayage → boîte de vitesses → arbre de transmission → pont (couple conique + différentiel) → arbres de roue → moyeux et roues motrices.",
+    "points_cles": [
+      "Moteur",
+      "Embrayage",
+      "Boîte de vitesses",
+      "Arbre de transmission",
+      "Pont / différentiel",
+      "Arbres de roue",
+      "Roues"
+    ],
+    "pieges_copie": [
+      "Sur une traction, il n’y a pas d’arbre de transmission longitudinal : le différentiel est dans la boîte.",
+      "L’ordre compte : utiliser des flèches."
+    ],
+    "categorie": "cinematique"
+  },
+  {
+    "id": "bon-22",
+    "zone": "bonus",
+    "numero": 22,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quel est le rôle du différentiel ?",
+    "reponse_attendue": "Il permet aux deux roues motrices d’un même essieu de tourner à des vitesses différentes en virage, tout en leur transmettant le couple moteur.",
+    "points_cles": [
+      "Vitesses de roues différentes en virage",
+      "Transmission du couple aux deux roues"
+    ],
+    "pieges_copie": [
+      "Limite à connaître : si une roue patine, l’autre ne reçoit presque plus de couple (d’où le blocage de différentiel)."
+    ],
+    "categorie": "cinematique"
+  },
+  {
+    "id": "bon-23",
+    "zone": "bonus",
+    "numero": 23,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Régime moteur 3 000 tr/min, rapport de boîte 1,5:1 (démultiplication), rapport de pont 4:1. Vitesse de rotation des roues en ligne droite ?",
+    "reponse_attendue": "3 000 / (1,5 × 4) = 3 000 / 6 = 500 tr/min.",
+    "points_cles": [
+      "Démultiplication totale = boîte × pont",
+      "N roue = N moteur / démultiplication"
+    ],
+    "pieges_copie": [
+      "Multiplier les rapports entre eux, ne pas les additionner."
+    ],
+    "categorie": "cinematique",
+    "choix": [
+      "500 tr/min",
+      "545 tr/min",
+      "750 tr/min",
+      "2 000 tr/min"
+    ],
+    "bonnes_reponses": [
+      0
+    ]
+  },
+  {
+    "id": "bon-24",
+    "zone": "bonus",
+    "numero": 24,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Un pignon menant de 20 dents entraîne un pignon de 60 dents. Que se passe-t-il ?",
+    "reponse_attendue": "La vitesse est divisée par 3 et le couple multiplié par 3 (au rendement près). Le sens de rotation est inversé.",
+    "points_cles": [
+      "N₂ = N₁ × Z₁ / Z₂",
+      "Couple × 3",
+      "Sens inversé (engrènement extérieur)"
+    ],
+    "pieges_copie": [
+      "Vitesse et couple varient en sens contraire."
+    ],
+    "categorie": "cinematique",
+    "choix": [
+      "Vitesse × 3, couple ÷ 3",
+      "Vitesse ÷ 3, couple × 3",
+      "Vitesse ÷ 3, couple ÷ 3",
+      "Aucun changement"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-25",
+    "zone": "bonus",
+    "numero": 25,
+    "theme": "freinage_transmission",
+    "bareme": 1,
+    "type": "flashcard",
+    "question": "Quel est le rôle de l’embrayage ?",
+    "reponse_attendue": "Accoupler ou désaccoupler le moteur et la boîte de vitesses : démarrer progressivement, changer de rapport, et s’arrêter moteur tournant.",
+    "points_cles": [
+      "Liaison temporaire moteur / boîte",
+      "Démarrage progressif",
+      "Changement de rapport"
+    ],
+    "pieges_copie": [
+      "Embrayé = pédale relâchée ; débrayé = pédale enfoncée."
+    ],
+    "categorie": "cinematique"
+  },
+  {
+    "id": "bon-26",
+    "zone": "bonus",
+    "numero": 26,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Quel document atteste qu’une PERSONNE peut manipuler les fluides frigorigènes d’une climatisation automobile ?",
+    "reponse_attendue": "L’attestation d’aptitude (catégorie V). L’attestation de capacité concerne l’entreprise.",
+    "points_cles": [
+      "Aptitude = opérateur",
+      "Capacité = entreprise",
+      "Catégorie V = climatisation des véhicules"
+    ],
+    "pieges_copie": [
+      "Les deux sont nécessaires : l’opérateur ET l’entreprise."
+    ],
+    "categorie": "fluides_habilitation",
+    "verification_requise": true,
+    "note_verification": "Le cadre européen des gaz fluorés a été révisé (règlement UE 2024/573) et des remises à niveau sont prévues : vérifier les textes en vigueur.",
+    "choix": [
+      "Attestation de capacité",
+      "Attestation d’aptitude",
+      "Certificat de cession",
+      "Habilitation B0L"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-27",
+    "zone": "bonus",
+    "numero": 27,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "R134a et R1234yf : quelles différences ?",
+    "reponse_attendue": "R134a : PRG (potentiel de réchauffement global) d’environ 1 430, ininflammable, interdit sur les voitures neuves dans l’UE depuis 2017.\nR1234yf : PRG inférieur à 5, légèrement inflammable (classe A2L), utilisé sur les véhicules récents.\nIls ne se mélangent pas : raccords et stations de charge sont spécifiques.",
+    "points_cles": [
+      "PRG 1 430 contre moins de 5",
+      "R1234yf légèrement inflammable",
+      "Raccords et stations distincts"
+    ],
+    "pieges_copie": [
+      "Ne jamais dégazer dans l’atmosphère : récupération obligatoire."
+    ],
+    "categorie": "fluides_habilitation"
+  },
+  {
+    "id": "bon-28",
+    "zone": "bonus",
+    "numero": 28,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "Quelle huile pour le compresseur de climatisation électrique haute tension d’un véhicule électrique ?",
+    "reponse_attendue": "Une huile POE diélectrique, selon la préconisation du constructeur. Une huile PAG, même en faible quantité, dégrade l’isolement électrique du compresseur.",
+    "points_cles": [
+      "Compresseur électrique HT → POE en général",
+      "Compresseur à courroie → PAG en général",
+      "Risque : défaut d’isolement"
+    ],
+    "pieges_copie": [
+      "Rincer la station ou utiliser une station dédiée pour éviter la contamination par la PAG."
+    ],
+    "categorie": "fluides_habilitation",
+    "choix": [
+      "PAG",
+      "POE diélectrique",
+      "5W-30",
+      "ATF"
+    ],
+    "bonnes_reponses": [
+      1
+    ]
+  },
+  {
+    "id": "bon-29",
+    "zone": "bonus",
+    "numero": 29,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "qcm",
+    "question": "De quelle couleur sont les câbles haute tension d’un véhicule électrique ou hybride ?",
+    "reponse_attendue": "Orange. Ne jamais intervenir sur ces câbles sans habilitation ni consignation.",
+    "points_cles": [
+      "Orange = haute tension",
+      "Consignation avant intervention"
+    ],
+    "pieges_copie": [
+      "Au sens de la norme électrique, c’est de la « basse tension » (BT) ; « haute tension » est le terme courant dans l’automobile."
+    ],
+    "categorie": "fluides_habilitation",
+    "choix": [
+      "Rouge",
+      "Bleu",
+      "Orange",
+      "Jaune / vert"
+    ],
+    "bonnes_reponses": [
+      2
+    ]
+  },
+  {
+    "id": "bon-30",
+    "zone": "bonus",
+    "numero": 30,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quelles sont les étapes de la consignation d’un véhicule électrique ?",
+    "reponse_attendue": "1. Séparer : couper le contact, éloigner la clé, déconnecter la batterie 12 V puis retirer le coupe-circuit (service plug) selon la méthode constructeur.\n2. Condamner : cadenasser et conserver le coupe-circuit et la clé, afficher la consignation.\n3. Identifier le véhicule et le circuit concernés.\n4. Attendre la décharge des condensateurs (durée constructeur).\n5. Vérifier l’absence de tension (VAT), puis baliser et remettre l’attestation de consignation.",
+    "points_cles": [
+      "Séparation",
+      "Condamnation",
+      "Identification",
+      "Attente de décharge des condensateurs",
+      "Vérification d’absence de tension"
+    ],
+    "pieges_copie": [
+      "Contrôler le VAT avant ET après la mesure.",
+      "La VAT est l’étape qu’on oublie : elle est indispensable.",
+      "Réservé à une personne habilitée BCL."
+    ],
+    "categorie": "fluides_habilitation"
+  },
+  {
+    "id": "bon-31",
+    "zone": "bonus",
+    "numero": 31,
+    "theme": "elec_ve",
+    "bareme": 1,
+    "type": "redaction",
+    "question": "Quels équipements pour intervenir sur la partie haute tension d’un véhicule électrique ?",
+    "reponse_attendue": "EPI : gants isolants (classe 0 minimum) vérifiés avant usage, écran facial, chaussures de sécurité isolantes, vêtement couvrant non propagateur de flamme.\nMatériel : outils isolés 1 000 V, VAT, tapis isolant, cadenas de consignation, balisage.",
+    "points_cles": [
+      "Gants isolants classe 0",
+      "Écran facial",
+      "Outils isolés 1 000 V",
+      "VAT"
+    ],
+    "pieges_copie": [
+      "Retirer montre, bague et chaîne.",
+      "Séparer EPI (portés) et matériel."
+    ],
+    "categorie": "fluides_habilitation"
+  }
+]

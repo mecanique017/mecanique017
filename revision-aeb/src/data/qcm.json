@@ -1,0 +1,1898 @@
+{
+ "textes": {
+  "pac-01": [
+   {
+    "enonce": "Quel est l’ordre d’allumage le plus courant d’un 4 cylindres en ligne essence ?",
+    "bonnes": [
+     "1 – 3 – 4 – 2"
+    ],
+    "fausses": [
+     "1 – 2 – 3 – 4",
+     "1 – 4 – 2 – 3",
+     "1 – 4 – 3 – 2"
+    ],
+    "explication": "L’ordre 1 – 2 – 4 – 3 existe aussi, mais il est bien plus rare."
+   }
+  ],
+  "pac-02": [
+   {
+    "enonce": "Quelles sont les conséquences d’un sous-gonflage ?",
+    "bonnes": [
+     "Usure des deux épaules du pneu",
+     "Consommation de carburant en hausse",
+     "Échauffement avec risque d’éclatement",
+     "Tenue de route dégradée"
+    ],
+    "fausses": [
+     "Usure au centre de la bande de roulement",
+     "Résistance au roulement réduite"
+    ],
+    "explication": "L’usure au centre est le signe d’un surgonflage."
+   },
+   {
+    "enonce": "Pourquoi un pneu sous-gonflé peut-il éclater ?",
+    "bonnes": [
+     "Ses flancs se déforment trop et il s’échauffe"
+    ],
+    "fausses": [
+     "La pression monte au-delà de la limite du pneu",
+     "Le centre de la bande porte toute la charge",
+     "La jante se dilate et perce la carcasse"
+    ]
+   }
+  ],
+  "pac-04": [
+   {
+    "enonce": "Quelle tension doit-on mesurer en sortie d’alternateur, moteur tournant ?",
+    "bonnes": [
+     "Entre 13,8 et 14,4 V"
+    ],
+    "fausses": [
+     "Entre 11,5 et 12,2 V",
+     "Entre 12,4 et 12,8 V",
+     "Entre 15,5 et 16,5 V"
+    ],
+    "explication": "12,4 à 12,8 V correspond à une batterie au repos ; au-delà de 15 V, la régulation est en défaut."
+   }
+  ],
+  "pac-05": [
+   {
+    "enonce": "Quels sont les trois types d’entraînement de la distribution ?",
+    "bonnes": [
+     "Par courroie crantée",
+     "Par chaîne",
+     "Par pignons"
+    ],
+    "fausses": [
+     "Par cardan",
+     "Par convertisseur de couple"
+    ]
+   },
+   {
+    "enonce": "Que relie la distribution dans un moteur 4 temps ?",
+    "bonnes": [
+     "Le vilebrequin et l’arbre à cames"
+    ],
+    "fausses": [
+     "Le vilebrequin et la boîte de vitesses",
+     "L’arbre à cames et l’alternateur",
+     "Le piston et la bielle"
+    ]
+   }
+  ],
+  "pac-06": [
+   {
+    "enonce": "Quels problèmes sont liés à la distribution ?",
+    "bonnes": [
+     "Courroie craquelée ou rompue",
+     "Chaîne allongée ou détendue",
+     "Galet tendeur défectueux",
+     "Mauvais calage"
+    ],
+    "fausses": [
+     "Garnitures d’embrayage usées",
+     "Bougies de préchauffage grillées"
+    ]
+   },
+   {
+    "enonce": "Que risque-t-on si la courroie de distribution casse en roulant ?",
+    "bonnes": [
+     "Un contact entre soupapes et pistons"
+    ],
+    "fausses": [
+     "Une simple perte de la direction assistée",
+     "La décharge de la batterie, sans autre dégât",
+     "Un passage en mode dégradé sans arrêt moteur"
+    ]
+   }
+  ],
+  "pac-07": [
+   {
+    "enonce": "Quand remplacer la courroie de distribution d’une Clio 1.5 dCi, en moyenne ?",
+    "bonnes": [
+     "Vers 120 000 km ou 5 ans, au premier terme atteint"
+    ],
+    "fausses": [
+     "Vers 30 000 km ou 2 ans, au premier terme atteint",
+     "Vers 120 000 km, quel que soit l’âge",
+     "Vers 300 000 km ou 15 ans, au premier terme atteint"
+    ],
+    "explication": "La valeur exacte dépend de la génération : le carnet d’entretien fait foi."
+   }
+  ],
+  "pac-08": [
+   {
+    "enonce": "Cric d’atelier : quelles précautions faut-il prendre ?",
+    "bonnes": [
+     "Travailler sur un sol plat, dur et stable",
+     "Placer le cric sous un point de levage constructeur",
+     "Poser le véhicule sur des chandelles"
+    ],
+    "fausses": [
+     "Desserrer le frein à main et laisser les roues libres",
+     "Intervenir dessous dès que le cric est en appui"
+    ]
+   },
+   {
+    "enonce": "Pont 2 colonnes : quelles précautions faut-il prendre ?",
+    "bonnes": [
+     "Vérifier que la masse du véhicule convient au pont",
+     "Placer les tampons sous les points de levage",
+     "Contrôler la stabilité après quelques centimètres"
+    ],
+    "fausses": [
+     "Monter directement à hauteur maximale",
+     "Garder une personne à bord pour équilibrer"
+    ]
+   }
+  ],
+  "pac-10": [
+   {
+    "enonce": "Quelles protections poser dans l’habitacle à la réception ?",
+    "bonnes": [
+     "Housse de siège",
+     "Protection de volant",
+     "Tapis de sol jetable",
+     "Housse de levier de vitesses"
+    ],
+    "fausses": [
+     "Housse d’aile",
+     "Film sur le pare-chocs"
+    ],
+    "explication": "La housse d’aile est une protection extérieure."
+   }
+  ],
+  "pac-11": [
+   {
+    "enonce": "Quelles sont les deux formations exigées pour réparer la climatisation d’un véhicule électrique ?",
+    "bonnes": [
+     "Habilitation électrique (NF C 18-550)",
+     "Attestation d’aptitude aux fluides frigorigènes"
+    ],
+    "fausses": [
+     "Permis de soudure",
+     "CACES chariot élévateur",
+     "Agrément de contrôleur technique"
+    ]
+   }
+  ],
+  "pac-12": [
+   {
+    "enonce": "Quelle habilitation permet de consigner un véhicule électrique ?",
+    "bonnes": [
+     "BCL"
+    ],
+    "fausses": [
+     "B0L",
+     "B1L",
+     "BRL"
+    ],
+    "explication": "C = consignation, L = opérations sur véhicules."
+   },
+   {
+    "enonce": "Que signifie la lettre « C » dans BCL ?",
+    "bonnes": [
+     "Consignation"
+    ],
+    "fausses": [
+     "Climatisation",
+     "Contrôle",
+     "Conducteur"
+    ]
+   }
+  ],
+  "pac-13": [
+   {
+    "enonce": "Que faire du volant avant de régler le parallélisme ?",
+    "bonnes": [
+     "Le mettre droit et l’immobiliser avec un bloque-volant"
+    ],
+    "fausses": [
+     "Le braquer à fond à gauche puis le relâcher",
+     "Le déposer pour libérer la colonne",
+     "Le laisser libre pour que les roues s’alignent"
+    ]
+   }
+  ],
+  "pac-14": [
+   {
+    "enonce": "À quoi sert l’affichage tête haute ?",
+    "bonnes": [
+     "À lire la vitesse sans quitter la route des yeux"
+    ],
+    "fausses": [
+     "À régler automatiquement la hauteur des phares",
+     "À surveiller la fatigue du conducteur par caméra",
+     "À filmer la route pour garder une preuve en cas d’accident"
+    ]
+   },
+   {
+    "enonce": "Où l’affichage tête haute projette-t-il les informations ?",
+    "bonnes": [
+     "Sur le pare-brise ou une lame transparente"
+    ],
+    "fausses": [
+     "Sur l’écran central de la planche de bord",
+     "Sur le combiné d’instruments",
+     "Sur le rétroviseur intérieur"
+    ]
+   }
+  ],
+  "pac-15": [
+   {
+    "enonce": "Que désigne le PTAC ?",
+    "bonnes": [
+     "La masse maximale du véhicule seul, chargé"
+    ],
+    "fausses": [
+     "La masse du véhicule à vide",
+     "La masse maximale du véhicule et de sa remorque",
+     "La masse maximale de la remorque seule"
+    ],
+    "explication": "Poids total autorisé en charge, repère F.2."
+   },
+   {
+    "enonce": "Que désigne le PTRA ?",
+    "bonnes": [
+     "La masse maximale de l’ensemble véhicule + remorque"
+    ],
+    "fausses": [
+     "La masse maximale du véhicule seul, chargé",
+     "La charge maximale sur l’essieu arrière",
+     "La charge verticale maximale sur l’attelage"
+    ],
+    "explication": "Poids total roulant autorisé, repère F.3."
+   }
+  ],
+  "pac-16": [
+   {
+    "enonce": "Qu’est-ce que la cylindrée ?",
+    "bonnes": [
+     "Le volume balayé par tous les pistons entre PMB et PMH"
+    ],
+    "fausses": [
+     "Le volume de toutes les chambres de combustion",
+     "Le volume balayé par un seul piston",
+     "Le volume d’huile contenu dans le moteur"
+    ]
+   },
+   {
+    "enonce": "Quelle formule donne la cylindrée (D : alésage, C : course, n : nombre de cylindres) ?",
+    "bonnes": [
+     "(π × D² / 4) × C × n"
+    ],
+    "fausses": [
+     "(π × D / 4) × C × n",
+     "(π × C² / 4) × D × n",
+     "(π × D² / 4) × C ÷ n"
+    ]
+   }
+  ],
+  "pac-17": [
+   {
+    "enonce": "Quel dispositif propre au diesel agit avant le démarrage ?",
+    "bonnes": [
+     "Le préchauffage"
+    ],
+    "fausses": [
+     "L’allumage par bobine",
+     "Le turbocompresseur",
+     "L’EGR"
+    ]
+   },
+   {
+    "enonce": "Que font les bougies de préchauffage ?",
+    "bonnes": [
+     "Elles chauffent la chambre de combustion"
+    ],
+    "fausses": [
+     "Elles créent l’étincelle qui enflamme le gazole",
+     "Elles réchauffent le liquide de refroidissement",
+     "Elles chauffent le filtre à particules"
+    ]
+   }
+  ],
+  "pac-18": [
+   {
+    "enonce": "Que fait l’alternateur ?",
+    "bonnes": [
+     "Il transforme l’énergie mécanique en énergie électrique"
+    ],
+    "fausses": [
+     "Il transforme l’énergie électrique en énergie mécanique",
+     "Il transforme l’énergie chimique en énergie électrique",
+     "Il élève la tension de la batterie pour les bougies"
+    ],
+    "explication": "L’inverse, électrique vers mécanique, est le rôle du démarreur."
+   },
+   {
+    "enonce": "Que fournit l’alternateur, moteur tournant ?",
+    "bonnes": [
+     "La recharge de la batterie",
+     "L’alimentation des consommateurs électriques"
+    ],
+    "fausses": [
+     "L’entraînement du vilebrequin au démarrage",
+     "La haute tension des bougies"
+    ]
+   }
+  ],
+  "cla-01": [
+   {
+    "enonce": "Dans 205 / 65 / R16 91 H, que signifie 205 ?",
+    "bonnes": [
+     "La largeur du pneu en mm"
+    ],
+    "fausses": [
+     "Le diamètre extérieur en mm",
+     "La hauteur du flanc en mm",
+     "La charge maximale en kg"
+    ]
+   },
+   {
+    "enonce": "Que signifie 65 ?",
+    "bonnes": [
+     "La hauteur du flanc vaut 65 % de la largeur"
+    ],
+    "fausses": [
+     "Le flanc mesure 65 mm",
+     "La largeur vaut 65 % du diamètre",
+     "Le pneu supporte 65 kg par cm²"
+    ]
+   },
+   {
+    "enonce": "Que signifie R16 ?",
+    "bonnes": [
+     "Structure radiale, jante de 16 pouces"
+    ],
+    "fausses": [
+     "Pneu renforcé, 16 plis",
+     "Rayon de roue de 16 pouces",
+     "Structure radiale, jante de 16 cm"
+    ]
+   },
+   {
+    "enonce": "Que signifient 91 et H ?",
+    "bonnes": [
+     "Indice de charge (615 kg) et indice de vitesse (210 km/h)"
+    ],
+    "fausses": [
+     "Indice de vitesse (91 km/h) et pneu hiver",
+     "Année de fabrication et homologation",
+     "Indice de charge (91 kg) et indice de vitesse (190 km/h)"
+    ]
+   }
+  ],
+  "cla-03": [
+   {
+    "enonce": "Quel est le rôle de la batterie de traction d’une ZOÉ ?",
+    "bonnes": [
+     "Alimenter le moteur électrique en haute tension"
+    ],
+    "fausses": [
+     "Alimenter seulement l’éclairage et les calculateurs",
+     "Démarrer le moteur thermique",
+     "Commander la fermeture des contacteurs en 12 V"
+    ]
+   },
+   {
+    "enonce": "Quel est le rôle de la batterie 12 V d’une ZOÉ ?",
+    "bonnes": [
+     "Alimenter le réseau de bord et les contacteurs"
+    ],
+    "fausses": [
+     "Alimenter directement le moteur de traction en 12 V",
+     "Augmenter l’autonomie sur autoroute",
+     "Recharger la batterie de traction à l’arrêt"
+    ]
+   }
+  ],
+  "cla-04": [
+   {
+    "enonce": "Quelle formation couvre le risque électrique sur une ZOÉ ?",
+    "bonnes": [
+     "L’habilitation électrique NF C 18-550"
+    ],
+    "fausses": [
+     "L’attestation d’aptitude catégorie V",
+     "Le CACES",
+     "La norme ACEA C3"
+    ]
+   },
+   {
+    "enonce": "Quelle attestation couvre la manipulation du fluide de climatisation ?",
+    "bonnes": [
+     "L’attestation d’aptitude, catégorie V"
+    ],
+    "fausses": [
+     "L’habilitation BCL",
+     "Le bordereau de suivi des déchets",
+     "Le certificat de cession"
+    ]
+   }
+  ],
+  "cla-05": [
+   {
+    "enonce": "Quels EPI porter pour brancher la station de climatisation ?",
+    "bonnes": [
+     "Gants adaptés aux fluides frigorigènes",
+     "Lunettes étanches ou écran facial",
+     "Vêtement couvrant et chaussures de sécurité"
+    ],
+    "fausses": [
+     "Harnais antichute",
+     "Gilet haute visibilité"
+    ]
+   },
+   {
+    "enonce": "Quel est le principal risque d’un contact avec le fluide frigorigène ?",
+    "bonnes": [
+     "Une brûlure par le froid"
+    ],
+    "fausses": [
+     "Une brûlure par acide",
+     "Une électrisation",
+     "Une coupure"
+    ]
+   }
+  ],
+  "cla-06": [
+   {
+    "enonce": "Que faut-il vérifier avant de régler les trains roulants ?",
+    "bonnes": [
+     "Pression et état des pneus",
+     "État des jantes",
+     "Jeu des roulements",
+     "Jeu des rotules de direction",
+     "État des silentblocs",
+     "État des ressorts et amortisseurs"
+    ],
+    "fausses": [
+     "Épaisseur des plaquettes",
+     "Niveau de liquide de refroidissement"
+    ],
+    "explication": "Septième point : l’état des rotules de suspension."
+   }
+  ],
+  "cla-07": [
+   {
+    "enonce": "Quels sont les avantages d’une boîte manuelle pilotée ?",
+    "bonnes": [
+     "Pas de pédale d’embrayage",
+     "Passages gérés par le calculateur",
+     "Protection contre le surrégime"
+    ],
+    "fausses": [
+     "Absence totale d’embrayage",
+     "Coût de réparation toujours plus faible"
+    ],
+    "explication": "L’embrayage existe toujours : il est commandé par un actionneur."
+   }
+  ],
+  "cla-09": [
+   {
+    "enonce": "Quels liquides de frein conviennent à un véhicule particulier, selon la préconisation ?",
+    "bonnes": [
+     "DOT 4",
+     "DOT 5.1",
+     "DOT 3"
+    ],
+    "fausses": [
+     "ATF Dexron",
+     "G12",
+     "5W-30"
+    ],
+    "explication": "DOT 4 est le plus courant."
+   }
+  ],
+  "cla-11": [
+   {
+    "enonce": "Quel est le rôle d’un relais ?",
+    "bonnes": [
+     "Commander un fort courant avec un faible courant"
+    ],
+    "fausses": [
+     "Protéger le circuit contre les surintensités",
+     "Transformer le 12 V en haute tension",
+     "Stocker de l’énergie pour le démarrage"
+    ],
+    "explication": "Protéger le circuit, c’est le rôle du fusible."
+   },
+   {
+    "enonce": "Quelles bornes alimentent la bobine d’un relais ?",
+    "bonnes": [
+     "85 et 86"
+    ],
+    "fausses": [
+     "30 et 87",
+     "30 et 85",
+     "86 et 87"
+    ],
+    "explication": "30 – 87 est le contact de puissance."
+   }
+  ],
+  "cla-12": [
+   {
+    "enonce": "Lesquels font partie du circuit de refroidissement à eau ?",
+    "bonnes": [
+     "Radiateur",
+     "Pompe à eau",
+     "Thermostat",
+     "Vase d’expansion",
+     "Motoventilateur",
+     "Durites"
+    ],
+    "fausses": [
+     "Catalyseur",
+     "Pompe à injection"
+    ]
+   },
+   {
+    "enonce": "Quel composant laisse passer l’eau vers le radiateur quand le moteur est chaud ?",
+    "bonnes": [
+     "Le thermostat (calorstat)"
+    ],
+    "fausses": [
+     "Le vase d’expansion",
+     "La sonde de température",
+     "Le motoventilateur"
+    ]
+   }
+  ],
+  "cla-13": [
+   {
+    "enonce": "Quels EPI porter pour utiliser une disqueuse ?",
+    "bonnes": [
+     "Lunettes ou écran facial",
+     "Gants de protection",
+     "Protections auditives",
+     "Masque antipoussière"
+    ],
+    "fausses": [
+     "Vêtement ample",
+     "Écharpe ou foulard"
+    ],
+    "explication": "Tout ce qui flotte peut être happé par le disque."
+   },
+   {
+    "enonce": "Quelles précautions prendre avec une disqueuse ?",
+    "bonnes": [
+     "Vérifier l’état et la date du disque",
+     "Garder le carter de protection en place",
+     "Débrancher avant de changer le disque",
+     "Éloigner les matières inflammables"
+    ],
+    "fausses": [
+     "Retirer la poignée pour mieux voir",
+     "Monter un disque prévu pour une vitesse plus faible"
+    ]
+   }
+  ],
+  "cla-14": [
+   {
+    "enonce": "Projection d’acide dans les yeux : que faire en premier ?",
+    "bonnes": [
+     "Rincer abondamment à l’eau, au moins 15 minutes"
+    ],
+    "fausses": [
+     "Neutraliser avec une base diluée",
+     "Couvrir l’œil et attendre les secours",
+     "Mettre un collyre puis reprendre le travail"
+    ],
+    "explication": "Alerter ensuite le 15 ou le 112. Ne jamais neutraliser un acide dans l’œil."
+   }
+  ],
+  "cla-15": [
+   {
+    "enonce": "Que mesure la sonde lambda ?",
+    "bonnes": [
+     "L’oxygène restant dans les gaz d’échappement"
+    ],
+    "fausses": [
+     "La température des gaz d’échappement",
+     "La masse d’air admise",
+     "La quantité de suies"
+    ]
+   },
+   {
+    "enonce": "Que fait le calculateur de cette information ?",
+    "bonnes": [
+     "Il corrige le temps d’injection autour de λ = 1"
+    ],
+    "fausses": [
+     "Il règle la pression de l’huile",
+     "Il déclenche le motoventilateur",
+     "Il ajuste la tension de l’alternateur"
+    ]
+   }
+  ],
+  "cla-16": [
+   {
+    "enonce": "Quels composants des gaz d’échappement sont des polluants toxiques ?",
+    "bonnes": [
+     "Monoxyde de carbone (CO)",
+     "Hydrocarbures imbrûlés (HC)",
+     "Oxydes d’azote (NOx)",
+     "Particules fines"
+    ],
+    "fausses": [
+     "Azote (N₂)",
+     "Vapeur d’eau (H₂O)"
+    ]
+   },
+   {
+    "enonce": "Quel gaz d’échappement, non toxique, contribue à l’effet de serre ?",
+    "bonnes": [
+     "Le dioxyde de carbone (CO₂)"
+    ],
+    "fausses": [
+     "L’azote (N₂)",
+     "Le dioxygène (O₂)",
+     "Le monoxyde de carbone (CO)"
+    ]
+   }
+  ],
+  "cla-17": [
+   {
+    "enonce": "Quelles conditions garantissent un bon freinage ?",
+    "bonnes": [
+     "Plaquettes et disques en bon état",
+     "Circuit étanche et purgé",
+     "Pneus en bon état, à la bonne pression",
+     "Freinage équilibré sur un même essieu"
+    ],
+    "fausses": [
+     "Air dans le circuit pour amortir la pédale",
+     "Disques légèrement gras pour limiter l’usure"
+    ]
+   }
+  ],
+  "cla-18": [
+   {
+    "enonce": "Quel élément ramène principalement le piston d’étrier au repos ?",
+    "bonnes": [
+     "Le joint à section carrée, qui reprend sa forme"
+    ],
+    "fausses": [
+     "Le cache-poussière, qui aspire le piston",
+     "Le servofrein, qui crée une dépression dans l’étrier",
+     "Le ressort de la pédale, qui tire le piston"
+    ]
+   },
+   {
+    "enonce": "Quels autres éléments aident au retour des plaquettes ?",
+    "bonnes": [
+     "Les ressorts ou agrafes de rappel",
+     "La chute de pression hydraulique",
+     "La rotation du disque"
+    ],
+    "fausses": [
+     "Le capteur ABS",
+     "Le témoin d’usure"
+    ]
+   }
+  ],
+  "cla-20": [
+   {
+    "enonce": "Qu’est-ce que l’angle de carrossage ?",
+    "bonnes": [
+     "L’angle entre le plan de la roue et la verticale, vu de face"
+    ],
+    "fausses": [
+     "L’angle entre l’axe de pivot et la verticale, vu de côté",
+     "L’angle entre l’axe de pivot et la verticale, vu de face",
+     "L’angle entre la roue et l’axe du véhicule, vu de dessus"
+    ],
+    "explication": "Dans l’ordre des autres choix : chasse, inclinaison de pivot, parallélisme."
+   },
+   {
+    "enonce": "Quand le carrossage est-il négatif ?",
+    "bonnes": [
+     "Le haut de la roue penche vers l’intérieur"
+    ],
+    "fausses": [
+     "Le haut de la roue penche vers l’extérieur",
+     "L’avant des roues est plus rapproché que l’arrière",
+     "La roue est parfaitement verticale"
+    ]
+   }
+  ],
+  "fpac-01": [
+   {
+    "enonce": "Quels sont les avantages du moteur Wankel ?",
+    "bonnes": [
+     "Compact et léger",
+     "Peu de pièces en mouvement",
+     "Peu de vibrations"
+    ],
+    "fausses": [
+     "Consommation d’huile très faible",
+     "Étanchéité facile à assurer"
+    ]
+   },
+   {
+    "enonce": "Quels sont les inconvénients du moteur Wankel ?",
+    "bonnes": [
+     "Consommation de carburant élevée",
+     "Émissions de HC élevées",
+     "Usure des segments d’arête"
+    ],
+    "fausses": [
+     "Nombre élevé de soupapes",
+     "Régimes moteur limités"
+    ],
+    "explication": "Le Wankel n’a pas de soupapes et accepte des régimes élevés."
+   }
+  ],
+  "fpac-02": [
+   {
+    "enonce": "Quelle est la formule de la loi d’Ohm ?",
+    "bonnes": [
+     "U = R × I"
+    ],
+    "fausses": [
+     "U = R ÷ I",
+     "I = U × R",
+     "R = U × I"
+    ]
+   },
+   {
+    "enonce": "Quelles sont les unités de U, R et I ?",
+    "bonnes": [
+     "Volt, ohm, ampère"
+    ],
+    "fausses": [
+     "Watt, ohm, ampère",
+     "Volt, ampère, ohm",
+     "Ampère, volt, watt"
+    ]
+   },
+   {
+    "enonce": "Une ampoule de 6 Ω est branchée sur 12 V. Quel courant la traverse ?",
+    "bonnes": [
+     "2 A"
+    ],
+    "fausses": [
+     "0,5 A",
+     "6 A",
+     "72 A"
+    ],
+    "explication": "I = U / R = 12 / 6."
+   }
+  ],
+  "fpac-03": [
+   {
+    "enonce": "Que signifie la lettre H sur un pneu 195/65 R15 91 H ?",
+    "bonnes": [
+     "Vitesse maximale de 210 km/h"
+    ],
+    "fausses": [
+     "Vitesse maximale de 170 km/h",
+     "Vitesse maximale de 190 km/h",
+     "Pneu conçu pour l’hiver"
+    ],
+    "explication": "Le sujet ne proposait que 170 et 190 km/h : sur la copie, écrire 210 km/h en le signalant."
+   }
+  ],
+  "fpac-04": [
+   {
+    "enonce": "Quel moteur a le taux de compression le plus élevé ?",
+    "bonnes": [
+     "Le diesel"
+    ],
+    "fausses": [
+     "L’essence atmosphérique",
+     "L’essence turbocompressé",
+     "Ils sont identiques"
+    ]
+   },
+   {
+    "enonce": "Quelles fourchettes de taux de compression sont correctes ?",
+    "bonnes": [
+     "Essence 8 à 13:1, diesel 14 à 22:1"
+    ],
+    "fausses": [
+     "Essence 14 à 22:1, diesel 8 à 13:1",
+     "Essence 3 à 5:1, diesel 6 à 9:1",
+     "Essence 20 à 25:1, diesel 30 à 40:1"
+    ]
+   },
+   {
+    "enonce": "Pourquoi le diesel comprime-t-il davantage ?",
+    "bonnes": [
+     "Pour atteindre l’auto-inflammation du gazole"
+    ],
+    "fausses": [
+     "Pour refroidir l’air avant l’injection",
+     "Pour aider l’étincelle de la bougie",
+     "Pour réduire le bruit de combustion"
+    ]
+   }
+  ],
+  "fpac-05": [
+   {
+    "enonce": "Où est stockée l’huile avec un carter sec ?",
+    "bonnes": [
+     "Dans un réservoir séparé"
+    ],
+    "fausses": [
+     "Dans le carter inférieur",
+     "Dans la culasse",
+     "Dans le filtre à huile"
+    ]
+   },
+   {
+    "enonce": "Quel est l’intérêt d’un carter sec ?",
+    "bonnes": [
+     "Éviter le déjaugeage en virage ou en pente"
+    ],
+    "fausses": [
+     "Supprimer la pompe à huile et son entraînement",
+     "Réduire le coût du moteur",
+     "Supprimer la vidange"
+    ]
+   }
+  ],
+  "fpac-06": [
+   {
+    "enonce": "Lesquelles sont des boîtes automatiques ou automatisées ?",
+    "bonnes": [
+     "À convertisseur de couple",
+     "À double embrayage",
+     "À variation continue (CVT)",
+     "Robotisée à simple embrayage"
+    ],
+    "fausses": [
+     "Manuelle à crabots",
+     "Boîte de transfert"
+    ]
+   }
+  ],
+  "fpac-07": [
+   {
+    "enonce": "Lesquels sont des échangeurs thermiques ?",
+    "bonnes": [
+     "Radiateur de refroidissement",
+     "Intercooler",
+     "Refroidisseur d’huile",
+     "Aérotherme"
+    ],
+    "fausses": [
+     "Débitmètre d’air",
+     "Pompe à eau"
+    ],
+    "explication": "La pompe à eau fait circuler le liquide, elle n’échange pas la chaleur."
+   },
+   {
+    "enonce": "Que refroidit l’intercooler ?",
+    "bonnes": [
+     "L’air de suralimentation"
+    ],
+    "fausses": [
+     "L’huile moteur",
+     "Le liquide de refroidissement",
+     "Le carburant"
+    ]
+   }
+  ],
+  "fpac-08": [
+   {
+    "enonce": "Quels mécanismes corrigent le jeu aux soupapes ?",
+    "bonnes": [
+     "Vis de réglage et contre-écrou",
+     "Pastilles calibrées",
+     "Poussoirs hydrauliques"
+    ],
+    "fausses": [
+     "Galet tendeur",
+     "Segments racleurs"
+    ]
+   },
+   {
+    "enonce": "Lequel rattrape le jeu automatiquement ?",
+    "bonnes": [
+     "Le poussoir hydraulique"
+    ],
+    "fausses": [
+     "La vis de réglage",
+     "La pastille calibrée",
+     "Le contre-écrou"
+    ]
+   }
+  ],
+  "fpac-09": [
+   {
+    "enonce": "Quel est le rôle de l’ESP ?",
+    "bonnes": [
+     "Maintenir la trajectoire en cas de perte d’adhérence"
+    ],
+    "fausses": [
+     "Empêcher seulement le blocage des roues au freinage",
+     "Amplifier l’effort sur la pédale de frein",
+     "Garder la distance avec le véhicule devant"
+    ],
+    "explication": "Empêcher le blocage des roues est le rôle de l’ABS."
+   },
+   {
+    "enonce": "Comment l’ESP agit-il ?",
+    "bonnes": [
+     "Il freine une ou plusieurs roues séparément",
+     "Il réduit le couple moteur"
+    ],
+    "fausses": [
+     "Il bloque le volant",
+     "Il durcit les pneus"
+    ]
+   }
+  ],
+  "fpac-10": [
+   {
+    "enonce": "Qu’est-ce qui entraîne l’alternateur ?",
+    "bonnes": [
+     "La courroie d’accessoires"
+    ],
+    "fausses": [
+     "La batterie",
+     "Le démarreur",
+     "L’arbre de transmission"
+    ]
+   },
+   {
+    "enonce": "Quel est le rôle de l’alternateur ?",
+    "bonnes": [
+     "Recharger la batterie et alimenter le réseau de bord"
+    ],
+    "fausses": [
+     "Lancer le moteur thermique",
+     "Produire l’étincelle d’allumage",
+     "Faire circuler le liquide de refroidissement"
+    ]
+   }
+  ],
+  "fpac-12": [
+   {
+    "enonce": "Quel est le rôle du servofrein ?",
+    "bonnes": [
+     "Amplifier l’effort du conducteur sur la pédale"
+    ],
+    "fausses": [
+     "Répartir le freinage entre l’avant et l’arrière",
+     "Empêcher le blocage des roues",
+     "Refroidir le liquide de frein"
+    ]
+   },
+   {
+    "enonce": "Où se trouve le servofrein dans la commande ?",
+    "bonnes": [
+     "Entre la pédale et le maître-cylindre"
+    ],
+    "fausses": [
+     "Entre le maître-cylindre et les étriers",
+     "Dans l’étrier",
+     "Entre le disque et le moyeu"
+    ]
+   }
+  ],
+  "fpac-13": [
+   {
+    "enonce": "Que mesure le débitmètre ?",
+    "bonnes": [
+     "La masse d’air admise"
+    ],
+    "fausses": [
+     "La pression de suralimentation",
+     "Le débit de carburant",
+     "La teneur en oxygène à l’échappement"
+    ]
+   },
+   {
+    "enonce": "À quoi sert cette mesure ?",
+    "bonnes": [
+     "À calculer la quantité de carburant à injecter"
+    ],
+    "fausses": [
+     "À régler la température du liquide de refroidissement",
+     "À commander l’embrayage",
+     "À mesurer la consommation d’huile"
+    ]
+   }
+  ],
+  "fpac-14": [
+   {
+    "enonce": "Quels équipements sont obligatoires à bord d’une voiture ?",
+    "bonnes": [
+     "Gilet haute visibilité",
+     "Triangle de présignalisation"
+    ],
+    "fausses": [
+     "Extincteur",
+     "Trousse de secours",
+     "Boîte d’ampoules"
+    ],
+    "explication": "Extincteur, trousse et ampoules sont conseillés, pas obligatoires pour un particulier en France."
+   },
+   {
+    "enonce": "Où ranger le gilet haute visibilité ?",
+    "bonnes": [
+     "À portée de main dans l’habitacle"
+    ],
+    "fausses": [
+     "Dans le coffre, sous le plancher",
+     "Avec la roue de secours",
+     "Dans le compartiment moteur"
+    ]
+   }
+  ],
+  "fpac-15": [
+   {
+    "enonce": "Lesquels sont des équipements de protection individuelle ?",
+    "bonnes": [
+     "Chaussures de sécurité",
+     "Gants adaptés",
+     "Lunettes de protection",
+     "Vêtement de travail couvrant"
+    ],
+    "fausses": [
+     "Extincteur",
+     "Aspiration des gaz d’échappement"
+    ],
+    "explication": "L’extincteur et l’aspiration protègent tout l’atelier : ils sont collectifs."
+   }
+  ],
+  "fpac-16": [
+   {
+    "enonce": "Quels sont les avantages d’une voiture électrique ?",
+    "bonnes": [
+     "Aucune émission à l’échappement",
+     "Silence et couple immédiat",
+     "Entretien réduit"
+    ],
+    "fausses": [
+     "Recharge plus rapide qu’un plein",
+     "Autonomie meilleure par grand froid"
+    ]
+   },
+   {
+    "enonce": "Quels sont les inconvénients d’une voiture électrique ?",
+    "bonnes": [
+     "Autonomie limitée",
+     "Temps de recharge",
+     "Coût de la batterie"
+    ],
+    "fausses": [
+     "Vidanges d’huile moteur plus fréquentes",
+     "Couple faible au démarrage"
+    ]
+   }
+  ],
+  "fpac-18": [
+   {
+    "enonce": "De quelle vue se définit l’angle de carrossage ?",
+    "bonnes": [
+     "Vue de face"
+    ],
+    "fausses": [
+     "Vue de côté",
+     "Vue de dessus",
+     "Vue de dessous"
+    ]
+   },
+   {
+    "enonce": "Que provoque un carrossage positif excessif ?",
+    "bonnes": [
+     "L’usure du bord extérieur du pneu"
+    ],
+    "fausses": [
+     "L’usure du bord intérieur du pneu",
+     "L’usure du centre du pneu",
+     "L’usure par plaques du pneu"
+    ]
+   }
+  ],
+  "fpac-19": [
+   {
+    "enonce": "Quelles sont les deux énergies d’un véhicule hybride ?",
+    "bonnes": [
+     "Le carburant",
+     "L’électricité de la batterie"
+    ],
+    "fausses": [
+     "L’hydrogène comprimé",
+     "L’air comprimé"
+    ]
+   }
+  ],
+  "fcla-01": [
+   {
+    "enonce": "Quel est le rôle du turbo ?",
+    "bonnes": [
+     "Comprimer l’air admis dans les cylindres"
+    ],
+    "fausses": [
+     "Comprimer les gaz d’échappement",
+     "Refroidir l’air admis",
+     "Augmenter la pression du carburant"
+    ]
+   },
+   {
+    "enonce": "Qu’est-ce qui entraîne le turbo ?",
+    "bonnes": [
+     "Les gaz d’échappement"
+    ],
+    "fausses": [
+     "La courroie d’accessoires",
+     "Un moteur électrique 12 V",
+     "L’arbre à cames"
+    ]
+   }
+  ],
+  "fcla-02": [
+   {
+    "enonce": "Où se situe la chambre de combustion ?",
+    "bonnes": [
+     "Entre la culasse et le piston au point mort haut"
+    ],
+    "fausses": [
+     "Entre le piston et le carter d’huile",
+     "Entre le collecteur et le catalyseur",
+     "Entre le vilebrequin et la bielle"
+    ]
+   },
+   {
+    "enonce": "Que se passe-t-il dans la chambre de combustion d’un moteur essence ?",
+    "bonnes": [
+     "Le mélange comprimé est enflammé par la bougie"
+    ],
+    "fausses": [
+     "Le mélange s’enflamme seul sous la pression",
+     "L’air est filtré avant l’admission",
+     "Les gaz brûlés sont dépollués"
+    ]
+   }
+  ],
+  "fcla-03": [
+   {
+    "enonce": "Sur une batterie « 12 V 72 Ah 740 A EN », que signifie 72 Ah ?",
+    "bonnes": [
+     "La capacité de la batterie"
+    ],
+    "fausses": [
+     "La tension maximale",
+     "Le courant de démarrage",
+     "La durée de vie en mois"
+    ]
+   },
+   {
+    "enonce": "Que signifie 740 A EN ?",
+    "bonnes": [
+     "Le courant maximal de démarrage à froid"
+    ],
+    "fausses": [
+     "La capacité à 20 °C",
+     "Le courant de charge conseillé",
+     "Le calibre du fusible principal"
+    ],
+    "explication": "Mesuré à −18 °C selon la norme européenne EN."
+   }
+  ],
+  "fcla-04": [
+   {
+    "enonce": "Quel calibre choisir pour contrôler une batterie 12 V ?",
+    "bonnes": [
+     "20 V continu"
+    ],
+    "fausses": [
+     "2 V continu",
+     "20 V alternatif",
+     "10 A continu"
+    ],
+    "explication": "On prend le calibre juste au-dessus de la valeur à mesurer."
+   },
+   {
+    "enonce": "Sur la photo, le multimètre est-il bien branché pour mesurer une tension ?",
+    "bonnes": [
+     "Non, le cordon rouge doit aller sur V/Ω"
+    ],
+    "fausses": [
+     "Oui, le branchement est correct",
+     "Non, le cordon noir doit aller sur 10 A",
+     "Non, il faut inverser les deux cordons"
+    ],
+    "explication": "Le cordon rouge est sur la borne 10 A, prévue pour les courants."
+   }
+  ],
+  "fcla-05": [
+   {
+    "enonce": "Quelle énergie le servofrein à dépression utilise-t-il ?",
+    "bonnes": [
+     "L’écart entre pression atmosphérique et dépression"
+    ],
+    "fausses": [
+     "La pression de l’huile moteur prise sur la pompe",
+     "La tension de l’alternateur",
+     "La chaleur des disques"
+    ]
+   },
+   {
+    "enonce": "Moteur arrêté, dépression épuisée : que constate-t-on ?",
+    "bonnes": [
+     "La pédale devient très dure"
+    ],
+    "fausses": [
+     "La pédale s’enfonce sans résistance",
+     "Les roues se bloquent",
+     "Le liquide de frein s’écoule"
+    ]
+   }
+  ],
+  "fcla-06": [
+   {
+    "enonce": "Quel est le rôle du différentiel ?",
+    "bonnes": [
+     "Laisser les roues motrices tourner à des vitesses différentes"
+    ],
+    "fausses": [
+     "Accoupler le moteur et la boîte de vitesses",
+     "Bloquer les deux roues motrices ensemble dans les virages",
+     "Changer le sens de rotation du moteur"
+    ]
+   },
+   {
+    "enonce": "En virage, quelle roue tourne le plus vite ?",
+    "bonnes": [
+     "La roue extérieure"
+    ],
+    "fausses": [
+     "La roue intérieure",
+     "Les deux à la même vitesse",
+     "La roue la plus chargée, quel que soit le virage"
+    ]
+   }
+  ],
+  "fcla-07": [
+   {
+    "enonce": "Quels sont les trois types de transmission ?",
+    "bonnes": [
+     "Traction",
+     "Propulsion",
+     "Intégrale"
+    ],
+    "fausses": [
+     "Convertisseur",
+     "Suspension"
+    ]
+   },
+   {
+    "enonce": "Sur une propulsion, quelles roues sont motrices ?",
+    "bonnes": [
+     "Les roues arrière"
+    ],
+    "fausses": [
+     "Les roues avant",
+     "Les quatre roues",
+     "Une seule roue avant"
+    ]
+   }
+  ],
+  "fcla-08": [
+   {
+    "enonce": "Quel est le rôle d’un fusible ?",
+    "bonnes": [
+     "Couper le courant en cas de surintensité"
+    ],
+    "fausses": [
+     "Commander un gros courant avec un petit",
+     "Stabiliser la tension du réseau de bord",
+     "Augmenter le courant au démarrage"
+    ]
+   },
+   {
+    "enonce": "Un fusible refond aussitôt remplacé. Que faire ?",
+    "bonnes": [
+     "Chercher le court-circuit ou la surcharge"
+    ],
+    "fausses": [
+     "Monter un fusible de calibre supérieur",
+     "Le remplacer par un fil",
+     "Remplacer la batterie"
+    ]
+   }
+  ],
+  "fcla-10": [
+   {
+    "enonce": "Que se passe-t-il quand on alimente la bobine d’un relais ?",
+    "bonnes": [
+     "Un champ magnétique actionne le contact"
+    ],
+    "fausses": [
+     "La bobine fond et coupe le circuit",
+     "La tension du circuit double",
+     "Le courant de puissance traverse la bobine"
+    ]
+   },
+   {
+    "enonce": "Quel courant passe dans le circuit de commande d’un relais ?",
+    "bonnes": [
+     "Un courant faible"
+    ],
+    "fausses": [
+     "Le même courant que le récepteur",
+     "Un courant plus fort que celui du récepteur",
+     "Aucun courant"
+    ]
+   }
+  ],
+  "fcla-13": [
+   {
+    "enonce": "Quel outil permet de serrer les vis de colonnettes au couple ?",
+    "bonnes": [
+     "Une clé dynamométrique"
+    ],
+    "fausses": [
+     "Une clé à chocs",
+     "Une clé à pipe",
+     "Une clé à molette"
+    ]
+   },
+   {
+    "enonce": "D’après l’annexe, quel est le couple des vis de colonnettes ?",
+    "bonnes": [
+     "30 Nm"
+    ],
+    "fausses": [
+     "10 Nm",
+     "40 Nm",
+     "100 Nm"
+    ],
+    "explication": "100 Nm : support d’étrier. 10 Nm : vis de disque. 40 Nm : flexible."
+   }
+  ],
+  "fcla-14": [
+   {
+    "enonce": "Quel est le rôle de la sonde lambda amont ?",
+    "bonnes": [
+     "Permettre de réguler la richesse du mélange"
+    ],
+    "fausses": [
+     "Contrôler l’efficacité du catalyseur",
+     "Mesurer la température du catalyseur",
+     "Déclencher la régénération du FAP"
+    ]
+   },
+   {
+    "enonce": "Quel est le rôle de la sonde lambda aval ?",
+    "bonnes": [
+     "Contrôler l’efficacité du catalyseur"
+    ],
+    "fausses": [
+     "Mesurer la masse d’air admise",
+     "Mesurer la pression de suralimentation",
+     "Commander l’avance à l’allumage"
+    ]
+   }
+  ],
+  "fcla-15": [
+   {
+    "enonce": "Quand passer le 1er contrôle technique d’une voiture neuve ?",
+    "bonnes": [
+     "Dans les 6 mois avant ses 4 ans"
+    ],
+    "fausses": [
+     "Dans les 6 mois après ses 4 ans",
+     "Dans les 6 mois avant ses 2 ans",
+     "Dans les 6 mois avant ses 5 ans"
+    ]
+   },
+   {
+    "enonce": "Ensuite, à quelle fréquence ?",
+    "bonnes": [
+     "Tous les 2 ans"
+    ],
+    "fausses": [
+     "Tous les ans",
+     "Tous les 3 ans",
+     "Tous les 4 ans"
+    ]
+   }
+  ],
+  "fcla-16": [
+   {
+    "enonce": "À quoi sert un bordereau de suivi des déchets ?",
+    "bonnes": [
+     "À tracer les déchets dangereux jusqu’à leur traitement"
+    ],
+    "fausses": [
+     "À facturer au client les pièces remplacées et leur recyclage",
+     "À commander les bacs de tri",
+     "À déclarer les accidents du travail"
+    ]
+   },
+   {
+    "enonce": "Quels déchets d’atelier sont concernés ?",
+    "bonnes": [
+     "Huiles usagées",
+     "Batteries",
+     "Liquide de frein"
+    ],
+    "fausses": [
+     "Cartons d’emballage",
+     "Papier de bureau"
+    ]
+   }
+  ],
+  "fcla-19": [
+   {
+    "enonce": "Que fait un prétensionneur ?",
+    "bonnes": [
+     "Il tend la ceinture dès la détection du choc"
+    ],
+    "fausses": [
+     "Il gonfle l’airbag",
+     "Il relâche la ceinture pour protéger le thorax",
+     "Il verrouille les portes"
+    ],
+    "explication": "Relâcher progressivement la ceinture est le rôle du limiteur d’effort."
+   },
+   {
+    "enonce": "Comment fonctionne-t-il le plus souvent ?",
+    "bonnes": [
+     "Par une charge pyrotechnique"
+    ],
+    "fausses": [
+     "Par la dépression du moteur",
+     "Par la pression du circuit de frein",
+     "Par un ressort armé à la main"
+    ]
+   }
+  ],
+  "fcla-20": [
+   {
+    "enonce": "Quel composant est en cause dans l’affaire Takata ?",
+    "bonnes": [
+     "Le générateur de gaz des airbags"
+    ],
+    "fausses": [
+     "Le calculateur du système ABS",
+     "La boucle de ceinture",
+     "La batterie de traction"
+    ]
+   },
+   {
+    "enonce": "Quel est le danger ?",
+    "bonnes": [
+     "Des fragments métalliques projetés au déclenchement"
+    ],
+    "fausses": [
+     "Un airbag qui se dégonfle avant d’atteindre l’occupant",
+     "Un incendie de la batterie",
+     "Une perte de direction"
+    ]
+   },
+   {
+    "enonce": "Qu’est-ce qui dégrade le nitrate d’ammonium de ces airbags ?",
+    "bonnes": [
+     "Le temps, la chaleur et l’humidité"
+    ],
+    "fausses": [
+     "Les freinages répétés",
+     "Le manque d’utilisation du véhicule",
+     "Les ondes du téléphone"
+    ]
+   }
+  ],
+  "bon-01": [
+   {
+    "enonce": "Dans 5W-30, que signifie 5W ?",
+    "bonnes": [
+     "La fluidité à froid"
+    ],
+    "fausses": [
+     "La viscosité à 100 °C",
+     "La masse de l’huile au litre",
+     "La durée de vie en mois"
+    ],
+    "explication": "W pour winter : plus le chiffre est bas, plus l’huile est fluide à froid."
+   },
+   {
+    "enonce": "Dans 5W-30, que signifie 30 ?",
+    "bonnes": [
+     "La viscosité à chaud"
+    ],
+    "fausses": [
+     "La température minimale d’utilisation",
+     "L’intervalle de vidange en milliers de km",
+     "La fluidité au démarrage"
+    ]
+   }
+  ],
+  "bon-03": [
+   {
+    "enonce": "Quelle norme classe la viscosité d’une huile ?",
+    "bonnes": [
+     "SAE"
+    ],
+    "fausses": [
+     "ACEA",
+     "API",
+     "DOT"
+    ]
+   },
+   {
+    "enonce": "Quelle norme de performance vient des constructeurs européens ?",
+    "bonnes": [
+     "ACEA"
+    ],
+    "fausses": [
+     "SAE",
+     "API",
+     "ISO 9001"
+    ]
+   }
+  ],
+  "bon-05": [
+   {
+    "enonce": "Comment choisir le calibre d’un fusible ?",
+    "bonnes": [
+     "Au-dessus du courant normal, sous la limite du câble"
+    ],
+    "fausses": [
+     "Au-dessus de la limite du câble",
+     "Exactement égal au courant de démarrage",
+     "Le plus élevé qui rentre dans le support"
+    ],
+    "explication": "En pratique : toujours le calibre prévu par le constructeur."
+   }
+  ],
+  "bon-08": [
+   {
+    "enonce": "Fusible démonté, en bon état : que lit-on à l’ohmmètre ?",
+    "bonnes": [
+     "Une valeur proche de 0 Ω"
+    ],
+    "fausses": [
+     "Une valeur infinie",
+     "12 Ω",
+     "La valeur de son calibre"
+    ]
+   },
+   {
+    "enonce": "En place et sous tension, on lit 12 V d’un seul côté. Le fusible est…",
+    "bonnes": [
+     "Coupé"
+    ],
+    "fausses": [
+     "En bon état",
+     "D’un calibre trop fort",
+     "Monté à l’envers"
+    ]
+   }
+  ],
+  "bon-10": [
+   {
+    "enonce": "Quelle est la profondeur minimale légale des sculptures ?",
+    "bonnes": [
+     "1,6 mm"
+    ],
+    "fausses": [
+     "0,8 mm",
+     "3 mm",
+     "4 mm"
+    ]
+   },
+   {
+    "enonce": "Comment la contrôler ?",
+    "bonnes": [
+     "Avec une jauge de profondeur",
+     "Avec les témoins d’usure (TWI)"
+    ],
+    "fausses": [
+     "Avec un manomètre",
+     "Avec le code DOT"
+    ]
+   }
+  ],
+  "bon-11": [
+   {
+    "enonce": "Quelle période la Loi Montagne couvre-t-elle ?",
+    "bonnes": [
+     "Du 1er novembre au 31 mars"
+    ],
+    "fausses": [
+     "Du 1er décembre au 28 février",
+     "Du 15 octobre au 15 avril",
+     "Toute l’année"
+    ]
+   },
+   {
+    "enonce": "Quels équipements sont acceptés ?",
+    "bonnes": [
+     "4 pneus marqués 3PMSF",
+     "Chaînes ou chaussettes pour 2 roues motrices"
+    ],
+    "fausses": [
+     "2 pneus neige à l’avant seulement",
+     "4 pneus été neufs"
+    ]
+   }
+  ],
+  "bon-13": [
+   {
+    "enonce": "Quel est le rôle de l’ABS ?",
+    "bonnes": [
+     "Éviter le blocage des roues pour garder la direction"
+    ],
+    "fausses": [
+     "Freiner automatiquement devant un obstacle",
+     "Amplifier l’effort sur la pédale",
+     "Répartir le couple entre les roues motrices"
+    ]
+   }
+  ],
+  "bon-14": [
+   {
+    "enonce": "Quels éléments composent un système ABS ?",
+    "bonnes": [
+     "Capteurs de vitesse de roue",
+     "Calculateur",
+     "Bloc hydraulique"
+    ],
+    "fausses": [
+     "Sonde lambda",
+     "Débitmètre d’air"
+    ]
+   },
+   {
+    "enonce": "Quel composant module la pression dans chaque frein ?",
+    "bonnes": [
+     "Le bloc hydraulique"
+    ],
+    "fausses": [
+     "Le capteur de roue",
+     "Le servofrein",
+     "Le voyant"
+    ]
+   }
+  ],
+  "bon-19": [
+   {
+    "enonce": "Que transforme un catalyseur trois voies ?",
+    "bonnes": [
+     "CO",
+     "HC",
+     "NOx"
+    ],
+    "fausses": [
+     "N₂",
+     "H₂O"
+    ]
+   },
+   {
+    "enonce": "Quelles sont les conditions pour qu’il fonctionne bien ?",
+    "bonnes": [
+     "Un mélange proche de λ = 1",
+     "Une température suffisante"
+    ],
+    "fausses": [
+     "Un mélange très pauvre",
+     "Une injection d’AdBlue"
+    ]
+   }
+  ],
+  "bon-20": [
+   {
+    "enonce": "Quel système réduit les NOx par injection d’AdBlue ?",
+    "bonnes": [
+     "La SCR"
+    ],
+    "fausses": [
+     "Le FAP",
+     "L’EGR",
+     "Le turbo"
+    ]
+   },
+   {
+    "enonce": "Quel est le rôle de l’EGR ?",
+    "bonnes": [
+     "Recycler des gaz d’échappement pour limiter les NOx"
+    ],
+    "fausses": [
+     "Retenir puis brûler les suies",
+     "Oxyder le CO en CO₂ avant la sortie d’échappement",
+     "Comprimer l’air d’admission"
+    ]
+   },
+   {
+    "enonce": "Quel est le rôle du FAP ?",
+    "bonnes": [
+     "Retenir puis brûler les suies"
+    ],
+    "fausses": [
+     "Réduire les NOx avec de l’AdBlue",
+     "Recycler les gaz à l’admission",
+     "Mesurer l’oxygène à l’échappement"
+    ]
+   }
+  ],
+  "bon-21": [
+   {
+    "enonce": "Propulsion à moteur avant : quel est le bon ordre ?",
+    "bonnes": [
+     "Moteur → embrayage → boîte → arbre de transmission → pont → roues"
+    ],
+    "fausses": [
+     "Moteur → boîte → embrayage → arbre de transmission → pont → roues",
+     "Moteur → embrayage → boîte → pont → arbre de transmission → roues",
+     "Moteur → embrayage → pont → boîte → arbre de transmission → roues"
+    ]
+   }
+  ],
+  "bon-22": [
+   {
+    "enonce": "Que se passerait-il en virage sans différentiel ?",
+    "bonnes": [
+     "Une roue motrice patinerait ou riperait"
+    ],
+    "fausses": [
+     "Le moteur calerait à chaque fois",
+     "La boîte passerait au point mort",
+     "Les freins se bloqueraient"
+    ]
+   },
+   {
+    "enonce": "Que transmet le différentiel aux roues ?",
+    "bonnes": [
+     "Le couple moteur"
+    ],
+    "fausses": [
+     "La pression de freinage",
+     "L’effort de direction",
+     "Le courant électrique"
+    ]
+   }
+  ],
+  "bon-25": [
+   {
+    "enonce": "Quel est le rôle de l’embrayage ?",
+    "bonnes": [
+     "Accoupler ou désaccoupler le moteur et la boîte"
+    ],
+    "fausses": [
+     "Multiplier le couple du moteur",
+     "Laisser les roues tourner à des vitesses différentes",
+     "Entraîner l’arbre à cames"
+    ]
+   },
+   {
+    "enonce": "Que permet-il au conducteur ?",
+    "bonnes": [
+     "Démarrer progressivement",
+     "Changer de rapport",
+     "S’arrêter moteur tournant"
+    ],
+    "fausses": [
+     "Freiner plus court",
+     "Augmenter la puissance"
+    ]
+   }
+  ],
+  "bon-27": [
+   {
+    "enonce": "Quel fluide équipe les véhicules récents ?",
+    "bonnes": [
+     "R1234yf"
+    ],
+    "fausses": [
+     "R134a",
+     "R12",
+     "R22"
+    ]
+   },
+   {
+    "enonce": "Quelle est la particularité du R1234yf ?",
+    "bonnes": [
+     "Il est légèrement inflammable"
+    ],
+    "fausses": [
+     "Il a un PRG de 1 430",
+     "Il se mélange au R134a",
+     "Il se recharge avec les raccords du R134a"
+    ]
+   }
+  ],
+  "bon-30": [
+   {
+    "enonce": "Consignation d’un véhicule électrique : quel est le bon ordre ?",
+    "bonnes": [
+     "Séparer → condamner → identifier → vérifier l’absence de tension"
+    ],
+    "fausses": [
+     "Vérifier l’absence de tension → séparer → identifier → condamner",
+     "Condamner → vérifier l’absence de tension → séparer → identifier",
+     "Identifier → vérifier l’absence de tension → condamner → séparer"
+    ]
+   },
+   {
+    "enonce": "Pourquoi attendre après avoir retiré le coupe-circuit ?",
+    "bonnes": [
+     "Pour laisser les condensateurs se décharger"
+    ],
+    "fausses": [
+     "Pour laisser refroidir le moteur",
+     "Pour que la batterie 12 V se recharge",
+     "Pour que le fluide de climatisation se stabilise"
+    ]
+   }
+  ],
+  "bon-31": [
+   {
+    "enonce": "Quels équipements faut-il pour travailler sur la haute tension ?",
+    "bonnes": [
+     "Gants isolants vérifiés",
+     "Écran facial",
+     "Outils isolés 1 000 V",
+     "Vérificateur d’absence de tension"
+    ],
+    "fausses": [
+     "Gants en cuir seuls",
+     "Bracelet métallique de mise à la terre"
+    ]
+   }
+  ]
+ },
+ "schemas": {
+  "pac-03": {
+   "modele": "Pneu {id} : quelle est la cause probable de cette usure ?"
+  },
+  "pac-19": {
+   "modele": "Dans quel sens tourne le dernier engrenage ?",
+   "leurres": [
+    "Il est bloqué"
+   ]
+  },
+  "pac-20": {
+   "modele": "Image {id} : que représente-t-elle ?",
+   "leurres": [
+    "Carrossage négatif",
+    "Parallélisme nul"
+   ]
+  },
+  "cla-10": {
+   "modele": "Phase {id} : de quelle phase s’agit-il ?"
+  },
+  "fpac-17": {
+   "leurres": [
+    "Compresseur de climatisation",
+    "Pompe de direction assistée"
+   ]
+  },
+  "fcla-09": {
+   "modele": "À quoi correspond {id} ?"
+  },
+  "fcla-12": {
+   "modele": "Schéma {id} : quel angle est représenté ?",
+   "leurres": [
+    "Angle de braquage"
+   ]
+  }
+ }
+}
